@@ -330,7 +330,7 @@ td.val{text-align:right;white-space:nowrap}
       <label>Empresa<select id="cfEmpresa"></select></label>
       <label>Tipo<select id="cfTipo"><option value="entrada">Entrada</option><option value="saida">Saída</option></select></label>
       <label>Valor (R$)<input type="number" step="0.01" min="0" id="cfValor"></label>
-      <label>Nº do malote<input type="text" id="cfMalote" maxlength="30"></label>
+      <label>Quem entregou<select id="cfEntregou"></select></label>
       <label>Responsável<select id="cfResp"></select></label>
       <label>Destino / origem<input type="text" id="cfDest" maxlength="80" placeholder="ex.: depósito Santander, sangria, troco"></label>
       <label style="grid-column:1/-1">Descrição<input type="text" id="cfObs" maxlength="200"></label>
@@ -873,7 +873,7 @@ const csvCell=v=>{const t=String(v==null?"":v);return/[;"\n]/.test(t)?'"'+t.repl
 const csvNum=v=>v==null?"":String(v).replace(".",",");
 async function csvCopy(head,rows,nome){const txt=[head,...rows].map(r=>r.map(csvCell).join(";")).join("\n");try{await navigator.clipboard.writeText(txt);toast(nome+": "+rows.length+" linhas copiadas (CSV, separador ;)")}catch(e){const d=document.createElement("dialog");d.innerHTML=`<form method="dialog" style="padding:18px"><p>Copie o texto abaixo:</p><textarea style="width:100%;height:220px">${esc(txt)}</textarea><div class="fa"><button class="btn primary">Fechar</button></div></form>`;document.body.appendChild(d);d.showModal();d.onclose=()=>d.remove()}}
 $("cxCsv").onclick=()=>{const ym=mesDe(cxDia);const rows=cxDias.filter(d=>mesDe(d.data)===ym).sort((a,b)=>a.data.localeCompare(b.data)).flatMap(d=>ORIGENS.map(([k,lab])=>[fmtD(d.data),d.status,lab,empNome(d.empresaPor?.[k]),...FORMAS.map(([f])=>csvNum(n2(d.valores?.[k]?.[f]))),csvNum(FORMAS.reduce((a,[f])=>a+n2(d.valores?.[k]?.[f]),0)),d.recebidoPor?.[k]||"",d.conferidoPor?.[k]||"",d.prestouContas||"",d.fechadoPor||"",d.malote||"",csvNum(d.maloteValor)]));csvCopy(["Dia","Status","Origem","Empresa",...FORMAS.map(f=>f[1]),"Total","Entregou","Conferiu","Prestou contas","Fechou","Malote","Espécie no cofre"],rows,"Caixa diário "+ymLabel(ym))};
-$("cfCsv").onclick=()=>{const ym=mesSel;const rows=cofre.filter(m=>mesDe(m.data)===ym).sort((a,b)=>a.data.localeCompare(b.data)).map(m=>[fmtD(m.data),m.tipo,empNome(m.empresa),csvNum(m.valor),m.malote||"",m.destino||"",m.responsavel||"",m.obs||"",m.comprovanteId?location.origin+FIN.arqUrl(m.comprovanteId):"",m.origem||""]);csvCopy(["Data","Tipo","Empresa","Valor","Malote","Destino/origem","Responsável","Descrição","Comprovante","Origem do registro"],rows,"Cofre "+ymLabel(ym))};
+$("cfCsv").onclick=()=>{const ym=mesSel;const rows=cofre.filter(m=>mesDe(m.data)===ym).sort((a,b)=>a.data.localeCompare(b.data)).map(m=>[fmtD(m.data),m.tipo,empNome(m.empresa),csvNum(m.valor),m.entregou||"",m.destino||"",m.responsavel||"",m.obs||"",m.comprovanteId?location.origin+FIN.arqUrl(m.comprovanteId):"",m.origem||""]);csvCopy(["Data","Tipo","Empresa","Valor","Entregou","Destino/origem","Responsável","Descrição","Comprovante","Origem do registro"],rows,"Cofre "+ymLabel(ym))};
 $("fdCsv").onclick=()=>{const ym=mesSel;const rows=fundo.filter(m=>mesDe(m.data)===ym).sort((a,b)=>a.data.localeCompare(b.data)).map(m=>{const f=FUNDOS().find(x=>x.id===(m.caixa||"matriz"));return[fmtD(m.data),f?f.nome:m.caixa,m.tipo,csvNum(m.valor),m.categoria||"",m.responsavel||"",m.obs||""]});csvCopy(["Data","Fundo","Tipo","Valor","Categoria","Responsável","Descrição"],rows,"Fundos "+ymLabel(ym))};
 let acessoRegistrado=false;
 async function registraAcesso(){}
@@ -993,17 +993,17 @@ function renderMov(el,movs,ym,extraCols){
 function renderCofre(){
   const ym=mesSel;$("cfMesLbl").textContent=ymLabel(ym);if(!$("cfData").value)$("cfData").value=isoToday();
   const rows=cofre.filter(m=>mesDe(m.data)===ym);const ent=rows.filter(m=>m.tipo==="entrada").reduce((a,m)=>a+m.valor,0),sai=rows.filter(m=>m.tipo==="saida").reduce((a,m)=>a+m.valor,0);
-  $("cfTiles").innerHTML=`<div class="tile acc"><div class="l">Saldo atual do cofre</div><div class="v num">${esc(brl(saldoAte(cofre)))}</div><div class="s">todos os movimentos</div></div><div class="tile ok"><div class="l">Entradas · ${esc(ymLabel(ym))}</div><div class="v num">${esc(brl0(ent))}</div><div class="s">${rows.filter(m=>m.tipo==="entrada").length} malotes/entradas</div></div><div class="tile bad"><div class="l">Saídas · ${esc(ymLabel(ym))}</div><div class="v num">${esc(brl0(sai))}</div><div class="s">${rows.filter(m=>m.tipo==="saida").length} saídas</div></div><div class="tile warn"><div class="l">Saldo no fim do mês</div><div class="v num">${esc(brl(saldoAte(cofre,ym+"-31")))}</div></div>`;
+  $("cfTiles").innerHTML=`<div class="tile acc"><div class="l">Saldo atual do cofre</div><div class="v num">${esc(brl(saldoAte(cofre)))}</div><div class="s">todos os movimentos</div></div><div class="tile ok"><div class="l">Entradas · ${esc(ymLabel(ym))}</div><div class="v num">${esc(brl0(ent))}</div><div class="s">${rows.filter(m=>m.tipo==="entrada").length} entradas</div></div><div class="tile bad"><div class="l">Saídas · ${esc(ymLabel(ym))}</div><div class="v num">${esc(brl0(sai))}</div><div class="s">${rows.filter(m=>m.tipo==="saida").length} saídas</div></div><div class="tile warn"><div class="l">Saldo no fim do mês</div><div class="v num">${esc(brl(saldoAte(cofre,ym+"-31")))}</div></div>`;
   if(document.activeElement!==$("cfEmpresa"))$("cfEmpresa").innerHTML=optEmp($("cfEmpresa").value||"");
-  renderMov($("cfTb"),cofre,ym,[["empresa","Empresa"],["malote","Malote"],["destino","Destino / origem"]]);
+  renderMov($("cfTb"),cofre,ym,[["empresa","Empresa"],["entregou","Entregou"],["destino","Destino / origem"]]);
   $("cfAdd").disabled=!canWrite||mesTravado(mesDe($("cfData").value||isoToday()));$("cfAdd").title=$("cfAdd").disabled&&canWrite?"Mês registrado como fechado":"";
-  selKeep($("cfResp"));
+  selKeep($("cfResp"));selKeep($("cfEntregou"));
 }
 $("cfAdd").onclick=async()=>{const v=n2($("cfValor").value);if(!v)return toast("Informe o valor");if(!$("cfResp").value.trim())return toast("Informe o responsável");
   if(mesTravado(mesDe($("cfData").value||isoToday())))return toast("Mês registrado como fechado");
   if(!cfEditId&&$("cfTipo").value==="saida"&&v>saldoAte(cofre)&&!await ask(`Saída de ${brl(v)} maior que o saldo do cofre (${brl(saldoAte(cofre))}). O saldo ficará negativo. Registrar mesmo assim?`))return;
   if(!$("cfEmpresa").value)return toast("Selecione a empresa");
-  const dados={data:$("cfData").value||isoToday(),tipo:$("cfTipo").value,valor:v,empresa:$("cfEmpresa").value,malote:$("cfMalote").value.trim(),responsavel:$("cfResp").value.trim(),destino:$("cfDest").value.trim(),obs:$("cfObs").value.trim(),...stamp()};
+  const dados={data:$("cfData").value||isoToday(),tipo:$("cfTipo").value,valor:v,empresa:$("cfEmpresa").value,entregou:$("cfEntregou").value.trim(),responsavel:$("cfResp").value.trim(),destino:$("cfDest").value.trim(),obs:$("cfObs").value.trim(),...stamp()};
   let mov=null;
   if(cfEditId){const old=cofre.find(x=>x.id===cfEditId)||{};const ok=await write(()=>db.doc("cofre/"+cfEditId).update(dados),"Movimento alterado");if(ok===false)return;mov={...old,...dados,id:cfEditId}}
   else{const novo={...dados,origem:"manual",criadoEm:new Date().toISOString()};let id=null;const ok=await write(async()=>{const r=await db.collection("cofre").add(novo);id=r.id},"Movimento registrado");if(ok===false||!id)return;mov={...novo,id}}
@@ -1018,7 +1018,7 @@ async function gerarComprovanteCofre(m,baixar){
   doc.setFillColor(15,107,99);doc.rect(0,0,W,12,"F");doc.setTextColor(255);doc.setFont("helvetica","bold");doc.setFontSize(11);doc.text("GRUPO RAMOS · FINANCEIRO",10,8);doc.setTextColor(0);
   y=24;doc.setFontSize(15);doc.text("COMPROVANTE DE "+(ent?"ENTRADA":"SAÍDA")+" NO COFRE",10,y);y+=6;doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(110);doc.text(`Nº ${num} · emitido em ${fmtD(isoToday())}`,10,y);doc.setTextColor(0);y+=10;
   doc.setFontSize(10);doc.text("Valor",10,y);doc.setFont("helvetica","bold");doc.setFontSize(20);doc.text(R(m.valor),10,y+8);doc.setFont("helvetica","normal");doc.setFontSize(10);y+=16;
-  doc.autoTable({startY:y,body:[["Data",fmtD(m.data)],["Tipo",ent?"Entrada no cofre":"Saída do cofre"],["Empresa",empNome(m.empresa)||"—"],["Nº do malote",m.malote||"—"],["Responsável",m.responsavel||"—"],[ent?"Origem":"Destino",m.destino||"—"],["Descrição",m.obs||"—"],["Registrado por",(m._porNome||m._por||"—")+(m._em?" em "+fmtD(m._em.slice(0,10)):"")]],theme:"grid",styles:{fontSize:9,cellPadding:2},columnStyles:{0:{fontStyle:"bold",cellWidth:34,fillColor:[240,245,244]}},margin:{left:10,right:10}});
+  doc.autoTable({startY:y,body:[["Data",fmtD(m.data)],["Tipo",ent?"Entrada no cofre":"Saída do cofre"],["Empresa",empNome(m.empresa)||"—"],["Entregue por",m.entregou||"—"],["Responsável",m.responsavel||"—"],[ent?"Origem":"Destino",m.destino||"—"],["Descrição",m.obs||"—"],["Registrado por",(m._porNome||m._por||"—")+(m._em?" em "+fmtD(m._em.slice(0,10)):"")]],theme:"grid",styles:{fontSize:9,cellPadding:2},columnStyles:{0:{fontStyle:"bold",cellWidth:34,fillColor:[240,245,244]}},margin:{left:10,right:10}});
   y=doc.lastAutoTable.finalY+22;
   doc.setDrawColor(90);doc.line(10,y,W/2-5,y);doc.line(W/2+5,y,W-10,y);y+=4;doc.setFontSize(8);doc.setTextColor(90);doc.text(ent?"Entregue por (prestou contas)":"Retirado por",10,y);doc.text("Conferido / responsável pelo cofre",W/2+5,y);
   y+=14;doc.line(10,y,W/2-5,y);y+=4;doc.text("Ciente · financeiro / gerência",10,y);
@@ -1029,9 +1029,9 @@ async function gerarComprovanteCofre(m,baixar){
 }
 $("cfTb").addEventListener("click",async ev=>{const b=ev.target.closest("button[data-act=comp]");if(!b)return;const m=cofre.find(x=>x.id===b.closest("tr").dataset.id);if(!m)return;if(m.comprovanteId&&!await ask("Este lançamento já tem comprovante anexado. Gerar de novo (substitui o anexo) e baixar?")){window.open(FIN.arqUrl(m.comprovanteId),"_blank");return}b.disabled=true;try{await gerarComprovanteCofre(m,true)}finally{b.disabled=false}});
 let cfEditId=null;
-function cfEditFim(){cfEditId=null;["cfValor","cfMalote","cfDest","cfObs","cfEmpresa"].forEach(id=>$(id).value="");$("cfAdd").textContent="Registrar";$("cfCancel").hidden=true}
+function cfEditFim(){cfEditId=null;["cfValor","cfDest","cfObs","cfEmpresa"].forEach(id=>$(id).value="");selPessoas($("cfEntregou"),"");$("cfAdd").textContent="Registrar";$("cfCancel").hidden=true}
 $("cfCancel").onclick=cfEditFim;
-$("cfTb").addEventListener("click",ev=>{const b=ev.target.closest("button[data-act=edit]");if(!b)return;const m=cofre.find(x=>x.id===b.closest("tr").dataset.id);if(!m)return;cfEditId=m.id;$("cfData").value=m.data;$("cfEmpresa").innerHTML=optEmp(m.empresa||"");$("cfTipo").value=m.tipo;$("cfValor").value=m.valor;$("cfMalote").value=m.malote||"";selPessoas($("cfResp"),m.responsavel||"");$("cfDest").value=m.destino||"";$("cfObs").value=m.obs||"";$("cfAdd").textContent="Salvar alteração";$("cfCancel").hidden=false;$("cfValor").focus()});
+$("cfTb").addEventListener("click",ev=>{const b=ev.target.closest("button[data-act=edit]");if(!b)return;const m=cofre.find(x=>x.id===b.closest("tr").dataset.id);if(!m)return;cfEditId=m.id;$("cfData").value=m.data;$("cfEmpresa").innerHTML=optEmp(m.empresa||"");$("cfTipo").value=m.tipo;$("cfValor").value=m.valor;selPessoas($("cfEntregou"),m.entregou||"");selPessoas($("cfResp"),m.responsavel||"");$("cfDest").value=m.destino||"";$("cfObs").value=m.obs||"";$("cfAdd").textContent="Salvar alteração";$("cfCancel").hidden=false;$("cfValor").focus()});
 $("cfTb").addEventListener("click",async ev=>{const b=ev.target.closest("button[data-act=del]");if(!b)return;const id=b.closest("tr").dataset.id;if(!await ask("Excluir este movimento do cofre?"))return;await write(()=>db.doc("cofre/"+id).delete(),"Excluído")});
 
 // ---------- fundo de caixa ----------
@@ -1152,7 +1152,7 @@ $("fmPdf").onclick=async()=>{
   np();H("1. Cofre diário · entradas e saídas por empresa",14);
   tbl(["","Valor"],[["Saldo inicial",R(D.cofre.ini)],["Entradas",R(D.cofre.ent)],["Saídas",R(D.cofre.sai)],["Saldo final",R(D.cofre.fim)]],{columnStyles:{1:{halign:"right"}}});
   H("Por empresa",11);tbl(["Empresa","Entradas","Saídas","Líquido","Lançamentos"],cofrePorEmpresa(D.cofre.rows).map(x=>[x.nome,R(x.ent),R(x.sai),R(x.ent-x.sai),String(x.n)]),{columnStyles:{1:{halign:"right"},2:{halign:"right"},3:{halign:"right"},4:{halign:"right"}}});
-  H("Movimentos do mês",11);tbl(["Data","Tipo","Empresa","Valor","Malote","Destino/origem","Responsável","Descrição","Comprov."],D.cofre.rows.sort((a,b)=>a.data.localeCompare(b.data)).map(m=>[fmtD(m.data),m.tipo,empNome(m.empresa)||"—",R(m.valor),m.malote||"",m.destino||"",m.responsavel||"",m.obs||"",m.comprovanteId?"sim":"não"]),{styles:{fontSize:7,cellPadding:1},columnStyles:{3:{halign:"right"}}});
+  H("Movimentos do mês",11);tbl(["Data","Tipo","Empresa","Valor","Entregou","Destino/origem","Responsável","Descrição","Comprov."],D.cofre.rows.sort((a,b)=>a.data.localeCompare(b.data)).map(m=>[fmtD(m.data),m.tipo,empNome(m.empresa)||"—",R(m.valor),m.entregou||"",m.destino||"",m.responsavel||"",m.obs||"",m.comprovanteId?"sim":"não"]),{styles:{fontSize:7,cellPadding:1},columnStyles:{3:{halign:"right"}}});
   // 3 fundo
   H("2. Fundos de caixa das recepções",14);
   for(const x of D.fundo.porCaixa){H(x.f.nome,11);
