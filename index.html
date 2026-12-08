@@ -346,7 +346,7 @@ td.val{text-align:right;white-space:nowrap}
 </section>
 
 <section class="view" id="view-fundo" role="tabpanel">
-  <div class="toolbar"><label for="fdCaixa" style="font-size:13px;color:var(--muted)">Fundo de caixa</label><select id="fdCaixa"></select><span class="note">Cada recepção tem o seu fundo; o saldo e o valor fixo são por recepção.</span></div>
+  <div class="toolbar"><label for="fdCaixa" style="font-size:13px;color:var(--muted)">Fundo de caixa</label><select id="fdCaixa"></select><span class="note">Cada recepção e o Financeiro têm o seu fundo fixo; saldo e valor fixo são por fundo.</span></div>
   <div class="tiles" id="fdTiles"></div>
   <div class="card">
     <h2>Lançar no fundo de caixa<small id="fdCaixaLbl"></small></h2>
@@ -859,7 +859,8 @@ function render(){
 // MÓDULO CAIXA & FECHAMENTO
 // =====================================================================
 let mcp=null,mailItems=[],mailImp=[],empresas=[],fechs=[],cxDias=[],cofre=[],fundo=[],fmes=[],cfgFech={pontosPadrao:[]},cfgPessoas={pessoas:[]},cfgFundo={fundos:[{id:"matriz",nome:"Recepção Matriz CearaGPS",valorFixo:0},{id:"messejana",nome:"Recepção Filial Messejana",valorFixo:0}]},downloads=null,fdSel="matriz";
-const FUNDOS=()=>(cfgFundo.fundos&&cfgFundo.fundos.length?cfgFundo.fundos:[{id:"matriz",nome:"Recepção Matriz CearaGPS",valorFixo:0},{id:"messejana",nome:"Recepção Filial Messejana",valorFixo:0}]);
+const FUNDOS_PADRAO=[{id:"matriz",nome:"Recepção Matriz CearaGPS",valorFixo:0},{id:"messejana",nome:"Recepção Filial Messejana",valorFixo:0},{id:"financeiro",nome:"Fundo fixo Financeiro",valorFixo:0}];
+const FUNDOS=()=>{const st=cfgFundo.fundos||[];return FUNDOS_PADRAO.map(d=>st.find(f=>f.id===d.id)||d).concat(st.filter(f=>!FUNDOS_PADRAO.some(d=>d.id===f.id)))};
 const mesTravado=ym=>fmes.some(f=>f.mes===ym);
 const fundoDe=id=>fundo.filter(m=>(m.caixa||"matriz")===id);
 let cxDia=isoToday(),fcEmpSel=null,cxDirty=false,cxLastJson="";
