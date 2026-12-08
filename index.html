@@ -377,11 +377,12 @@ td.val{text-align:right;white-space:nowrap}
   <div class="tiles" id="fmTiles"></div>
   <div class="grid2">
     <div class="card"><h2>Cofre por empresa<small id="fmMesLbl"></small></h2><div style="overflow-x:auto"><table class="mini" id="fmReceb"></table></div></div>
-    <div class="card"><h2>Resumo de caixa</h2><table class="mini" id="fmResumo"></table></div>
+    <div class="card"><h2>Resumo do cofre</h2><table class="mini" id="fmResumo"></table></div>
+    <div class="card" style="grid-column:1/-1"><h2>Lançamentos do mês</h2><div style="overflow-x:auto"><table class="mini mov" id="fmMovs"></table></div></div>
     <div class="card" style="grid-column:1/-1"><h2>Fechar o mês</h2>
       <div class="fg3"><label>Conferido por<select id="fmConf"></select></label><label>Aprovado por<select id="fmAprov"></select></label><label style="grid-column:1/-1">Observações<input type="text" id="fmObs" maxlength="300"></label></div>
       <div class="fa"><span class="note" id="fmStatus" style="margin-right:auto"></span></div><div class="alert warn" id="fmAviso" hidden></div><div class="fa"><button class="btn" id="fmPdf">Gerar relatório PDF</button><button class="btn" id="fmReabrir" hidden>Reabrir mês</button><button class="btn primary" id="fmFechar">Registrar fechamento do mês</button></div>
-      <p class="note">O PDF reúne todos os menus: cofre diário por empresa, fundo de caixa, contas a pagar e fechamento contábil por empresa, com campos para assinatura.</p></div>
+      <p class="note">O PDF traz o relatório do cofre do mês: saldo inicial, entradas, saídas, saldo final, totais por empresa e todos os lançamentos, com campos para assinatura.</p></div>
   </div>
 </section>
 </main>
@@ -1157,10 +1158,11 @@ function fmDados(ym){
 }
 function renderFmes(){
   const ym=mesSel;$("fmMesLbl").textContent=ymLabel(ym);const D=fmDados(ym);const reg=fmes.find(f=>f.mes===ym);
-  $("fmTiles").innerHTML=`<div class="tile ok"><div class="l">Entradas no cofre</div><div class="v num">${esc(brl0(D.cofre.ent))}</div><div class="s">${D.cofre.rows.filter(m=>m.tipo==="entrada").length} lançamentos · ${D.cofre.rows.filter(m=>m.tipo==="entrada"&&!m.comprovanteId).length} sem comprovante</div></div><div class="tile bad"><div class="l">Contas pagas</div><div class="v num">${esc(brl0(D.cp.pago))}</div><div class="s">de ${esc(brl0(D.cp.tot))} informados · ${D.cp.pend.length} pendentes</div></div><div class="tile acc"><div class="l">Cofre no fim do mês</div><div class="v num">${esc(brl0(D.cofre.fim))}</div><div class="s">+${esc(brl0(D.cofre.ent))} / −${esc(brl0(D.cofre.sai))}</div></div>${D.fundo.porCaixa.map(x=>`<div class="tile warn"><div class="l">Fundo · ${esc(x.f.nome)}</div><div class="v num">${esc(brl0(x.fim))}</div><div class="s">gastos ${esc(brl0(x.sai))}</div></div>`).join("")}<div class="tile ${D.emp.every(x=>x.p.concluido)&&D.emp.length?"ok":"warn"}"><div class="l">Fechamento contábil</div><div class="v num">${D.emp.filter(x=>x.p.concluido).length}/${D.emp.length}</div><div class="s">empresas concluídas</div></div>`;
+  $("fmTiles").innerHTML=`<div class="tile warn"><div class="l">Saldo inicial do cofre</div><div class="v num">${esc(brl(D.cofre.ini))}</div><div class="s">em 01/${esc(ym.slice(5,7))}</div></div><div class="tile ok"><div class="l">Entradas</div><div class="v num">${esc(brl(D.cofre.ent))}</div><div class="s">${D.cofre.rows.filter(m=>m.tipo==="entrada").length} lançamentos</div></div><div class="tile bad"><div class="l">Saídas</div><div class="v num">${esc(brl(D.cofre.sai))}</div><div class="s">${D.cofre.rows.filter(m=>m.tipo==="saida").length} lançamentos</div></div><div class="tile acc"><div class="l">Saldo final do cofre</div><div class="v num">${esc(brl(D.cofre.fim))}</div><div class="s">${D.cofre.rows.filter(m=>!m.comprovanteId).length} lançamento(s) sem comprovante</div></div>`;
   const PE=cofrePorEmpresa(D.cofre.rows);
   $("fmReceb").innerHTML=`<tr><th>Empresa</th><th class="n">Entradas</th><th class="n">Saídas</th><th class="n">Líquido</th><th class="n">Lanç.</th></tr>`+(PE.map(x=>`<tr><td>${esc(x.nome)}</td><td class="n num">${esc(brl0(x.ent))}</td><td class="n num">${esc(brl0(x.sai))}</td><td class="n num"><b>${esc(brl0(x.ent-x.sai))}</b></td><td class="n num">${x.n}</td></tr>`).join("")||'<tr><td colspan="5" class="empty">Sem movimentos no cofre neste mês.</td></tr>')+`<tr class="tot"><td>Total</td><td class="n num">${esc(brl0(D.cofre.ent))}</td><td class="n num">${esc(brl0(D.cofre.sai))}</td><td class="n num">${esc(brl0(D.cofre.ent-D.cofre.sai))}</td><td class="n num">${D.cofre.rows.length}</td></tr>`;
-  $("fmResumo").innerHTML=[["Cofre · saldo inicial",D.cofre.ini],["Cofre · entradas",D.cofre.ent],["Cofre · saídas",-D.cofre.sai],["Cofre · saldo final",D.cofre.fim],...D.fundo.porCaixa.flatMap(x=>[["Fundo "+x.f.nome+" · saldo inicial",x.ini],["Fundo "+x.f.nome+" · gastos",-x.sai],["Fundo "+x.f.nome+" · reforços",x.ent],["Fundo "+x.f.nome+" · saldo final",x.fim]]),["Contas a pagar · informado",D.cp.tot],["Contas a pagar · pago",D.cp.pago],["Contas a pagar · pendente",D.cp.tot-D.cp.pago]].map(([k,v])=>`<tr><td>${k}</td><td class="n num">${esc(brl(v))}</td></tr>`).join("");
+  $("fmResumo").innerHTML=[["Saldo inicial",D.cofre.ini],["Entradas",D.cofre.ent],["Saídas",-D.cofre.sai],["Saldo final",D.cofre.fim]].map(([k,v])=>`<tr><td>${k}</td><td class="n num">${esc(brl(v))}</td></tr>`).join("")+`<tr class="tot"><td>Lançamentos</td><td class="n num">${D.cofre.rows.length}</td></tr>`;
+  $("fmMovs").innerHTML=`<tr><th>Data</th><th>Tipo</th><th>Empresa</th><th class="n">Valor</th><th>Entregou</th><th>Destino / origem</th><th>Responsável</th><th>Descrição</th><th>Comprov.</th></tr>`+(D.cofre.rows.slice().sort((a,b)=>a.data.localeCompare(b.data)).map(m=>`<tr><td class="num">${fmtD(m.data)}</td><td><span class="${m.tipo==="entrada"?"in":"out"}">${m.tipo==="entrada"?"▲ entrada":"▼ saída"}</span></td><td>${esc(empNome(m.empresa)||"—")}</td><td class="n num ${m.tipo==="entrada"?"in":"out"}">${esc(brl(m.valor))}</td><td>${esc(m.entregou||"")}</td><td>${esc(m.destino||"")}</td><td>${esc(m.responsavel||"")}</td><td>${esc(m.obs||"")}</td><td>${m.comprovanteId?`<a href="${esc(FIN.arqUrl(m.comprovanteId))}" target="_blank" rel="noopener">📎</a>`:"—"}</td></tr>`).join("")||'<tr><td colspan="9" class="empty">Sem lançamentos no mês.</td></tr>');
   if(document.activeElement!==$("fmConf"))selPessoas($("fmConf"),reg?.conferidoPor||$("fmConf").value);if(document.activeElement!==$("fmAprov"))selPessoas($("fmAprov"),reg?.aprovadoPor||$("fmAprov").value);
   $("fmStatus").textContent=reg?`Mês registrado como fechado em ${fmtD(reg.fechadoEm||"")} por ${reg.conferidoPor||"—"}${reg.aprovadoPor?" · aprovado por "+reg.aprovadoPor:""}${quem(reg,"· registrado no sistema por").replace(" · ·"," ·")}`:"Mês ainda não registrado como fechado.";
   $("fmFechar").textContent=reg?"Atualizar registro do fechamento":"Registrar fechamento do mês";$("fmReabrir").hidden=!reg||!canWrite;
@@ -1170,7 +1172,7 @@ function renderFmes(){
   $("fmPdf").title=downloads?(window.jspdf?"":"Biblioteca de PDF não carregou"):"Download indisponível nesta visualização";
 }
 $("fmFechar").onclick=async()=>{const ym=mesSel;const D=fmDados(ym);if(!$("fmConf").value.trim())return toast("Informe quem conferiu");
-  const avisos=[];{const sc=D.cofre.rows.filter(m=>!m.comprovanteId).length;if(sc)avisos.push(`${sc} lançamento(s) do cofre sem comprovante`)}if(D.cp.pend.length)avisos.push(`${D.cp.pend.length} contas pendentes`);if(D.emp.some(x=>!x.p.concluido))avisos.push(`${D.emp.filter(x=>!x.p.concluido).length} empresa(s) sem fechamento contábil concluído`);
+  const avisos=[];{const sc=D.cofre.rows.filter(m=>!m.comprovanteId).length;if(sc)avisos.push(`${sc} lançamento(s) do cofre sem comprovante`)}
   if(avisos.length&&!await ask("Atenção: "+avisos.join("; ")+". Registrar o fechamento mesmo assim?"))return;
   await write(()=>db.doc("fechamento_mensal/"+ym).set({mes:ym,fechadoEm:isoToday(),conferidoPor:$("fmConf").value.trim(),aprovadoPor:$("fmAprov").value.trim(),obs:$("fmObs").value.trim(),cofreEntradas:D.cofre.ent,cofreSaidas:D.cofre.sai,cofreFim:D.cofre.fim,fundoFim:D.fundo.fim,fundos:Object.fromEntries(D.fundo.porCaixa.map(x=>[x.f.id,x.fim])),contasPago:D.cp.pago,contasInformado:D.cp.tot,...stamp()}),"Fechamento do mês registrado")};
 $("fmReabrir").onclick=async()=>{const ym=mesSel;if(!await ask("Reabrir o mês "+ymLabel(ym)+"? O registro de fechamento será removido e cofre e fundos voltam a aceitar alterações. Registre de novo depois de corrigir."))return;await write(()=>db.doc("fechamento_mensal/"+ym).delete(),"Mês reaberto")};
@@ -1182,35 +1184,15 @@ $("fmPdf").onclick=async()=>{
   const tbl=(head,body,opts)=>{doc.autoTable({startY:y,head:[head],body,styles:{fontSize:8,cellPadding:1.5},headStyles:{fillColor:[15,107,99]},margin:{left:14,right:14},...(opts||{})});y=doc.lastAutoTable.finalY+8;if(y>265){doc.addPage();y=20}};
   const np=()=>{doc.addPage();y=20};
   // capa
-  y=40;doc.setFont("helvetica","bold");doc.setFontSize(22);doc.text("Fechamento mensal de caixa",14,y);y+=10;doc.setFontSize(16);doc.text("Grupo Ramos · "+ymLabel(ym),14,y);y+=14;doc.setFont("helvetica","normal");doc.setFontSize(10);
+  y=40;doc.setFont("helvetica","bold");doc.setFontSize(22);doc.text("Fechamento mensal do cofre",14,y);y+=10;doc.setFontSize(16);doc.text("Grupo Ramos · "+ymLabel(ym),14,y);y+=14;doc.setFont("helvetica","normal");doc.setFontSize(10);
   doc.text(`Gerado em ${fmtD(isoToday())} · ${reg?"Mês registrado como fechado em "+fmtD(reg.fechadoEm||"")+" por "+(reg.conferidoPor||"—"):"Mês ainda não registrado como fechado"}`,14,y);y+=12;
-  tbl(["Indicador","Valor"],[["Cofre · saldo inicial",R(D.cofre.ini)],["Cofre · entradas",R(D.cofre.ent)],["Cofre · saídas",R(D.cofre.sai)],["Cofre · saldo final",R(D.cofre.fim)],["Lançamentos do cofre",`${D.cofre.rows.length} · ${D.cofre.rows.filter(m=>!m.comprovanteId).length} sem comprovante`],...D.fundo.porCaixa.map(x=>["Fundo "+x.f.nome+" · saldo final",R(x.fim)]),["Contas a pagar · informado",R(D.cp.tot)],["Contas a pagar · pago",R(D.cp.pago)],["Contas a pagar · pendentes",`${D.cp.pend.length} contas · ${R(D.cp.tot-D.cp.pago)}`],["Fechamento contábil",`${D.emp.filter(x=>x.p.concluido).length} de ${D.emp.length} empresas concluídas`]],{columnStyles:{1:{halign:"right"}}});
   // 1 cofre
-  np();H("1. Cofre diário · entradas e saídas por empresa",14);
+  H("Cofre diário · entradas, saídas e saldo",14);
   tbl(["","Valor"],[["Saldo inicial",R(D.cofre.ini)],["Entradas",R(D.cofre.ent)],["Saídas",R(D.cofre.sai)],["Saldo final",R(D.cofre.fim)]],{columnStyles:{1:{halign:"right"}}});
   H("Por empresa",11);tbl(["Empresa","Entradas","Saídas","Líquido","Lançamentos"],cofrePorEmpresa(D.cofre.rows).map(x=>[x.nome,R(x.ent),R(x.sai),R(x.ent-x.sai),String(x.n)]),{columnStyles:{1:{halign:"right"},2:{halign:"right"},3:{halign:"right"},4:{halign:"right"}}});
   H("Movimentos do mês",11);tbl(["Data","Tipo","Empresa","Valor","Entregou","Destino/origem","Responsável","Descrição","Comprov."],D.cofre.rows.sort((a,b)=>a.data.localeCompare(b.data)).map(m=>[fmtD(m.data),m.tipo,empNome(m.empresa)||"—",R(m.valor),m.entregou||"",m.destino||"",m.responsavel||"",m.obs||"",m.comprovanteId?"sim":"não"]),{styles:{fontSize:7,cellPadding:1},columnStyles:{3:{halign:"right"}}});
-  // 3 fundo
-  H("2. Fundos de caixa das recepções",14);
-  for(const x of D.fundo.porCaixa){H(x.f.nome,11);
-    tbl(["","Valor"],[["Valor fixo do fundo",R(x.f.valorFixo)],["Saldo inicial",R(x.ini)],["Gastos",R(x.sai)],["Reforços",R(x.ent)],["Saldo final",R(x.fim)],["Diferença para o fixo",R(x.fim-(x.f.valorFixo||0))]],{columnStyles:{1:{halign:"right"}}});
-    tbl(["Data","Tipo","Valor","Categoria","Responsável","Descrição"],x.rows.sort((a,b)=>a.data.localeCompare(b.data)).map(m=>[fmtD(m.data),m.tipo,R(m.valor),m.categoria||"",m.responsavel||"",m.obs||""]),{styles:{fontSize:7,cellPadding:1}})}
-  // 4 contas a pagar
-  np();H("3. Contas a pagar · "+ymLabel(ym),14);
-  const byCat={};for(const l of D.cp.rows){const k=l.categoria||"(sem)";byCat[k]=byCat[k]||[0,0,0];byCat[k][0]+=l.valor||0;byCat[k][1]+=l.status==="pago"?(l.valorPago??l.valor??0):0;byCat[k][2]++}
-  tbl(["Categoria","Informado","Pago","Contas"],Object.entries(byCat).sort((a,b)=>b[1][0]-a[1][0]).map(([k,v])=>[k,R(v[0]),R(v[1]),String(v[2])]).concat([["TOTAL",R(D.cp.tot),R(D.cp.pago),String(D.cp.n)]]),{columnStyles:{1:{halign:"right"},2:{halign:"right"},3:{halign:"right"}}});
-  const byB={};for(const l of D.cp.rows){const k=l.banco||"Não definido";byB[k]=byB[k]||[0,0];byB[k][0]+=l.valor||0;byB[k][1]+=l.status==="pago"?(l.valorPago??l.valor??0):0}
-  tbl(["Banco","Informado","Pago"],Object.entries(byB).map(([k,v])=>[k,R(v[0]),R(v[1])]),{columnStyles:{1:{halign:"right"},2:{halign:"right"}}});
-  H("Pendentes no fim do mês ("+D.cp.pend.length+")",11);
-  tbl(["Dia","Despesa","Empresa","Banco","Responsável","Valor"],D.cp.pend.sort((a,b)=>(a.dia||99)-(b.dia||99)).map(l=>[l.dia||"—",l.despesa,l.empresa||"",l.banco||"",l.responsavel||"",R(l.valor)]),{styles:{fontSize:7,cellPadding:1},columnStyles:{5:{halign:"right"}}});
-  H("Pagas no mês ("+D.cp.rows.filter(l=>l.status==="pago").length+")",11);
-  tbl(["Pago em","Despesa","Empresa","Banco","Valor pago","Comprov."],D.cp.rows.filter(l=>l.status==="pago").sort((a,b)=>(a.dataPagamento||"").localeCompare(b.dataPagamento||"")).map(l=>[fmtD(l.dataPagamento||""),l.despesa,l.empresa||"",l.banco||"",R(l.valorPago??l.valor),l.comprovanteId?"sim":"não"]),{styles:{fontSize:7,cellPadding:1},columnStyles:{4:{halign:"right"}}});
-  // 5 fechamento contábil
-  np();H("4. Fechamento contábil por empresa",14);
-  tbl(["Empresa","Razão social","Pontos","Concluído","Responsável"],D.emp.map(x=>[x.e.apelido||x.e.nome,x.e.nome,`${x.p.feitos}/${x.p.total} (${x.p.pct}%)`,x.p.concluido?"Sim · "+fmtD(x.f.concluidoEm||""):"Não",x.f.responsavel||""]),{styles:{fontSize:7,cellPadding:1}});
-  for(const x of D.emp){const ps=pontosDe(x.e);H((x.e.apelido||x.e.nome)+" · "+x.e.nome,10);tbl(["Ponto de fechamento","Dia limite","Status","Feito em","Por","Obs"],ps.map(p=>{const it=x.f.itens?.[p.id]||{};return[p.titulo,p.prazoDia||"",it.status==="feito"?"Feito":it.status==="na"?"N/A":"Pendente",fmtD(it.data||""),it.por||"",it.obs||""]}),{styles:{fontSize:7,cellPadding:1}})}
   // assinaturas
-  if(y>200)np();y+=10;H("Conferência e aprovação",12);y+=14;
+  if(y>230)np();y+=10;H("Conferência e aprovação",12);y+=14;
   doc.line(14,y,90,y);doc.line(110,y,W-14,y);y+=5;doc.text("Conferido por: "+($("fmConf").value.trim()||reg?.conferidoPor||""),14,y);doc.text("Aprovado por: "+($("fmAprov").value.trim()||reg?.aprovadoPor||""),110,y);y+=12;
   doc.text("Observações: "+($("fmObs").value.trim()||reg?.obs||"—"),14,y,{maxWidth:W-28});
   const total=doc.internal.getNumberOfPages();for(let i=1;i<=total;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(120);doc.text(`Grupo Ramos · Fechamento ${ymLabel(ym)} · página ${i}/${total}`,14,290);doc.setTextColor(0)}
