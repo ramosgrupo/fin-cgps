@@ -68,6 +68,7 @@ button{cursor:pointer}:focus-visible{outline:2px solid var(--accent);outline-off
   <nav class="tabs sub" role="tablist" data-for="adm" aria-label="Administração" hidden>
     <button role="tab" aria-selected="true" data-tab="acesso">Acessos e permissões</button>
     <button role="tab" aria-selected="false" data-tab="nomes">Cadastro de nomes</button>
+    <button role="tab" aria-selected="false" data-tab="emp">Empresas do grupo</button>
   </nav>
   <div class="status" id="conn">Conectando ao banco de dados…</div>
   <div class="alert warn" id="semPerm" hidden></div>
@@ -308,6 +309,66 @@ td.val{text-align:right;white-space:nowrap}
     <p class="note">Os nomes aparecem nas seleções do cofre diário, fundos e fechamento mensal. Nomes antigos digitados antes do cadastro continuam aparecendo nos registros.</p>
   </div>
 </section>
+<section class="view" id="view-emp" role="tabpanel">
+  <div class="tiles" id="ceTiles"></div>
+  <div class="card">
+    <h2>Empresas do Grupo Ramos<small>dados cadastrais dos CNPJs (Receita Federal) · acesso restrito a administradores</small></h2>
+    <div class="toolbar">
+      <input type="search" id="ceBusca" placeholder="Buscar empresa, CNPJ, cidade…" style="min-width:220px">
+      <select id="ceTipo"><option value="">Matriz e filial</option><option value="MATRIZ">Só matrizes</option><option value="FILIAL">Só filiais</option></select>
+      <select id="ceStatus"><option value="">Todos os comprovantes</option><option value="ok">Em dia</option><option value="reemitir">Reemitir</option><option value="sem">Sem emissão</option></select>
+      <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px">Prazo p/ reemitir <input type="number" id="cePrazo" min="1" max="365" style="width:64px"> dias</label>
+      <span class="cnt" id="ceCnt"></span>
+      <button class="btn" id="ceCampos">Campos personalizados</button>
+      <button class="btn" id="ceCsv">Copiar CSV</button>
+      <button class="btn" id="cePdf">Gerar PDF</button>
+      <button class="btn primary" id="ceNova">+ Nova empresa</button>
+    </div>
+    <div style="overflow-x:auto"><table class="mini mov" id="ceTb"></table></div>
+    <p class="note" id="ceNotas"></p>
+  </div>
+</section>
+<dialog id="dlgCE" style="width:min(900px,96vw)"><form id="frmCE" method="dialog">
+  <h2 id="ceT">Empresa</h2>
+  <div class="fg">
+    <label>Empresa (nome curto)<input id="ceEmpresa" required maxlength="60"></label>
+    <label>Nº de ordem<input id="ceN" type="number" min="1" max="999"></label>
+    <label class="w">Razão social<input id="ceRazao" required maxlength="150"></label>
+    <label>Nome fantasia<input id="ceFantasia" maxlength="120"></label>
+    <label>CNPJ<input id="ceCnpj" maxlength="18" placeholder="00.000.000/0000-00"></label>
+    <label>Tipo<select id="ceTipoF"><option>MATRIZ</option><option>FILIAL</option></select></label>
+    <label>Data de abertura<input id="ceAbertura" type="date"></label>
+    <label>Porte<select id="cePorte"><option>ME</option><option>EPP</option><option>DEMAIS</option><option value="">—</option></select></label>
+    <label>Natureza jurídica<input id="ceNatureza" maxlength="120"></label>
+    <label>Alvará dispensado (CGSIM 51)<select id="ceAlvara"><option>Sim</option><option>Não</option><option value="">—</option></select></label>
+    <label>Situação cadastral<input id="ceSituacao" maxlength="40" placeholder="ATIVA"></label>
+    <label>Data da situação<input id="ceDataSit" type="date"></label>
+    <label>Emissão do comprovante de CNPJ<input id="ceEmissao" type="date"></label>
+    <label class="w" style="margin-top:4px;font-weight:600;color:var(--ink)">Endereço</label>
+    <label>Logradouro<input id="ceLogr" maxlength="120"></label>
+    <label>Número<input id="ceNum" maxlength="20"></label>
+    <label>Complemento<input id="ceCompl" maxlength="80"></label>
+    <label>Bairro<input id="ceBairro" maxlength="80"></label>
+    <label>Município<input id="ceMun" maxlength="80"></label>
+    <label>UF<input id="ceUf" maxlength="2" style="text-transform:uppercase"></label>
+    <label>CEP<input id="ceCep" maxlength="10"></label>
+    <label>E-mail (Receita)<input id="ceEmail" maxlength="120"></label>
+    <label>Telefone (Receita)<input id="ceTel" maxlength="30"></label>
+    <label>Responsável interno<input id="ceResp" maxlength="80"></label>
+    <label class="w">Observações<textarea id="ceObs" style="min-height:60px"></textarea></label>
+    <div class="w" id="ceExtra" style="display:contents"></div>
+    <label class="w" style="margin-top:4px;font-weight:600;color:var(--ink)">CNAEs (principal e secundários)</label>
+    <div class="w" style="grid-column:1/-1"><table class="mini" id="ceCnaes"></table><button type="button" class="btn" id="ceCnaeAdd" style="margin-top:6px">+ CNAE</button></div>
+  </div>
+  <div class="fa"><button type="button" class="btn del" id="ceDel">Excluir</button><button type="button" class="btn" id="ceCancel">Cancelar</button><button class="btn primary">Salvar</button></div>
+</form></dialog>
+<dialog id="dlgCampos"><form id="frmCampos" method="dialog">
+  <h2>Campos personalizados</h2>
+  <p class="note" style="margin:0 0 10px">Campos extras que aparecem no cadastro de cada empresa. Marque "Na tabela" para exibir também na lista.</p>
+  <table class="mini" id="cpTb"></table>
+  <button type="button" class="btn" id="cpAdd" style="margin-top:8px">+ Campo</button>
+  <div class="fa"><button type="button" class="btn" id="cpCancel">Cancelar</button><button class="btn primary">Salvar campos</button></div>
+</form></dialog>
 <section class="view" id="view-acesso" role="tabpanel">
   <div class="tiles" id="acTiles"></div>
   <div class="card"><h2>Usuários e perfis<small>cada usuário entra no painel de login com o e-mail e a senha definidos aqui</small></h2>
@@ -542,7 +603,7 @@ let db=null,assets=null,canWrite=true,lanc=[],cad=[],favs=[],mesSel=ymNow,tab="m
 let busy=false,fProx=false,userNs=null,UID=null,ME=null,papel="pendente",baseWrite=true,cfgAcesso={usuarios:[]},acessos=[];
 const ADMINS=["concoxbrasil@gmail.com","ger.financeiro@ramosgrupo.com.br"];
 const PAPEIS={admin:"Administrador",financeiro:"Financeiro",recepcao:"Recepção",leitura:"Somente leitura",pendente:"Pendente (sem perfil)"};
-const AREAS={mes:"pagar",caixa:"pagar",rel:"pagar",cad:"pagar",fav:"pagar",mail:"pagar",cxd:"caixa",cofre:"cofre",fundo:"fundo",fcont:"fech",fmes:"fech",acesso:"admin",nomes:"nomes"};
+const AREAS={mes:"pagar",caixa:"pagar",rel:"pagar",cad:"pagar",fav:"pagar",mail:"pagar",cxd:"caixa",cofre:"cofre",fundo:"fundo",fcont:"fech",fmes:"fech",acesso:"admin",nomes:"nomes",emp:"admin"};
 const PERM={admin:{pagar:1,caixa:1,cofre:1,fundo:1,fech:1,nomes:1,admin:1},financeiro:{pagar:1,caixa:1,cofre:1,fundo:1,fech:1,nomes:1},recepcao:{pagar:1,caixa:1,cofre:1,fundo:1,fech:1,nomes:1},leitura:{},pendente:{}};
 const pode=area=>!!(PERM[papel]||{})[area];
 let souDono=false,LOGIN=null,acessoCarregado=false,connOk=false;const LS_KEY="gr_login";
@@ -551,7 +612,7 @@ const hashSenha=(e,s)=>sha("gramos|"+String(e).toLowerCase().trim()+"|"+String(s
 const userDe=e=>{e=(e||"").toLowerCase().trim();return e?(cfgAcesso.usuarios||[]).find(u=>(u.email||"").toLowerCase()===e):null};
 function upsertUser(e,patch){e=e.toLowerCase().trim();const us=cfgAcesso.usuarios||[];const old=us.find(u=>(u.email||"").toLowerCase()===e)||{};return[...us.filter(u=>(u.email||"").toLowerCase()!==e),{...old,email:e,...patch}]}
 function papelDe(email,id){const e=(email||"").toLowerCase();if(e&&ADMINS.includes(e))return"admin";const us=cfgAcesso.usuarios||[];const u=us.find(x=>id&&x.id===id)||us.find(x=>e&&(x.email||"").toLowerCase()===e);return u?u.papel:"pendente"}
-function aplicaPapel(){papel=!LOGIN?"pendente":(ADMINS.includes((LOGIN.email||"").toLowerCase())?"admin":LOGIN.papel||"pendente");canWrite=baseWrite&&pode(AREAS[tab]||"pagar");$("btnSair").hidden=!LOGIN;$("btnSenha").hidden=!LOGIN;$("modAdm").hidden=!(pode("admin")||pode("nomes"));document.querySelector('.tabs.sub button[data-tab="acesso"]').hidden=!pode("admin");if(tab==="acesso"&&!pode("admin")&&(pode("nomes"))){showTab("nomes");return}if(!(pode("admin")||pode("nomes"))&&mod==="adm"){document.querySelector('.tabs.mods button[data-mod="pagar"]').click()}}const nomeCache={};let nomesPend=new Set(),nomesTimer=null;
+function aplicaPapel(){papel=!LOGIN?"pendente":(ADMINS.includes((LOGIN.email||"").toLowerCase())?"admin":LOGIN.papel||"pendente");canWrite=baseWrite&&pode(AREAS[tab]||"pagar");$("btnSair").hidden=!LOGIN;$("btnSenha").hidden=!LOGIN;$("modAdm").hidden=!(pode("admin")||pode("nomes"));document.querySelector('.tabs.sub button[data-tab="acesso"]').hidden=!pode("admin");document.querySelector('.tabs.sub button[data-tab="emp"]').hidden=!pode("admin");if((tab==="acesso"||tab==="emp")&&!pode("admin")&&(pode("nomes"))){showTab("nomes");return}if(!(pode("admin")||pode("nomes"))&&mod==="adm"){document.querySelector('.tabs.mods button[data-mod="pagar"]').click()}}const nomeCache={};let nomesPend=new Set(),nomesTimer=null;
 const stamp=()=>({_porId:UID||null,_por:LOGIN?LOGIN.email||null:null,_porNome:LOGIN?(LOGIN.nome||null):null,_em:new Date().toISOString()});
 function nomeDe(id){if(!id)return"";if(nomeCache[id]!==undefined)return nomeCache[id];nomesPend.add(id);clearTimeout(nomesTimer);nomesTimer=setTimeout(async()=>{const ids=[...nomesPend];nomesPend=new Set();if(!userNs||!userNs.profiles){ids.forEach(i=>nomeCache[i]="");return}try{const ps=await userNs.profiles(ids);ids.forEach(i=>nomeCache[i]=(ps&&ps[i]&&ps[i].name)||"")}catch(e){ids.forEach(i=>nomeCache[i]="")}render()},50);return""}
 const quem=(o,pfx)=>{if(!o)return"";const n=o._porNome||o._por||(o._porId?nomeDe(o._porId):"");return n?` · ${pfx||"por"} ${n}`:""};
@@ -849,7 +910,7 @@ $("mes").addEventListener("change",()=>{const go=()=>{mesSel=$("mes").value;fPro
 function render(){
   aplicaPapel();
   fillSel($("mes"),monthsAvail().map(m=>`<option value="${m}">${ymLabel(m)}${m===ymNow?" (atual)":""}</option>`).join(""),mesSel);
-  const R={mes:renderMes,caixa:renderCaixa,rel:renderRel,cad:renderCad,fav:renderFav,mail:renderMail,cxd:renderCxd,cofre:renderCofre,fundo:renderFundo,fcont:renderFcont,fmes:renderFmes,acesso:renderAcesso,nomes:renderPessoas};
+  const R={mes:renderMes,caixa:renderCaixa,rel:renderRel,cad:renderCad,fav:renderFav,mail:renderMail,cxd:renderCxd,cofre:renderCofre,fundo:renderFundo,fcont:renderFcont,fmes:renderFmes,acesso:renderAcesso,nomes:renderPessoas,emp:renderEmp};
   $("semPerm").hidden=canWrite||!baseWrite||!db;$("semPerm").textContent=canWrite?"":"Seu perfil ("+PAPEIS[papel]+") só pode consultar esta área."+(papel==="pendente"?" Peça ao administrador para liberar seu acesso.":"");
   (R[tab]||renderMes)();
   ["btnGerar","btnNovo","btnNovaConta","btnNovoFav","cxSalvar","cxFechar","cfAdd","fdAdd","fcNovaEmp","fcConcluir","fmFechar"].forEach(id=>{const el=$(id);if(el)el.disabled=!canWrite});
@@ -859,6 +920,7 @@ function render(){
 // =====================================================================
 // MÓDULO CAIXA & FECHAMENTO
 // =====================================================================
+let admEmp=[],admCfg={prazoDias:30,campos:[],notas:""};
 let mcp=null,mailItems=[],mailImp=[],empresas=[],fechs=[],cxDias=[],cofre=[],fundo=[],fmes=[],cfgFech={pontosPadrao:[]},cfgPessoas={pessoas:[]},cfgFundo={fundos:[{id:"matriz",nome:"Recepção Matriz CearaGPS",valorFixo:0},{id:"messejana",nome:"Recepção Filial Messejana",valorFixo:0}]},downloads=null,fdSel="matriz";
 const FUNDOS_PADRAO=[{id:"matriz",nome:"Recepção Matriz CearaGPS",valorFixo:0},{id:"messejana",nome:"Recepção Filial Messejana",valorFixo:0},{id:"financeiro",nome:"Fundo fixo Financeiro",valorFixo:0}];
 const FUNDOS=()=>{const st=cfgFundo.fundos||[];return FUNDOS_PADRAO.map(d=>st.find(f=>f.id===d.id)||d).concat(st.filter(f=>!FUNDOS_PADRAO.some(d=>d.id===f.id)))};
@@ -1342,7 +1404,7 @@ async function init(){
   db.collection("cadastro").onSnapshot(s=>{cad=s.docs.map(d=>({id:d.id,...d.data()}));if(!s.metadata.fromCache)got|=2;ready();render()},onErr);
   db.collection("favorecidos").onSnapshot(s=>{favs=s.docs.map(d=>({id:d.id,...d.data()}));if(!s.metadata.fromCache)got|=4;ready();render()},onErr);
   const sub=(col,fn)=>db.collection(col).onSnapshot(s=>{fn(s.docs.map(d=>({id:d.id,...d.data()})));render()},e=>console.error(col,e));
-  sub("emails_importados",x=>mailImp=x);sub("empresas",x=>empresas=x);sub("fechamentos",x=>fechs=x);sub("caixa_diario",x=>cxDias=x);sub("cofre",x=>cofre=x.map(m=>({...m,valor:n2(m.valor)})));sub("fundo_caixa",x=>fundo=x.map(m=>({...m,valor:n2(m.valor)})));sub("fechamento_mensal",x=>fmes=x);
+  sub("emails_importados",x=>mailImp=x);sub("empresas",x=>empresas=x);sub("fechamentos",x=>fechs=x);sub("caixa_diario",x=>cxDias=x);sub("cofre",x=>cofre=x.map(m=>({...m,valor:n2(m.valor)})));sub("fundo_caixa",x=>fundo=x.map(m=>({...m,valor:n2(m.valor)})));sub("fechamento_mensal",x=>fmes=x);sub("adm_empresas",x=>admEmp=x);db.doc("adm_config/empresas").onSnapshot(s=>{if(s.exists)admCfg={prazoDias:30,campos:[],notas:"",...s.data()};render()},e=>console.error(e));
   db.doc("config/fechamento").onSnapshot(s=>{if(s.exists)cfgFech=s.data();render()},e=>console.error(e));
   db.doc("config/fundo").onSnapshot(s=>{if(s.exists)cfgFundo=s.data();render()},e=>console.error(e));
   db.doc("config/pessoas").onSnapshot(s=>{if(s.exists)cfgPessoas=s.data();render()},e=>console.error(e));
@@ -1350,6 +1412,77 @@ async function init(){
   if(FIN.token){try{const j=await FIN.call("me");await entrar(j.user,true,true)}catch(e){FIN.setToken("");$("login").hidden=false}}
   else $("login").hidden=false;
 }
+// ---------- Empresas do grupo (administradores) ----------
+const CE_CAMPOS=()=>Array.isArray(admCfg.campos)?admCfg.campos:[];
+function ceStatus(e){const p=Number(admCfg.prazoDias)||30;if(!e.emissao)return{k:"sem",t:"Sem emissão",d:null};const d=Math.floor((new Date(isoToday())-new Date(e.emissao))/86400000);return d>p?{k:"reemitir",t:"Reemitir",d}:{k:"ok",t:"Em dia",d}}
+function ceEnd(e){return [e.logradouro,e.numero,e.complemento].filter(Boolean).join(", ")+(e.bairro?" · "+e.bairro:"")+(e.municipio?" · "+e.municipio+(e.uf?"/"+e.uf:""):"")+(e.cep?" · CEP "+e.cep:"")}
+function ceExtraVal(e,c){const v=(e.extra||{})[c.id];if(v==null||v==="")return"";if(c.tipo==="data")return fmtD(v);if(c.tipo==="simnao")return v==="1"||v===true?"Sim":"Não";return String(v)}
+let ceAberto=null;
+function ceFiltra(){const q=($("ceBusca").value||"").trim().toLowerCase(),t=$("ceTipo").value,st=$("ceStatus").value;
+  return admEmp.filter(e=>(!t||e.tipo===t)&&(!st||ceStatus(e).k===st)&&(!q||[e.empresa,e.razao,e.fantasia,e.cnpj,e.municipio,e.uf,e.responsavel,e.obs,...(CE_CAMPOS().map(c=>ceExtraVal(e,c)))].join(" ").toLowerCase().includes(q))).sort((a,b)=>(a.n||999)-(b.n||999)||String(a.empresa).localeCompare(b.empresa))}
+function renderEmp(){
+  if(document.activeElement!==$("cePrazo"))$("cePrazo").value=admCfg.prazoDias||30;
+  const all=admEmp,rows=ceFiltra(),cp=CE_CAMPOS().filter(c=>c.naTabela);
+  const nSt=k=>all.filter(e=>ceStatus(e).k===k).length;const ufs={};all.forEach(e=>{ufs[e.uf||"—"]=(ufs[e.uf||"—"]||0)+1});
+  $("ceTiles").innerHTML=`<div class="tile acc"><div class="l">Estabelecimentos</div><div class="v num">${all.length}</div><div class="s">${all.filter(e=>e.tipo==="MATRIZ").length} matrizes · ${all.filter(e=>e.tipo==="FILIAL").length} filiais</div></div><div class="tile ok"><div class="l">Situação ATIVA</div><div class="v num">${all.filter(e=>(e.situacao||"").toUpperCase()==="ATIVA").length}</div><div class="s">${all.length-all.filter(e=>(e.situacao||"").toUpperCase()==="ATIVA").length} com outra situação</div></div><div class="tile ${nSt("reemitir")?"bad":"ok"}"><div class="l">Comprovantes a reemitir</div><div class="v num">${nSt("reemitir")}</div><div class="s">prazo ${admCfg.prazoDias||30} dias · ${nSt("sem")} sem emissão</div></div><div class="tile warn"><div class="l">Por UF</div><div class="v num">${Object.keys(ufs).length}</div><div class="s">${Object.entries(ufs).map(([k,v])=>k+" "+v).join(" · ")}</div></div>`;
+  $("ceCnt").textContent=rows.length+" de "+all.length;
+  $("ceTb").innerHTML=`<tr><th>Nº</th><th>Empresa</th><th>Razão social</th><th>CNPJ</th><th>Tipo</th><th>Município/UF</th><th>Situação</th><th>Comprovante</th><th>Responsável</th>${cp.map(c=>`<th>${esc(c.label)}</th>`).join("")}<th></th></tr>`+
+    (rows.map(e=>{const st=ceStatus(e);const open=ceAberto===e.id;return`<tr data-id="${esc(e.id)}"${open?' style="background:var(--info-bg)"':""}><td class="num">${esc(e.n||"")}</td><td><b>${esc(e.empresa)}</b>${e.fantasia?`<br><span class="chip">${esc(e.fantasia)}</span>`:""}</td><td>${esc(e.razao)}</td><td class="num">${esc(e.cnpj)}</td><td>${esc(e.tipo)}</td><td>${esc((e.municipio||"")+(e.uf?"/"+e.uf:""))}</td><td><span class="${(e.situacao||"").toUpperCase()==="ATIVA"?"in":"out"}">${esc(e.situacao||"—")}</span></td><td>${e.emissao?fmtD(e.emissao)+" · ":""}<span class="chip" style="${st.k==="reemitir"?"color:var(--bad);border-color:var(--bad)":st.k==="ok"?"color:var(--ok)":""}">${st.t}${st.d!=null?" ("+st.d+"d)":""}</span></td><td>${esc(e.responsavel||"")}</td>${cp.map(c=>`<td>${esc(ceExtraVal(e,c))}</td>`).join("")}<td class="act"><button data-act="ver">${open?"Fechar":"Detalhes"}</button> <button data-act="edit">Editar</button></td></tr>`+
+    (open?`<tr><td colspan="${10+cp.length}" style="padding:10px 14px;background:var(--info-bg)"><div class="fg" style="font-size:13px"><div><b>Abertura:</b> ${esc(fmtD(e.abertura)||"—")} · <b>Porte:</b> ${esc(e.porte||"—")} · <b>Alvará dispensado:</b> ${esc(e.alvaraDispensado||"—")}</div><div><b>Natureza jurídica:</b> ${esc(e.natureza||"—")}</div><div class="w"><b>Endereço:</b> ${esc(ceEnd(e)||"—")}</div><div><b>E-mail (Receita):</b> ${esc(e.email||"—")}</div><div><b>Telefone (Receita):</b> ${esc(e.telefone||"—")}</div><div><b>Situação:</b> ${esc(e.situacao||"—")} desde ${esc(fmtD(e.dataSituacao)||"—")}</div><div><b>Comprovante emitido em:</b> ${esc(fmtD(e.emissao)||"—")}</div>${CE_CAMPOS().filter(c=>!c.naTabela).map(c=>`<div><b>${esc(c.label)}:</b> ${esc(ceExtraVal(e,c)||"—")}</div>`).join("")}<div class="w"><b>Observações:</b> ${esc(e.obs||"—")}</div><div class="w"><b>CNAEs (${(e.cnaes||[]).length}):</b><table class="mini" style="margin-top:4px">${(e.cnaes||[]).map(c=>`<tr><td style="width:90px">${c.tipo==="principal"?"<b>Principal</b>":"Secundária"}</td><td class="num" style="width:110px">${esc(c.codigo)}</td><td>${esc(c.descricao)}</td></tr>`).join("")||'<tr><td class="empty" style="padding:6px">Nenhum CNAE cadastrado</td></tr>'}</table></div><div class="w" style="color:var(--muted);font-size:12px">Última alteração: ${esc(e._porNome||e._por||"—")}${e._em?" em "+fmtD(e._em.slice(0,10)):""}</div></div></td></tr>`:"")}).join("")||`<tr><td colspan="${10+cp.length}" class="empty">Nenhuma empresa encontrada.</td></tr>`);
+  $("ceNotas").textContent=admCfg.notas||"";
+  $("cePdf").disabled=!window.jspdf||!rows.length;
+}
+["ceBusca","ceTipo","ceStatus"].forEach(id=>$(id).addEventListener("input",renderEmp));
+$("cePrazo").addEventListener("change",()=>{const v=Math.max(1,Math.min(365,Number($("cePrazo").value)||30));write(()=>db.doc("adm_config/empresas").set({...admCfg,prazoDias:v}),"Prazo salvo")});
+$("ceTb").addEventListener("click",ev=>{const b=ev.target.closest("button[data-act]");if(!b)return;const id=b.closest("tr").dataset.id;const e=admEmp.find(x=>x.id===id);if(!e)return;if(b.dataset.act==="ver"){ceAberto=ceAberto===id?null:id;renderEmp()}else if(b.dataset.act==="edit")ceAbrir(e)});
+// --- formulário
+let ceEditId=null,ceCnaesTmp=[];
+const CE_MAP={empresa:"ceEmpresa",razao:"ceRazao",fantasia:"ceFantasia",cnpj:"ceCnpj",tipo:"ceTipoF",abertura:"ceAbertura",porte:"cePorte",natureza:"ceNatureza",alvaraDispensado:"ceAlvara",situacao:"ceSituacao",dataSituacao:"ceDataSit",emissao:"ceEmissao",logradouro:"ceLogr",numero:"ceNum",complemento:"ceCompl",bairro:"ceBairro",municipio:"ceMun",uf:"ceUf",cep:"ceCep",email:"ceEmail",telefone:"ceTel",responsavel:"ceResp",obs:"ceObs"};
+function ceRenderCnaes(){$("ceCnaes").innerHTML=`<tr><th style="width:110px">Tipo</th><th style="width:120px">Código</th><th>Descrição</th><th></th></tr>`+ceCnaesTmp.map((c,i)=>`<tr><td><select data-i="${i}" data-k="tipo"><option value="principal"${c.tipo==="principal"?" selected":""}>Principal</option><option value="secundaria"${c.tipo!=="principal"?" selected":""}>Secundária</option></select></td><td><input data-i="${i}" data-k="codigo" value="${esc(c.codigo||"")}" placeholder="00.00-0-00" maxlength="12"></td><td><input data-i="${i}" data-k="descricao" value="${esc(c.descricao||"")}" maxlength="200"></td><td class="act"><button type="button" data-rm="${i}">×</button></td></tr>`).join("")}
+$("ceCnaes").addEventListener("input",ev=>{const t=ev.target;if(t.dataset.i==null)return;ceCnaesTmp[+t.dataset.i][t.dataset.k]=t.value});
+$("ceCnaes").addEventListener("click",ev=>{const b=ev.target.closest("button[data-rm]");if(!b)return;ceCnaesTmp.splice(+b.dataset.rm,1);ceRenderCnaes()});
+$("ceCnaeAdd").onclick=()=>{ceCnaesTmp.push({tipo:ceCnaesTmp.some(c=>c.tipo==="principal")?"secundaria":"principal",codigo:"",descricao:""});ceRenderCnaes();const inp=$("ceCnaes").querySelector(`input[data-i="${ceCnaesTmp.length-1}"][data-k="codigo"]`);if(inp)inp.focus()};
+function ceRenderExtra(e){$("ceExtra").innerHTML=CE_CAMPOS().map(c=>{const v=(e.extra||{})[c.id]??"";const id="ceX_"+c.id;if(c.tipo==="lista"){const ops=String(c.opcoes||"").split(",").map(x=>x.trim()).filter(Boolean);return`<label>${esc(c.label)}<select id="${id}" data-x="${esc(c.id)}"><option value="">—</option>${ops.map(o=>`<option${o===v?" selected":""}>${esc(o)}</option>`).join("")}</select></label>`}
+  if(c.tipo==="simnao")return`<label>${esc(c.label)}<select id="${id}" data-x="${esc(c.id)}"><option value="">—</option><option value="1"${v==="1"?" selected":""}>Sim</option><option value="0"${v==="0"?" selected":""}>Não</option></select></label>`;
+  if(c.tipo==="texto_longo")return`<label class="w">${esc(c.label)}<textarea id="${id}" data-x="${esc(c.id)}" style="min-height:50px">${esc(v)}</textarea></label>`;
+  return`<label>${esc(c.label)}<input id="${id}" data-x="${esc(c.id)}" type="${c.tipo==="data"?"date":c.tipo==="numero"?"number":"text"}" ${c.tipo==="numero"?'step="any"':'maxlength="200"'} value="${esc(v)}"></label>`}).join("")}
+function ceAbrir(e){ceEditId=e?e.id:null;$("ceT").textContent=e?"Editar empresa":"Nova empresa";$("ceDel").hidden=!e;
+  for(const[k,id]of Object.entries(CE_MAP))$(id).value=e?(e[k]??""):(k==="tipo"?"MATRIZ":k==="situacao"?"ATIVA":"");
+  $("ceN").value=e?(e.n??""):(Math.max(0,...admEmp.map(x=>Number(x.n)||0))+1);
+  ceCnaesTmp=e?JSON.parse(JSON.stringify(e.cnaes||[])):[];ceRenderCnaes();ceRenderExtra(e||{});$("dlgCE").showModal()}
+$("ceNova").onclick=()=>ceAbrir(null);$("ceCancel").onclick=()=>$("dlgCE").close();
+$("frmCE").onsubmit=async ev=>{ev.preventDefault();
+  const d={};for(const[k,id]of Object.entries(CE_MAP))d[k]=$(id).value.trim();d.uf=d.uf.toUpperCase();d.n=Number($("ceN").value)||null;
+  d.cnaes=ceCnaesTmp.filter(c=>c.codigo||c.descricao).map(c=>({tipo:c.tipo==="principal"?"principal":"secundaria",codigo:(c.codigo||"").trim(),descricao:(c.descricao||"").trim()}));
+  const pr=d.cnaes.find(c=>c.tipo==="principal");d.cnaePrincipal=pr?(pr.codigo+(pr.descricao?" - "+pr.descricao:"")):"";
+  d.extra={};$("ceExtra").querySelectorAll("[data-x]").forEach(el=>{d.extra[el.dataset.x]=el.value});
+  if(!d.empresa||!d.razao)return toast("Informe o nome da empresa e a razão social");
+  const ok=ceEditId?await write(()=>db.doc("adm_empresas/"+ceEditId).update({...d,...stamp()}),"Empresa atualizada"):await write(()=>db.collection("adm_empresas").add({...d,...stamp(),criadoEm:new Date().toISOString()}),"Empresa cadastrada");
+  if(ok!==false)$("dlgCE").close()};
+$("ceDel").onclick=async()=>{if(!ceEditId)return;const e=admEmp.find(x=>x.id===ceEditId);if(!await ask(`Excluir "${e?e.empresa:""}" (${e?e.cnpj:""}) do cadastro? Esta ação não pode ser desfeita.`))return;const ok=await write(()=>db.doc("adm_empresas/"+ceEditId).delete(),"Empresa excluída");if(ok!==false)$("dlgCE").close()};
+// --- campos personalizados
+let cpTmp=[];
+function cpRender(){$("cpTb").innerHTML=`<tr><th>Rótulo</th><th style="width:130px">Tipo</th><th>Opções (lista)</th><th style="width:70px">Na tabela</th><th></th></tr>`+cpTmp.map((c,i)=>`<tr><td><input data-i="${i}" data-k="label" value="${esc(c.label||"")}" maxlength="40" placeholder="ex.: Inscrição estadual"></td><td><select data-i="${i}" data-k="tipo">${["texto","texto_longo","numero","data","lista","simnao"].map(t=>`<option value="${t}"${c.tipo===t?" selected":""}>${{texto:"Texto",texto_longo:"Texto longo",numero:"Número",data:"Data",lista:"Lista",simnao:"Sim/Não"}[t]}</option>`).join("")}</select></td><td><input data-i="${i}" data-k="opcoes" value="${esc(c.opcoes||"")}" placeholder="separe por vírgula"${c.tipo==="lista"?"":" disabled"}></td><td style="text-align:center"><input type="checkbox" data-i="${i}" data-k="naTabela"${c.naTabela?" checked":""}></td><td class="act"><button type="button" data-rm="${i}">×</button></td></tr>`).join("")||'<tr><td colspan="5" class="empty" style="padding:14px">Nenhum campo personalizado ainda.</td></tr>'}
+$("cpTb").addEventListener("input",ev=>{const t=ev.target;if(t.dataset.i==null)return;const c=cpTmp[+t.dataset.i];if(t.dataset.k==="naTabela")c.naTabela=t.checked;else c[t.dataset.k]=t.value;if(t.dataset.k==="tipo")cpRender()});
+$("cpTb").addEventListener("click",ev=>{const b=ev.target.closest("button[data-rm]");if(!b)return;cpTmp.splice(+b.dataset.rm,1);cpRender()});
+$("cpAdd").onclick=()=>{cpTmp.push({id:"c"+Date.now().toString(36),label:"",tipo:"texto",opcoes:"",naTabela:false});cpRender();const inp=$("cpTb").querySelector(`input[data-i="${cpTmp.length-1}"][data-k="label"]`);if(inp)inp.focus()};
+$("ceCampos").onclick=()=>{cpTmp=JSON.parse(JSON.stringify(CE_CAMPOS()));cpRender();$("dlgCampos").showModal()};$("cpCancel").onclick=()=>$("dlgCampos").close();
+$("frmCampos").onsubmit=async ev=>{ev.preventDefault();const campos=cpTmp.filter(c=>(c.label||"").trim()).map(c=>({...c,label:c.label.trim()}));const ok=await write(()=>db.doc("adm_config/empresas").set({...admCfg,campos}),"Campos salvos");if(ok!==false)$("dlgCampos").close()};
+// --- exportações
+$("ceCsv").onclick=()=>{const cp=CE_CAMPOS();const rows=ceFiltra().map(e=>[e.n||"",e.empresa,e.razao,e.fantasia||"",e.cnpj,e.tipo,fmtD(e.abertura),e.porte||"",e.natureza||"",e.cnaePrincipal||"",String((e.cnaes||[]).filter(c=>c.tipo!=="principal").length),e.alvaraDispensado||"",e.logradouro||"",e.numero||"",e.complemento||"",e.bairro||"",e.municipio||"",e.uf||"",e.cep||"",e.email||"",e.telefone||"",e.situacao||"",fmtD(e.dataSituacao),fmtD(e.emissao),ceStatus(e).d==null?"":String(ceStatus(e).d),ceStatus(e).t,e.responsavel||"",e.obs||"",...cp.map(c=>ceExtraVal(e,c)),(e.cnaes||[]).map(c=>c.codigo+" "+c.descricao).join(" | ")]);
+  csvCopy(["Nº","Empresa","Razão Social","Nome Fantasia","CNPJ","Tipo","Data de Abertura","Porte","Natureza Jurídica","CNAE Principal","Qtd. CNAEs Secundários","Alvará Dispensado","Logradouro","Número","Complemento","Bairro","Município","UF","CEP","E-mail","Telefone","Situação Cadastral","Data da Situação","Emissão do Comprovante","Dias desde a Emissão","Status do Comprovante","Responsável","Observações",...cp.map(c=>c.label),"CNAEs"],rows,"Empresas do grupo")};
+$("cePdf").onclick=async()=>{if(!window.jspdf)return;const rows=ceFiltra();if(!rows.length)return toast("Nenhuma empresa na lista");const cp=CE_CAMPOS().filter(c=>c.naTabela);
+  const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:"mm",format:"a4",orientation:"landscape"});const W=doc.internal.pageSize.getWidth(),Hh=doc.internal.pageSize.getHeight();let y=0;
+  const H=(t,sz)=>{doc.setFont("helvetica","bold");doc.setFontSize(sz||12);doc.text(t,14,y);doc.setFont("helvetica","normal");doc.setFontSize(10);y+=6};
+  const tbl=(head,body,opts)=>{doc.autoTable({startY:y,head:[head],body,styles:{fontSize:7.5,cellPadding:1.3},headStyles:{fillColor:[15,107,99]},margin:{left:14,right:14},...(opts||{})});y=doc.lastAutoTable.finalY+8};
+  doc.setFillColor(15,107,99);doc.rect(0,0,W,14,"F");doc.setTextColor(255);doc.setFont("helvetica","bold");doc.setFontSize(12);doc.text("GRUPO RAMOS · CADASTRO DE EMPRESAS",14,9);doc.setTextColor(0);
+  y=24;H("Empresas do Grupo Ramos · dados cadastrais (Receita Federal)",15);doc.text(`${rows.length} estabelecimento(s) · prazo para reemitir comprovante: ${admCfg.prazoDias||30} dias · gerado em ${fmtD(isoToday())}${LOGIN?" por "+(LOGIN.nome||LOGIN.email):""}`,14,y);y+=10;
+  tbl(["Nº","Empresa","Razão social","CNPJ","Tipo","Abertura","Porte","Município/UF","Situação","Comprovante","Status","Responsável",...cp.map(c=>c.label)],rows.map(e=>[String(e.n||""),e.empresa,e.razao,e.cnpj,e.tipo,fmtD(e.abertura),e.porte||"",(e.municipio||"")+(e.uf?"/"+e.uf:""),e.situacao||"",fmtD(e.emissao),ceStatus(e).t,e.responsavel||"",...cp.map(c=>ceExtraVal(e,c))]));
+  for(const e of rows){if(y>Hh-60){doc.addPage();y=20}H(`${e.n?e.n+". ":""}${e.empresa} · ${e.cnpj} (${e.tipo})`,11);
+    tbl(["Campo","Valor"],[["Razão social",e.razao],["Nome fantasia",e.fantasia||"—"],["Natureza jurídica",e.natureza||"—"],["Alvará dispensado",e.alvaraDispensado||"—"],["Endereço",ceEnd(e)||"—"],["E-mail / telefone (Receita)",(e.email||"—")+" · "+(e.telefone||"—")],["Situação",(e.situacao||"—")+(e.dataSituacao?" desde "+fmtD(e.dataSituacao):"")],["Comprovante",(e.emissao?fmtD(e.emissao)+" · ":"")+ceStatus(e).t],...CE_CAMPOS().map(c=>[c.label,ceExtraVal(e,c)||"—"]),["Observações",e.obs||"—"]],{columnStyles:{0:{fontStyle:"bold",cellWidth:50}},tableWidth:170});
+    if((e.cnaes||[]).length)tbl(["Tipo","Código","Descrição"],e.cnaes.map(c=>[c.tipo==="principal"?"Principal":"Secundária",c.codigo,c.descricao]),{tableWidth:220})}
+  const total=doc.internal.getNumberOfPages();for(let i=1;i<=total;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(120);doc.text(`Grupo Ramos · Cadastro de empresas · uso interno · página ${i}/${total}`,14,Hh-6);doc.setTextColor(0)}
+  try{await downloads.save({filename:`Empresas Grupo Ramos ${isoToday()}.pdf`,data:doc.output("blob")});toast("PDF salvo")}catch(e){toast("Não foi possível salvar o PDF")}};
 render();
 init();
 })();
