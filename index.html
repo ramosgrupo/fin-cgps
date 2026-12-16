@@ -264,8 +264,13 @@ td.val{text-align:right;white-space:nowrap}
     <span class="cnt" id="mlInfo"></span>
   </div>
   <div id="mlAviso" class="alert warn" hidden></div>
-  <div class="wrap" id="mlLista"><p class="empty">Clique em "Buscar no Gmail" para listar os e-mails de pagamento da caixa de quem está logado.</p></div>
-  <p class="note">A busca usa a conta Gmail conectada ao claude.ai de quem está usando o sistema. Cada e-mail importado fica marcado para todos, com o link do lançamento criado. Nada é apagado ou enviado no Gmail.</p>
+  <p class="note" id="mlConta" style="margin:0 0 10px"></p>
+  <details id="mlCfg" class="wrap" hidden style="padding:12px 14px;margin-bottom:10px"><summary style="cursor:pointer;font-weight:600">Configuração do Google (administrador)</summary>
+    <p class="note">No Google Cloud Console: crie um projeto, ative a <b>Gmail API</b>, configure a tela de consentimento OAuth e crie uma credencial <b>ID do cliente OAuth</b> do tipo "Aplicativo da Web" com a origem JavaScript autorizada <code>https://ramosgrupo.github.io</code>. Cole o Client ID abaixo. Cada pessoa autoriza a própria conta Gmail (somente leitura) ao clicar em "Conectar Gmail".</p>
+    <div class="filters" style="margin:0"><input id="mlCid" type="text" placeholder="xxxxxxxx.apps.googleusercontent.com" aria-label="Client ID do Google" style="min-width:280px"><button class="btn" id="mlCidSave">Salvar Client ID</button></div>
+  </details>
+  <div class="wrap" id="mlLista"><p class="empty">Clique em "Buscar no Gmail" para listar os e-mails de pagamento da caixa Gmail conectada.</p></div>
+  <p class="note">A busca lê a conta Gmail que cada pessoa autoriza neste navegador (acesso somente leitura, pela API do Google). Cada e-mail importado fica marcado para todos, com o link do lançamento criado. Nada é apagado ou enviado no Gmail.</p>
 </section>
 <dialog id="dlgImp"><form id="frmImp" method="dialog">
   <h2 id="impT">Importar e-mail</h2>
@@ -1332,26 +1337,47 @@ function mailParse(m){
 }
 function mailSugestoes(m){const base=norm((m.subject||"")+" "+(m.sender||"").split("@")[0]+" "+(m.snippet||"")).split(" ").filter(w=>w.length>3);
   return cad.filter(c=>c.ativa).map(c=>{const t=norm(c.despesa+" "+(c.servico||"")).split(" ");const sc=t.filter(w=>w.length>3&&base.includes(w)).length;return{c,sc}}).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,5).map(x=>x.c)}
-function payloadJson(p){if(p==null)return null;if(typeof p==="string"){try{return JSON.parse(p)}catch(e){return null}}if(Array.isArray(p?.content)){for(const c of p.content){if(c.type==="text"){try{return JSON.parse(c.text)}catch(e){}}}}if(p.structuredContent)return p.structuredContent;return p}
 function b64uToBytes(b64){b64=b64.replace(/-/g,"+").replace(/_/g,"/").replace(/\s/g,"");while(b64.length%4)b64+="=";const bin=atob(b64);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
-function decHdrName(v){return (v||"").replace(/=\?([^?]+)\?([BQ])\?([^?]*)\?=/gi,(m,cs,enc,txt)=>{try{const bytes=enc.toUpperCase()==="B"?b64uToBytes(txt):Uint8Array.from(txt.replace(/_/g," ").replace(/=([0-9A-F]{2})/gi,(a,h)=>String.fromCharCode(parseInt(h,16))),c=>c.charCodeAt(0));return new TextDecoder(cs.toLowerCase()).decode(bytes)}catch(e){return txt}})}
-// Extrai um anexo (por nome) do e-mail bruto RFC822 (campo "raw" do get_message em formato RAW)
-function mimeAttachment(rawB64u,wantName){
-  const bytes=b64uToBytes(rawB64u);const txt=new TextDecoder("latin1").decode(bytes);
-  const parts=[];const walk=(seg)=>{const hdrEnd=seg.search(/\r?\n\r?\n/);if(hdrEnd<0)return;const hdr=seg.slice(0,hdrEnd).replace(/\r?\n[ \t]+/g," ");const body=seg.slice(hdrEnd).replace(/^\r?\n\r?\n/,"");
-    const ctl=(hdr.match(/^content-type:[^\r\n]*/im)||[""])[0];const ct=(ctl.match(/content-type:\s*([^;\r\n]+)/i)||[])[1]||"";const bm=ctl.match(/boundary="?([^";\r\n]+)"?/i);
-    if(/^multipart\//i.test(ct)&&bm){const b="--"+bm[1];body.split(b).slice(1).forEach(x=>{if(!/^--/.test(x))walk(x.replace(/^\r?\n/,""))});return}
-    const cdl=(hdr.match(/^content-disposition:[^\r\n]*/im)||[""])[0];const fn=decHdrName((cdl.match(/filename\*?="?([^";\r\n]+)"?/i)||ctl.match(/name\*?="?([^";\r\n]+)"?/i)||[])[1]||"");const enc=((hdr.match(/^content-transfer-encoding:\s*([^\s;]+)/im)||[])[1]||"").toLowerCase();
-    parts.push({ct:ct.trim(),fn,enc,body})};
-  walk(txt);
-  const want=norm(wantName||"");const p=parts.find(x=>x.fn&&norm(x.fn)===want)||parts.find(x=>x.fn&&norm(x.fn).includes(want.slice(0,20)))||parts.find(x=>/pdf/i.test(x.ct));
-  if(!p)return null;let data;
-  if(p.enc==="base64")data=b64uToBytes(p.body);else if(p.enc==="quoted-printable")data=Uint8Array.from(p.body.replace(/=\r?\n/g,"").replace(/=([0-9A-F]{2})/gi,(a,h)=>String.fromCharCode(parseInt(h,16))),c=>c.charCodeAt(0));else data=Uint8Array.from(p.body,c=>c.charCodeAt(0)&255);
-  return new Blob([data],{type:p.ct.split(";")[0]||"application/octet-stream"})}
-async function gmail(tool,input){const r=await mcp.callTool("Gmail",tool,input);return r&&r.payload!==undefined?r.payload:r}
+// ===== Gmail pela API do Google (OAuth no navegador, somente leitura) =====
+let cfgGmail={clientId:""},gTok=null,gEmail="",gisP=null;
+const G_SCOPE="https://www.googleapis.com/auth/gmail.readonly";
+function gisLoad(){if(gisP)return gisP;gisP=new Promise((res,rej)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return res();const sc=document.createElement("script");sc.src="https://accounts.google.com/gsi/client";sc.async=true;sc.onload=()=>res();sc.onerror=()=>{gisP=null;rej(new Error("Não foi possível carregar o Google"))};document.head.appendChild(sc)});return gisP}
+function gTokLoad(){try{const t=JSON.parse(sessionStorage.getItem("fin_gtok")||"null");if(t&&t.exp>Date.now()+60000){gTok=t.tok;gEmail=t.email||""}}catch(e){}}
+function gTokClear(){gTok=null;gEmail="";sessionStorage.removeItem("fin_gtok")}
+async function gmailConnect(){
+  const cid=(cfgGmail.clientId||"").trim();if(!cid)throw new Error("Client ID do Google não configurado");
+  await gisLoad();
+  const tok=await new Promise((res,rej)=>{const tc=google.accounts.oauth2.initTokenClient({client_id:cid,scope:G_SCOPE,
+    error_callback:e=>rej(new Error(e&&e.type==="popup_closed"?"Janela do Google fechada antes de autorizar":e&&e.type==="popup_failed_to_open"?"O navegador bloqueou a janela do Google (libere pop-ups para este site)":(e&&e.message)||"Falha na autorização")),
+    callback:r=>{if(r&&r.access_token)res(r);else rej(new Error((r&&(r.error_description||r.error))||"Autorização negada"))}});tc.requestAccessToken()});
+  gTok=tok.access_token;const exp=Date.now()+((+tok.expires_in||3600)-30)*1000;
+  try{const pr=await gapi("users/me/profile");gEmail=pr.emailAddress||""}catch(e){gEmail=""}
+  sessionStorage.setItem("fin_gtok",JSON.stringify({tok:gTok,exp,email:gEmail}));renderMail();return gTok}
+function gmailDisconnect(){if(gTok&&window.google&&google.accounts&&google.accounts.oauth2){try{google.accounts.oauth2.revoke(gTok,()=>{})}catch(e){}}gTokClear();mailItems=[];$("mlLista").innerHTML='<p class="empty">Gmail desconectado. Clique em "Conectar Gmail e buscar" para autorizar outra conta.</p>';$("mlInfo").textContent="";renderMail()}
+async function gapi(path,params){if(!gTok)await gmailConnect();
+  const u=new URL("https://gmail.googleapis.com/gmail/v1/"+path);if(params)Object.entries(params).forEach(([k,v])=>{if(v!=null&&v!=="")u.searchParams.set(k,v)});
+  let r=await fetch(u,{headers:{Authorization:"Bearer "+gTok}});
+  if(r.status===401){gTokClear();await gmailConnect();r=await fetch(u,{headers:{Authorization:"Bearer "+gTok}})}
+  if(!r.ok){let j={};try{j=await r.json()}catch(e){}const e=new Error((j.error&&j.error.message)||("Google HTTP "+r.status));e.status=r.status;throw e}return r.json()}
+function b64uStr(x){try{return new TextDecoder().decode(b64uToBytes(x))}catch(e){return ""}}
+function gHdr(m,n){const h=((m.payload||{}).headers||[]).find(x=>(x.name||"").toLowerCase()===n.toLowerCase());return h?h.value:""}
+function gParts(p,out){if(!p)return out;out.push(p);(p.parts||[]).forEach(x=>gParts(x,out));return out}
+function gMsg(m){const parts=gParts(m.payload,[]);
+  const plain=parts.filter(p=>/^text\/plain/i.test(p.mimeType||"")&&p.body&&p.body.data).map(p=>b64uStr(p.body.data)).join("\n");
+  const html=plain?"":parts.filter(p=>/^text\/html/i.test(p.mimeType||"")&&p.body&&p.body.data).map(p=>b64uStr(p.body.data)).join("\n").replace(/<style[\s\S]*?<\/style>/gi," ").replace(/<[^>]+>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/\s+/g," ");
+  const from=gHdr(m,"From");const fm=from.match(/^\s*"?([^"<]*)"?\s*<([^>]+)>/);
+  const d=m.internalDate?new Date(+m.internalDate):new Date(gHdr(m,"Date"));
+  const date=isNaN(d)?"":new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,19);
+  const unesc=t=>String(t||"").replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&");
+  return{id:m.id,threadId:m.threadId,date,sender:fm?fm[2].trim():from.replace(/[<>]/g,"").trim(),senderName:fm?fm[1].trim():"",subject:gHdr(m,"Subject"),snippet:unesc(m.snippet),plaintextBody:plain||html,
+    attachments:parts.filter(p=>p.filename&&p.body&&p.body.attachmentId).map(p=>({filename:p.filename,mimeType:p.mimeType||"application/octet-stream",attachmentId:p.body.attachmentId,size:p.body.size,messageId:m.id})),viewUrl:"https://mail.google.com/mail/#all/"+m.threadId}}
+async function gmailAttachment(att){const a=await gapi("users/me/messages/"+encodeURIComponent(att.messageId)+"/attachments/"+encodeURIComponent(att.attachmentId));const bytes=a&&a.data?b64uToBytes(a.data):null;return bytes&&bytes.length?new Blob([bytes],{type:att.mimeType||"application/octet-stream"}):null}
 function renderMail(){
-  const ok=!!mcp;$("mlBuscar").disabled=!ok;
-  $("mlAviso").hidden=ok;$("mlAviso").textContent=ok?"":"A importação automática de e-mails não está disponível nesta versão do sistema. Boletos e comprovantes podem ser anexados manualmente ao registrar o pagamento.";
+  const ok=!!(cfgGmail.clientId||"").trim();if(ok)gisLoad().catch(()=>{});
+  $("mlBuscar").disabled=!ok;$("mlBuscar").textContent=gTok?"Buscar no Gmail":"Conectar Gmail e buscar";
+  $("mlAviso").hidden=ok;$("mlAviso").textContent=ok?"":"A busca no Gmail ainda não foi ativada: um administrador precisa informar o Client ID do Google"+(pode("admin")?" na configuração abaixo.":". Enquanto isso, boletos e comprovantes podem ser anexados manualmente ao registrar o pagamento.");
+  $("mlConta").innerHTML=gTok?`Gmail conectado: <b>${esc(gEmail||"conta autorizada")}</b> · <a href="#" id="mlDesc">desconectar</a>`:(ok?"Nenhuma conta Gmail conectada neste navegador. Ao buscar, o Google pedirá autorização de leitura.":"");
+  $("mlCfg").hidden=!pode("admin");if(document.activeElement!==$("mlCid"))$("mlCid").value=cfgGmail.clientId||"";
   if(!mailItems.length)return;
   const impById=Object.fromEntries(mailImp.map(i=>[i.id,i]));
   const tipoF=$("mlTipo").value;
@@ -1367,22 +1393,25 @@ function renderMail(){
     <div class="act"><button class="btn" data-act="imp" ${canWrite?"":"disabled"}>${imp?"Importar de novo":"Importar"}</button>${imp&&imp.lancamentoId?`<button class="btn" data-act="ver">Ver lançamento</button>`:""}</div></div>`}).join("")||'<p class="empty">Nenhum e-mail com esse filtro.</p>';
 }
 $("mlTipo").addEventListener("change",renderMail);
+$("mlConta").addEventListener("click",ev=>{if(ev.target.id==="mlDesc"){ev.preventDefault();gmailDisconnect()}});
+$("mlCidSave").onclick=()=>{const v=$("mlCid").value.trim();if(v&&!/\.apps\.googleusercontent\.com$/.test(v)){toast("O Client ID termina com .apps.googleusercontent.com");return}write(()=>db.doc("config/gmail").set({clientId:v}),v?"Client ID salvo":"Client ID removido")};
 $("mlBuscar").onclick=async()=>{
-  if(!mcp)return;const dias=$("mlDias").value;const extra=$("mlQ").value.trim();
+  if(!(cfgGmail.clientId||"").trim())return;const dias=$("mlDias").value;const extra=$("mlQ").value.trim();
   const q=`(boleto OR fatura OR "nota fiscal" OR cobrança OR vencimento OR pagamento OR comprovante OR solicitação) newer_than:${dias}d -from:asaas.com -from:asaas.com.br -in:sent${$("mlContas").checked?" (to:contas@cearagps.com.br OR cc:contas@cearagps.com.br OR from:contas@cearagps.com.br)":""}${extra?" "+extra:""}`;
   $("mlBuscar").disabled=true;$("mlInfo").textContent="Buscando…";$("mlLista").innerHTML='<p class="empty">Buscando no Gmail…</p>';
   try{
-    const res=payloadJson(await gmail("search_threads",{query:q,pageSize:40,view:"THREAD_VIEW_SUMMARY"}));
-    const threads=(res&&res.threads)||[];const items=[];
+    if(!gTok)await gmailConnect();
+    const res=await gapi("users/me/threads",{q,maxResults:40});
+    const threads=res.threads||[];const items=[];
     // detalha cada thread (corpo + anexos) em paralelo limitado
     const chunks=[];for(let i=0;i<threads.length;i+=5)chunks.push(threads.slice(i,i+5));
-    for(const ch of chunks){const dets=await Promise.all(ch.map(t=>gmail("get_thread",{threadId:t.id,messageFormat:"PLAIN_TEXT"}).then(payloadJson).catch(()=>null)));
-      dets.forEach((d,i)=>{const t=ch[i];const msgs=(d&&d.messages)||t.messages||[];const m=msgs[msgs.length-1]||{};const first=msgs[0]||m;
-        const names=(m.addressDisplayNames||[]).find(x=>x.emailAddress===m.sender);
-        const it={id:m.id||t.id,threadId:t.id,date:m.date,sender:m.sender,senderName:names?names.displayName:"",subject:m.subject||first.subject||t.messages?.[0]?.subject,snippet:m.snippet||t.messages?.[0]?.snippet,plaintextBody:msgs.map(x=>x.plaintextBody||"").join("\n").slice(0,4000),attachments:msgs.flatMap(x=>(x.attachments||[]).map(a=>({...a,messageId:x.id}))),viewUrl:m.viewUrl||t.viewUrl};
+    for(const ch of chunks){const dets=await Promise.all(ch.map(t=>gapi("users/me/threads/"+encodeURIComponent(t.id),{format:"full"}).catch(e=>{console.error(e);return null})));
+      dets.forEach(d=>{if(!d)return;const msgs=(d.messages||[]).map(gMsg);if(!msgs.length)return;const m=msgs[msgs.length-1];const first=msgs[0];
+        const it={...m,subject:m.subject||first.subject,snippet:m.snippet||first.snippet,plaintextBody:msgs.map(x=>x.plaintextBody||"").join("\n").slice(0,4000),attachments:msgs.flatMap(x=>x.attachments||[])};
         it.p=mailParse(it);items.push(it)})}
     mailItems=items.sort((a,b)=>(b.date||"").localeCompare(a.date||""));
-  }catch(e){console.error(e);$("mlLista").innerHTML=`<p class="empty">Não foi possível ler o Gmail: ${esc(e&&e.message||e&&e.code||"erro")}. Confira se o conector do Gmail está autorizado para este artefato.</p>`;$("mlInfo").textContent="";$("mlBuscar").disabled=false;return}
+    if(!mailItems.length){$("mlLista").innerHTML='<p class="empty">Nenhum e-mail de pagamento encontrado nesse período.</p>';$("mlInfo").textContent="0 e-mails"}
+  }catch(e){console.error(e);$("mlLista").innerHTML=`<p class="empty">Não foi possível ler o Gmail: ${esc(e&&e.message||"erro")}.</p>`;$("mlInfo").textContent="";$("mlBuscar").disabled=false;renderMail();return}
   $("mlBuscar").disabled=false;renderMail();
 };
 let impObj=null;
@@ -1419,7 +1448,7 @@ $("frmImp").onsubmit=async ev=>{
   $("iSave").disabled=true;
   await write(async()=>{
     let comp=null;
-    if(att&&assets){try{const pl=payloadJson(await gmail("get_message",{messageId:att.messageId,messageFormat:"RAW"}));const raw=pl&&(pl.raw||pl.message?.raw);const blob=raw?mimeAttachment(raw,att.filename):null;if(blob&&blob.size>0){const up=await assets.upload(new File([blob],att.filename,{type:att.mimeType}));comp={comprovanteId:up.id,comprovanteNome:att.filename.slice(0,80)}}else toast("Não consegui baixar o anexo; o lançamento foi salvo com o link do e-mail")}catch(e){console.error(e);toast("Anexo não baixado ("+(e&&e.code||"erro")+"); salvo com o link do e-mail")}}
+    if(att&&assets){try{const blob=await gmailAttachment(att);if(blob&&blob.size>0){const up=await assets.upload(new File([blob],att.filename,{type:att.mimeType}));comp={comprovanteId:up.id,comprovanteNome:att.filename.slice(0,80)}}else toast("Não consegui baixar o anexo; o lançamento foi salvo com o link do e-mail")}catch(e){console.error(e);toast("Anexo não baixado ("+(e&&e.code||"erro")+"); salvo com o link do e-mail")}}
     const obs=($("iObs").value.trim()+(m.viewUrl?" · "+m.viewUrl:"")).slice(0,400);let lid=null,acao="";
     if(modo==="novo"){const c=cad.find(x=>x.id===$("iConta").value);lid=ym+"-"+slug($("iDesp").value+"-"+$("iEmp").value)+"-"+Date.now().toString(36);
       await db.doc("lancamentos/"+lid).set({contaId:c?.id||null,mes:ym,despesa:$("iDesp").value.trim(),empresa:$("iEmp").value,categoria:$("iCat").value,dia:$("iDia").value?+$("iDia").value:null,valor:v,status:"pendente",dataPagamento:null,responsavel:c?.responsavel||"",banco:c?.banco||"",pix:c?.pix||"",servico:c?.servico||"",obs,parcela:null,...(comp||{}),emailId:m.id});acao="novo lançamento"}
@@ -1456,6 +1485,7 @@ async function init(){
   db.doc("config/fechamento").onSnapshot(s=>{if(s.exists)cfgFech=s.data();render()},e=>console.error(e));
   db.doc("config/fundo").onSnapshot(s=>{if(s.exists)cfgFundo=s.data();render()},e=>console.error(e));
   db.doc("config/pessoas").onSnapshot(s=>{if(s.exists)cfgPessoas=s.data();render()},e=>console.error(e));
+  db.doc("config/gmail").onSnapshot(s=>{if(s.exists)cfgGmail=s.data()||{};render()},e=>console.error(e));gTokLoad();
   window.addEventListener("fin:unauth",()=>sair("Sessão expirada. Entre novamente."));
   if(FIN.token){try{const j=await FIN.call("me");await entrar(j.user,true,true)}catch(e){FIN.setToken("");$("login").hidden=false}}
   else $("login").hidden=false;
