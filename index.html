@@ -946,12 +946,12 @@ $("btnCsv").onclick=async()=>{
 };
 let mod="pagar";
 function showTab(t){tab=t;document.querySelectorAll(".tabs.sub button").forEach(x=>x.setAttribute("aria-selected",x.dataset.tab===t));document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="view-"+t));
-  const tb=document.querySelector(`.tabs.sub button[data-tab="${t}"]`),mb=document.querySelector(`button[data-mod="${mod}"]`);if(tb){$("pgTitle").firstChild.textContent=tb.textContent;$("pgSub").textContent=(mb?mb.textContent.replace(/[›]/g,"").trim():"")+(mod!=="adm"?" · "+ymLabel(mesSel):"")}
+  const tb=document.querySelector(`.tabs.sub button[data-tab="${t}"]`),mb=document.querySelector(`button[data-mod="${mod}"]`);if(tb){$("pgTitle").firstChild.textContent=tb.textContent;$("pgSub").textContent=(mb?[...mb.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join("").trim():"")+(mod!=="adm"?" · "+ymLabel(mesSel):"")}
   $("ctlPagar").hidden=mod!=="pagar";$("app").classList.remove("menu-open");window.scrollTo({top:0});render()}
 $("menuBtn").onclick=()=>$("app").classList.add("menu-open");$("closeMenu").onclick=$("scrim").onclick=()=>$("app").classList.remove("menu-open");
 document.querySelectorAll(".tabs.sub button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 document.querySelectorAll("button[data-mod]").forEach(b=>b.onclick=()=>{mod=b.dataset.mod;document.querySelectorAll("button[data-mod]").forEach(x=>x.setAttribute("aria-selected",x===b));document.querySelectorAll(".tabs.sub").forEach(n=>n.hidden=n.dataset.for!==mod);const first=document.querySelector(`.tabs.sub[data-for="${mod}"] button[aria-selected="true"]`)||document.querySelector(`.tabs.sub[data-for="${mod}"] button`);showTab(first.dataset.tab)});
-$("mes").addEventListener("change",()=>{const go=()=>{mesSel=$("mes").value;fProx=false;if(mod!=="adm"){const mb=document.querySelector(`button[data-mod="${mod}"]`);$("pgSub").textContent=(mb?mb.textContent.replace(/[›]/g,"").trim():"")+" · "+ymLabel(mesSel)}if(tab==="cxd"){cxDia=mesSel===ymNow?isoToday():mesSel+"-01"}render()};if(tab==="cxd")cxTrocaDia(go);else go()});
+$("mes").addEventListener("change",()=>{const go=()=>{mesSel=$("mes").value;fProx=false;if(mod!=="adm"){const mb=document.querySelector(`button[data-mod="${mod}"]`);$("pgSub").textContent=(mb?[...mb.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join("").trim():"")+" · "+ymLabel(mesSel)}if(tab==="cxd"){cxDia=mesSel===ymNow?isoToday():mesSel+"-01"}render()};if(tab==="cxd")cxTrocaDia(go);else go()});
 
 function render(){
   aplicaPapel();
