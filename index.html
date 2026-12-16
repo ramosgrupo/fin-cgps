@@ -89,6 +89,12 @@ button{cursor:pointer}:focus-visible{outline:2px solid var(--accent);outline-off
         <button role="tab" aria-selected="false" data-tab="fmes">Fechamento mensal · PDF</button>
       </nav>
     </div>
+    <div class="grp">
+      <button role="tab" aria-selected="false" data-mod="ajuda"><span class="ic">🎬</span>Vídeos e ajuda<span class="chev">›</span></button>
+      <nav class="tabs sub" role="tablist" data-for="ajuda" aria-label="Vídeos e ajuda" hidden>
+        <button role="tab" aria-selected="true" data-tab="videos">Vídeos de treinamento</button>
+      </nav>
+    </div>
     <div class="grp" id="grpAdm">
       <button role="tab" aria-selected="false" data-mod="adm" id="modAdm" hidden><span class="ic">⚙️</span>Administração<span class="chev">›</span></button>
       <nav class="tabs sub" role="tablist" data-for="adm" aria-label="Administração" hidden>
@@ -416,6 +422,21 @@ td.val{text-align:right;white-space:nowrap}
   <button type="button" class="btn" id="cpAdd" style="margin-top:8px">+ Campo</button>
   <div class="fa"><button type="button" class="btn" id="cpCancel">Cancelar</button><button class="btn primary">Salvar campos</button></div>
 </form></dialog>
+<section class="view" id="view-videos" role="tabpanel">
+  <div class="card">
+    <h2>Vídeos de treinamento<small>assista aqui mesmo; clique num capítulo para pular direto para a tela</small></h2>
+    <div id="vdLista"></div>
+  </div>
+  <div class="card" id="vdAdm" hidden>
+    <h2>Adicionar vídeo<small>administradores · link de arquivo .mp4, YouTube ou Google Drive (compartilhado com o link)</small></h2>
+    <div class="fg3">
+      <label>Título<input id="vdTitulo" maxlength="80"></label>
+      <label class="w">Link do vídeo<input id="vdUrl" maxlength="400" placeholder="https://…"></label>
+      <label class="w">Descrição<input id="vdDesc" maxlength="200"></label>
+    </div>
+    <div class="fa"><button class="btn primary" id="vdAdd">Adicionar</button></div>
+  </div>
+</section>
 <section class="view" id="view-plus" role="tabpanel">
   <div class="tiles" id="psTiles"></div>
   <div class="card">
@@ -707,7 +728,7 @@ let db=null,assets=null,canWrite=true,lanc=[],cad=[],favs=[],mesSel=ymNow,tab="m
 let busy=false,fProx=false,userNs=null,UID=null,ME=null,papel="pendente",baseWrite=true,cfgAcesso={usuarios:[]},acessos=[];
 const ADMINS=["concoxbrasil@gmail.com","ger.financeiro@ramosgrupo.com.br"];
 const PAPEIS={admin:"Administrador",financeiro:"Financeiro",recepcao:"Recepção",leitura:"Somente leitura",pendente:"Pendente (sem perfil)"};
-const AREAS={mes:"pagar",caixa:"pagar",rel:"pagar",cad:"pagar",fav:"pagar",mail:"pagar",cxd:"caixa",cofre:"cofre",fundo:"fundo",fcont:"fech",fmes:"fech",acesso:"admin",nomes:"nomes",emp:"admin",plus:"admin"};
+const AREAS={mes:"pagar",caixa:"pagar",rel:"pagar",cad:"pagar",fav:"pagar",mail:"pagar",cxd:"caixa",cofre:"cofre",fundo:"fundo",fcont:"fech",fmes:"fech",acesso:"admin",nomes:"nomes",emp:"admin",plus:"admin",videos:"admin"};
 const PERM={admin:{pagar:1,caixa:1,cofre:1,fundo:1,fech:1,nomes:1,admin:1},financeiro:{pagar:1,caixa:1,cofre:1,fundo:1,fech:1,nomes:1},recepcao:{pagar:1,caixa:1,cofre:1,fundo:1,fech:1,nomes:1},leitura:{},pendente:{}};
 const pode=area=>!!(PERM[papel]||{})[area];
 let souDono=false,LOGIN=null,acessoCarregado=false,connOk=false;const LS_KEY="gr_login";
@@ -1007,17 +1028,17 @@ $("btnCsv").onclick=async()=>{
 };
 let mod="pagar";
 function showTab(t){tab=t;document.querySelectorAll(".tabs.sub button").forEach(x=>x.setAttribute("aria-selected",x.dataset.tab===t));document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="view-"+t));
-  const tb=document.querySelector(`.tabs.sub button[data-tab="${t}"]`),mb=document.querySelector(`button[data-mod="${mod}"]`);if(tb){$("pgTitle").firstChild.textContent=tb.textContent;$("pgSub").textContent=(mb?[...mb.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join("").trim():"")+(mod!=="adm"?" · "+ymLabel(mesSel):"")}
+  const tb=document.querySelector(`.tabs.sub button[data-tab="${t}"]`),mb=document.querySelector(`button[data-mod="${mod}"]`);if(tb){$("pgTitle").firstChild.textContent=tb.textContent;$("pgSub").textContent=(mb?[...mb.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join("").trim():"")+(mod!=="adm"&&mod!=="ajuda"?" · "+ymLabel(mesSel):"")}
   $("ctlPagar").hidden=mod!=="pagar";$("app").classList.remove("menu-open");window.scrollTo({top:0});render()}
 $("menuBtn").onclick=()=>$("app").classList.add("menu-open");$("closeMenu").onclick=$("scrim").onclick=()=>$("app").classList.remove("menu-open");
 document.querySelectorAll(".tabs.sub button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 document.querySelectorAll("button[data-mod]").forEach(b=>b.onclick=()=>{mod=b.dataset.mod;document.querySelectorAll("button[data-mod]").forEach(x=>x.setAttribute("aria-selected",x===b));document.querySelectorAll(".tabs.sub").forEach(n=>n.hidden=n.dataset.for!==mod);const first=document.querySelector(`.tabs.sub[data-for="${mod}"] button[aria-selected="true"]`)||document.querySelector(`.tabs.sub[data-for="${mod}"] button`);showTab(first.dataset.tab)});
-$("mes").addEventListener("change",()=>{const go=()=>{mesSel=$("mes").value;fProx=false;if(mod!=="adm"){const mb=document.querySelector(`button[data-mod="${mod}"]`);$("pgSub").textContent=(mb?[...mb.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join("").trim():"")+" · "+ymLabel(mesSel)}if(tab==="cxd"){cxDia=mesSel===ymNow?isoToday():mesSel+"-01"}render()};if(tab==="cxd")cxTrocaDia(go);else go()});
+$("mes").addEventListener("change",()=>{const go=()=>{mesSel=$("mes").value;fProx=false;if(mod!=="adm"&&mod!=="ajuda"){const mb=document.querySelector(`button[data-mod="${mod}"]`);$("pgSub").textContent=(mb?[...mb.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join("").trim():"")+" · "+ymLabel(mesSel)}if(tab==="cxd"){cxDia=mesSel===ymNow?isoToday():mesSel+"-01"}render()};if(tab==="cxd")cxTrocaDia(go);else go()});
 
 function render(){
   aplicaPapel();
   fillSel($("mes"),monthsAvail().map(m=>`<option value="${m}">${ymLabel(m)}${m===ymNow?" (atual)":""}</option>`).join(""),mesSel);
-  const R={mes:renderMes,caixa:renderCaixa,rel:renderRel,cad:renderCad,fav:renderFav,mail:renderMail,cxd:renderCxd,cofre:renderCofre,fundo:renderFundo,fcont:renderFcont,fmes:renderFmes,acesso:renderAcesso,nomes:renderPessoas,emp:renderEmp,plus:renderPlus};
+  const R={mes:renderMes,caixa:renderCaixa,rel:renderRel,cad:renderCad,fav:renderFav,mail:renderMail,cxd:renderCxd,cofre:renderCofre,fundo:renderFundo,fcont:renderFcont,fmes:renderFmes,acesso:renderAcesso,nomes:renderPessoas,emp:renderEmp,plus:renderPlus,videos:renderVideos};
   $("semPerm").hidden=canWrite||!baseWrite||!db;$("semPerm").textContent=canWrite?"":"Seu perfil ("+PAPEIS[papel]+") só pode consultar esta área."+(papel==="pendente"?" Peça ao administrador para liberar seu acesso.":"");
   (R[tab]||renderMes)();
   ["btnGerar","btnNovo","btnNovaConta","btnNovoFav","cxSalvar","cxFechar","cfAdd","fdAdd","fcNovaEmp","fcConcluir","fmFechar"].forEach(id=>{const el=$(id);if(el)el.disabled=!canWrite});
@@ -1027,6 +1048,7 @@ function render(){
 // =====================================================================
 // MÓDULO CAIXA & FECHAMENTO
 // =====================================================================
+let videosCfg={lista:[]};
 let admEmp=[],admCfg={prazoDias:30,campos:[],notas:""},admPlus=[],psCfg={campos:[],notas:""};
 let mcp=null,mailItems=[],mailImp=[],empresas=[],fechs=[],cxDias=[],cofre=[],fundo=[],fmes=[],cfgFech={pontosPadrao:[]},cfgPessoas={pessoas:[]},cfgFundo={fundos:[{id:"matriz",nome:"Recepção Matriz CearaGPS",valorFixo:0},{id:"messejana",nome:"Recepção Filial Messejana",valorFixo:0}]},downloads=null,fdSel="matriz";
 const FUNDOS_PADRAO=[{id:"matriz",nome:"Recepção Matriz CearaGPS",valorFixo:0},{id:"messejana",nome:"Recepção Filial Messejana",valorFixo:0},{id:"financeiro",nome:"Fundo fixo Financeiro",valorFixo:0}];
@@ -1536,7 +1558,7 @@ async function init(){
   db.collection("cadastro").onSnapshot(s=>{cad=s.docs.map(d=>({id:d.id,...d.data()}));if(!s.metadata.fromCache)got|=2;ready();render()},onErr);
   db.collection("favorecidos").onSnapshot(s=>{favs=s.docs.map(d=>({id:d.id,...d.data()}));if(!s.metadata.fromCache)got|=4;ready();render()},onErr);
   const sub=(col,fn)=>db.collection(col).onSnapshot(s=>{fn(s.docs.map(d=>({id:d.id,...d.data()})));render()},e=>console.error(col,e));
-  sub("emails_importados",x=>mailImp=x);sub("empresas",x=>empresas=x);sub("fechamentos",x=>fechs=x);sub("caixa_diario",x=>cxDias=x);sub("cofre",x=>cofre=x.map(m=>({...m,valor:n2(m.valor)})));sub("fundo_caixa",x=>fundo=x.map(m=>({...m,valor:n2(m.valor)})));sub("fechamento_mensal",x=>fmes=x);sub("adm_empresas",x=>admEmp=x);sub("adm_sinistros",x=>admPlus=x);db.doc("adm_config/sinistros").onSnapshot(s=>{if(s.exists)psCfg={campos:[],notas:"",...s.data()};render()},e=>console.error(e));db.doc("adm_config/empresas").onSnapshot(s=>{if(s.exists)admCfg={prazoDias:30,campos:[],notas:"",...s.data()};render()},e=>console.error(e));
+  sub("emails_importados",x=>mailImp=x);sub("empresas",x=>empresas=x);sub("fechamentos",x=>fechs=x);sub("caixa_diario",x=>cxDias=x);sub("cofre",x=>cofre=x.map(m=>({...m,valor:n2(m.valor)})));sub("fundo_caixa",x=>fundo=x.map(m=>({...m,valor:n2(m.valor)})));sub("fechamento_mensal",x=>fmes=x);sub("adm_empresas",x=>admEmp=x);sub("adm_sinistros",x=>admPlus=x);db.doc("config/videos").onSnapshot(s=>{if(s.exists)videosCfg={lista:[],...s.data()};render()},e=>console.error(e));db.doc("adm_config/sinistros").onSnapshot(s=>{if(s.exists)psCfg={campos:[],notas:"",...s.data()};render()},e=>console.error(e));db.doc("adm_config/empresas").onSnapshot(s=>{if(s.exists)admCfg={prazoDias:30,campos:[],notas:"",...s.data()};render()},e=>console.error(e));
   db.doc("config/fechamento").onSnapshot(s=>{if(s.exists)cfgFech=s.data();render()},e=>console.error(e));
   db.doc("config/fundo").onSnapshot(s=>{if(s.exists)cfgFundo=s.data();render()},e=>console.error(e));
   db.doc("config/pessoas").onSnapshot(s=>{if(s.exists)cfgPessoas=s.data();render()},e=>console.error(e));
@@ -1612,6 +1634,23 @@ $("cpTb").addEventListener("click",ev=>{const b=ev.target.closest("button[data-r
 $("cpAdd").onclick=()=>{cpTmp.push({id:"c"+Date.now().toString(36),label:"",tipo:"texto",opcoes:"",naTabela:false});cpRender();const inp=$("cpTb").querySelector(`input[data-i="${cpTmp.length-1}"][data-k="label"]`);if(inp)inp.focus()};
 let cpTarget="empresas";$("ceCampos").onclick=()=>{cpTarget="empresas";cpTmp=JSON.parse(JSON.stringify(CE_CAMPOS()));cpRender();$("dlgCampos").showModal()};$("cpCancel").onclick=()=>$("dlgCampos").close();
 $("frmCampos").onsubmit=async ev=>{ev.preventDefault();const campos=cpTmp.filter(c=>(c.label||"").trim()).map(c=>({...c,label:c.label.trim()}));const ok=cpTarget==="sinistros"?await write(()=>db.doc("adm_config/sinistros").set({...psCfg,campos}),"Campos salvos"):await write(()=>db.doc("adm_config/empresas").set({...admCfg,campos}),"Campos salvos");if(ok!==false)$("dlgCampos").close()};
+// ---------- Vídeos de treinamento ----------
+const VIDEO_BASE={id:"treinamento",titulo:"Treinamento completo do sistema",desc:"Tela por tela: Contas a pagar, Caixa & Fechamento e Administração · 7 min",url:"videos/treinamento-financeiro.mp4",poster:"videos/treinamento-financeiro.jpg",fixo:true,
+  capitulos:[[0,"Abertura · como entrar e os módulos"],[32,"Contas do mês · dar baixa e filtros"],[69,"+ Lançamento (conta avulsa)"],[96,"Previsão"],[121,"Relatório"],[139,"Cadastro de contas · Gerar mês"],[167,"Favorecidos PIX"],[183,"E-mails"],[201,"Cofre diário"],[233,"Relatório de lançamentos do cofre"],[253,"Fundo de caixa"],[274,"Fechamento contábil"],[297,"Fechamento mensal · PDF"],[319,"Acessos e permissões"],[344,"Empresas do grupo"],[368,"Plano Plus · sinistros"],[392,"Rotina recomendada"]]};
+function vdEmbed(v){const u=v.url||"";let m;
+  if((m=u.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{6,})/)))return`<iframe src="https://www.youtube.com/embed/${esc(m[1])}" style="width:100%;aspect-ratio:16/9;border:0;border-radius:10px" allowfullscreen loading="lazy"></iframe>`;
+  if((m=u.match(/drive\.google\.com\/file\/d\/([\w-]+)/)))return`<iframe src="https://drive.google.com/file/d/${esc(m[1])}/preview" style="width:100%;aspect-ratio:16/9;border:0;border-radius:10px" allow="autoplay" loading="lazy"></iframe>`;
+  return`<video id="vd_${esc(v.id)}" controls preload="metadata" playsinline style="width:100%;aspect-ratio:16/9;border-radius:10px;background:#000" ${v.poster?`poster="${esc(v.poster)}"`:""}><source src="${esc(u)}"></video>`}
+const fmtT=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,"0")}`;
+function renderVideos(){const lista=[VIDEO_BASE,...(videosCfg.lista||[])];
+  $("vdAdm").hidden=!pode("admin");
+  $("vdLista").innerHTML=lista.map(v=>`<div class="card" style="margin:0 0 14px;padding:14px 16px"><h2 style="margin-bottom:6px">${esc(v.titulo)}<small>${esc(v.desc||"")}</small>${!v.fixo&&pode("admin")?` <button class="btn" data-vd-rm="${esc(v.id)}" style="float:right;font-size:12px;padding:3px 10px">Remover</button>`:""}</h2>
+    <div style="display:grid;grid-template-columns:${(v.capitulos||[]).length?"2fr 1fr":"1fr"};gap:16px;align-items:start">${vdEmbed(v)}${(v.capitulos||[]).length?`<div><div style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">Capítulos</div><div style="max-height:420px;overflow:auto">${v.capitulos.map(([t,n])=>`<button class="btn" data-seek="${t}" data-vd="${esc(v.id)}" style="display:flex;width:100%;justify-content:space-between;gap:10px;margin-bottom:4px;text-align:left"><span>${esc(n)}</span><span class="num" style="color:var(--muted)">${fmtT(t)}</span></button>`).join("")}</div></div>`:""}</div>
+    ${v.url&&!v.url.includes("youtu")&&!v.url.includes("drive.google")?`<p class="note" style="margin:8px 0 0"><a href="${esc(v.url)}" download>Baixar o vídeo</a> para assistir fora do sistema ou enviar pelo WhatsApp.</p>`:""}</div>`).join("")}
+$("vdLista").addEventListener("click",async ev=>{const b=ev.target.closest("button[data-seek]");if(b){const vid=$("vd_"+b.dataset.vd);if(vid){vid.currentTime=+b.dataset.seek;vid.play();vid.scrollIntoView({block:"nearest",behavior:"smooth"})}return}
+  const r=ev.target.closest("button[data-vd-rm]");if(r&&await ask("Remover este vídeo da lista?")){await write(()=>db.doc("config/videos").set({...videosCfg,lista:(videosCfg.lista||[]).filter(v=>v.id!==r.dataset.vdRm)}),"Vídeo removido")}});
+$("vdAdd").onclick=async()=>{const t=$("vdTitulo").value.trim(),u=$("vdUrl").value.trim();if(!t||!/^https?:\/\//.test(u))return toast("Informe o título e um link válido");
+  const ok=await write(()=>db.doc("config/videos").set({...videosCfg,lista:[...(videosCfg.lista||[]),{id:"v"+Date.now().toString(36),titulo:t,url:u,desc:$("vdDesc").value.trim(),em:new Date().toISOString()}]}),"Vídeo adicionado");if(ok!==false){$("vdTitulo").value=$("vdUrl").value=$("vdDesc").value=""}};
 // ---------- Plano Plus · sinistros (administradores) ----------
 const PS_CAMPOS=()=>Array.isArray(psCfg.campos)?psCfg.campos:[];
 const psPago=e=>/^PAGO/i.test(e.situacao||"")||!!e.dataPagamento;
