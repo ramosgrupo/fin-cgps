@@ -25,11 +25,37 @@ button{cursor:pointer}:focus-visible{outline:2px solid var(--accent);outline-off
 <body>
 
 <style>
-.top{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
-.top h1{font-size:20px;font-weight:700}.top h1 small{display:block;font:500 12px var(--body);color:var(--muted)}
-.tabs{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
-.tabs button{border:1px solid transparent;background:none;padding:6px 12px;border-radius:8px;color:var(--muted);font-weight:500}
-.tabs button[aria-selected="true"]{background:var(--info-bg);color:var(--accent);border-color:var(--line)}
+.app{display:flex;min-height:100vh}
+.side{width:236px;flex:0 0 236px;position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:20}
+.brand{display:flex;align-items:center;gap:10px;padding:16px 14px 12px}.brand .logo{width:36px;height:36px;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-weight:800;display:grid;place-items:center;font-size:14px;letter-spacing:.5px}
+.brand b{display:block;font-size:14px;letter-spacing:.3px}.brand small{display:block;font-size:12px;color:var(--muted)}.closeMenu{display:none;margin-left:auto;border:0;background:none;font-size:22px;color:var(--muted)}
+.mesbox{padding:0 14px 10px}.mesbox label{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}.mesbox select{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px 10px;min-height:38px;font-weight:600}
+.tabs.mods{display:block;padding:4px 8px;border-top:1px solid var(--line)}
+.grp{margin:4px 0}
+.grp>button[data-mod]{width:100%;display:flex;align-items:center;gap:8px;border:0;background:none;padding:9px 10px;border-radius:8px;color:var(--ink);font-weight:600;font-size:13.5px;text-align:left}
+.grp>button[data-mod] .ic{width:20px;text-align:center;font-size:15px}.grp>button[data-mod] .chev{margin-left:auto;color:var(--muted);transition:transform .15s}
+.grp>button[data-mod][aria-selected="true"]{color:var(--accent)}.grp>button[data-mod][aria-selected="true"] .chev{transform:rotate(90deg)}
+.grp>button[data-mod]:hover{background:var(--bg)}.grp>button[data-mod][hidden]{display:none}
+.tabs.sub{display:flex;flex-direction:column;gap:1px;padding:0 0 6px 18px}
+.tabs.sub button{border:0;background:none;text-align:left;padding:7px 10px 7px 14px;border-radius:8px;color:var(--muted);font-weight:500;font-size:13px;position:relative}
+.tabs.sub button::before{content:"";position:absolute;left:4px;top:50%;width:4px;height:4px;border-radius:50%;background:var(--line);transform:translateY(-50%)}
+.tabs.sub button:hover{background:var(--bg);color:var(--ink)}
+.tabs.sub button[aria-selected="true"]{background:var(--info-bg);color:var(--accent);font-weight:600}.tabs.sub button[aria-selected="true"]::before{background:var(--accent)}
+.sidefoot{margin-top:auto;padding:12px 14px;border-top:1px solid var(--line)}.sidefoot .status{font-size:11.5px;line-height:1.4;color:var(--muted);margin-bottom:8px}
+.sideacts{display:flex;gap:6px}.sideacts .btn{flex:1;padding:5px 8px;min-height:32px;font-size:12px}
+.content{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line);padding:10px 20px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;min-height:62px}
+.top h1{font-size:19px;font-weight:700;line-height:1.15}.top h1 small{display:block;font:500 12px var(--body);color:var(--muted)}
+.top .ctl{margin-left:auto}.top .alert{width:100%;margin:0}
+.hamb{display:none;border:1px solid var(--line);background:var(--bg);border-radius:8px;width:38px;height:38px;font-size:18px}
+.scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:19}
+@media (max-width:900px){
+  .side{position:fixed;left:0;top:0;transform:translateX(-100%);transition:transform .2s;box-shadow:0 0 30px rgba(0,0,0,.2)}
+  .app.menu-open .side{transform:none}.app.menu-open .scrim{display:block}.closeMenu{display:block}
+  .hamb{display:inline-flex;align-items:center;justify-content:center}
+  .top{padding:10px 14px}
+}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
 .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .ctl select,.ctl input{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:7px 10px;min-height:36px}
 .btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 12px;font-weight:500;min-height:36px}
@@ -37,50 +63,63 @@ button{cursor:pointer}:focus-visible{outline:2px solid var(--accent);outline-off
 .btn:disabled{opacity:.5;cursor:default}
 .status{font-size:12px;color:var(--muted);width:100%}
 </style>
+<div class="app" id="app">
+<div class="scrim" id="scrim"></div>
+<aside class="side" id="side" aria-label="Menu">
+  <div class="brand"><span class="logo">GR</span><div><b>FINANCEIRO</b><small>Grupo Ramos</small></div><button class="closeMenu" id="closeMenu" aria-label="Fechar menu">×</button></div>
+  <div class="mesbox"><label for="mes">Mês de trabalho</label><select id="mes" aria-label="Mês"></select></div>
+  <nav class="tabs mods" aria-label="Módulos">
+    <div class="grp">
+      <button role="tab" aria-selected="true" data-mod="pagar"><span class="ic">💳</span>Contas a pagar<span class="chev">›</span></button>
+      <nav class="tabs sub" role="tablist" data-for="pagar" aria-label="Contas a pagar">
+        <button role="tab" aria-selected="true" data-tab="mes">Contas do mês</button>
+        <button role="tab" aria-selected="false" data-tab="caixa">Previsão</button>
+        <button role="tab" aria-selected="false" data-tab="rel">Relatório</button>
+        <button role="tab" aria-selected="false" data-tab="cad">Cadastro de contas</button>
+        <button role="tab" aria-selected="false" data-tab="fav">Favorecidos PIX</button>
+        <button role="tab" aria-selected="false" data-tab="mail">E-mails</button>
+      </nav>
+    </div>
+    <div class="grp">
+      <button role="tab" aria-selected="false" data-mod="fech"><span class="ic">🏦</span>Caixa &amp; Fechamento<span class="chev">›</span></button>
+      <nav class="tabs sub" role="tablist" data-for="fech" aria-label="Caixa e fechamento" hidden>
+        <button role="tab" aria-selected="true" data-tab="cofre">Cofre diário</button>
+        <button role="tab" aria-selected="false" data-tab="fundo">Fundo de caixa</button>
+        <button role="tab" aria-selected="false" data-tab="fcont">Fechamento contábil</button>
+        <button role="tab" aria-selected="false" data-tab="fmes">Fechamento mensal · PDF</button>
+      </nav>
+    </div>
+    <div class="grp" id="grpAdm">
+      <button role="tab" aria-selected="false" data-mod="adm" id="modAdm" hidden><span class="ic">⚙️</span>Administração<span class="chev">›</span></button>
+      <nav class="tabs sub" role="tablist" data-for="adm" aria-label="Administração" hidden>
+        <button role="tab" aria-selected="true" data-tab="acesso">Acessos e permissões</button>
+        <button role="tab" aria-selected="false" data-tab="nomes">Cadastro de nomes</button>
+        <button role="tab" aria-selected="false" data-tab="emp">Empresas do grupo</button>
+      </nav>
+    </div>
+  </nav>
+  <div class="sidefoot">
+    <div class="status" id="conn">Conectando ao banco de dados…</div>
+    <div class="sideacts"><button class="btn" id="btnSenha" hidden title="Alterar minha senha">Minha senha</button><button class="btn" id="btnSair" hidden title="Sair e entrar com outro usuário">Sair</button></div>
+  </div>
+</aside>
+<div class="content">
 <header class="top">
-  <h1>Contas a Pagar<small>Grupo Ramos · despesas fixas</small></h1>
-  <div class="ctl">
-    <select id="mes" aria-label="Mês"></select>
+  <button class="hamb" id="menuBtn" aria-label="Abrir menu">☰</button>
+  <h1 id="pgTitle">Contas do mês<small id="pgSub">Contas a pagar</small></h1>
+  <div class="ctl" id="ctlPagar">
     <button class="btn primary" id="btnNovo">+ Lançamento</button>
     <button class="btn" id="btnGerar" title="Cria os lançamentos do mês selecionado a partir do cadastro (mensal, quinzenal e semanal)">Gerar mês</button>
     <button class="btn" id="btnCsv">Copiar CSV</button>
-    <button class="btn" id="btnSenha" hidden title="Alterar minha senha">Minha senha</button><button class="btn" id="btnSair" hidden title="Sair e entrar com outro usuário">Sair / trocar usuário</button>
   </div>
-  <nav class="tabs mods" role="tablist" aria-label="Módulos">
-    <button role="tab" aria-selected="true" data-mod="pagar">Contas a pagar</button>
-    <button role="tab" aria-selected="false" data-mod="fech">Caixa &amp; Fechamento</button>
-    <button role="tab" aria-selected="false" data-mod="adm" id="modAdm" hidden>Administração</button>
-  </nav>
-  <nav class="tabs sub" role="tablist" data-for="pagar" aria-label="Contas a pagar">
-    <button role="tab" aria-selected="true" data-tab="mes">Contas do mês</button>
-    <button role="tab" aria-selected="false" data-tab="caixa">Previsão</button>
-    <button role="tab" aria-selected="false" data-tab="rel">Relatório</button>
-    <button role="tab" aria-selected="false" data-tab="cad">Cadastro</button>
-    <button role="tab" aria-selected="false" data-tab="fav">Favorecidos PIX</button>
-    <button role="tab" aria-selected="false" data-tab="mail">E-mails</button>
-  </nav>
-  <nav class="tabs sub" role="tablist" data-for="fech" aria-label="Caixa e fechamento" hidden>
-    <button role="tab" aria-selected="true" data-tab="cofre">Cofre diário</button>
-    <button role="tab" aria-selected="false" data-tab="fundo">Fundo de caixa</button>
-    <button role="tab" aria-selected="false" data-tab="fcont">Fechamento contábil</button>
-    <button role="tab" aria-selected="false" data-tab="fmes">Fechamento mensal · PDF</button>
-  </nav>
-  <nav class="tabs sub" role="tablist" data-for="adm" aria-label="Administração" hidden>
-    <button role="tab" aria-selected="true" data-tab="acesso">Acessos e permissões</button>
-    <button role="tab" aria-selected="false" data-tab="nomes">Cadastro de nomes</button>
-    <button role="tab" aria-selected="false" data-tab="emp">Empresas do grupo</button>
-  </nav>
-  <div class="status" id="conn">Conectando ao banco de dados…</div>
   <div class="alert warn" id="semPerm" hidden></div>
 </header>
 <style>
-.tabs.mods{margin-left:auto}.tabs.mods button{font-weight:600}
-.tabs.sub{margin-left:0;width:100%;border-top:1px dashed var(--line);padding-top:8px}
 .tabs.sub[hidden]{display:none}
 </style>
 
 <style>
-main{max-width:1280px;margin:0 auto;padding:16px}
+main{width:100%;max-width:1400px;margin:0 auto;padding:16px 20px 40px}
 .view{display:none}.view.on{display:block}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
 .tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;border-left-width:4px}
@@ -450,6 +489,8 @@ td.val{text-align:right;white-space:nowrap}
   </div>
 </section>
 </main>
+</div>
+</div>
 
 <dialog id="dlgEmp"><form id="frmEmp" method="dialog">
   <h2 id="empT">Empresa</h2>
@@ -614,7 +655,7 @@ const hashSenha=(e,s)=>sha("gramos|"+String(e).toLowerCase().trim()+"|"+String(s
 const userDe=e=>{e=(e||"").toLowerCase().trim();return e?(cfgAcesso.usuarios||[]).find(u=>(u.email||"").toLowerCase()===e):null};
 function upsertUser(e,patch){e=e.toLowerCase().trim();const us=cfgAcesso.usuarios||[];const old=us.find(u=>(u.email||"").toLowerCase()===e)||{};return[...us.filter(u=>(u.email||"").toLowerCase()!==e),{...old,email:e,...patch}]}
 function papelDe(email,id){const e=(email||"").toLowerCase();if(e&&ADMINS.includes(e))return"admin";const us=cfgAcesso.usuarios||[];const u=us.find(x=>id&&x.id===id)||us.find(x=>e&&(x.email||"").toLowerCase()===e);return u?u.papel:"pendente"}
-function aplicaPapel(){papel=!LOGIN?"pendente":(ADMINS.includes((LOGIN.email||"").toLowerCase())?"admin":LOGIN.papel||"pendente");canWrite=baseWrite&&pode(AREAS[tab]||"pagar");$("btnSair").hidden=!LOGIN;$("btnSenha").hidden=!LOGIN;$("modAdm").hidden=!(pode("admin")||pode("nomes"));document.querySelector('.tabs.sub button[data-tab="acesso"]').hidden=!pode("admin");document.querySelector('.tabs.sub button[data-tab="emp"]').hidden=!pode("admin");if((tab==="acesso"||tab==="emp")&&!pode("admin")&&(pode("nomes"))){showTab("nomes");return}if(!(pode("admin")||pode("nomes"))&&mod==="adm"){document.querySelector('.tabs.mods button[data-mod="pagar"]').click()}}const nomeCache={};let nomesPend=new Set(),nomesTimer=null;
+function aplicaPapel(){papel=!LOGIN?"pendente":(ADMINS.includes((LOGIN.email||"").toLowerCase())?"admin":LOGIN.papel||"pendente");canWrite=baseWrite&&pode(AREAS[tab]||"pagar");$("btnSair").hidden=!LOGIN;$("btnSenha").hidden=!LOGIN;$("modAdm").hidden=!(pode("admin")||pode("nomes"));document.querySelector('.tabs.sub button[data-tab="acesso"]').hidden=!pode("admin");document.querySelector('.tabs.sub button[data-tab="emp"]').hidden=!pode("admin");if((tab==="acesso"||tab==="emp")&&!pode("admin")&&(pode("nomes"))){showTab("nomes");return}if(!(pode("admin")||pode("nomes"))&&mod==="adm"){document.querySelector('button[data-mod="pagar"]').click()}}const nomeCache={};let nomesPend=new Set(),nomesTimer=null;
 const stamp=()=>({_porId:UID||null,_por:LOGIN?LOGIN.email||null:null,_porNome:LOGIN?(LOGIN.nome||null):null,_em:new Date().toISOString()});
 function nomeDe(id){if(!id)return"";if(nomeCache[id]!==undefined)return nomeCache[id];nomesPend.add(id);clearTimeout(nomesTimer);nomesTimer=setTimeout(async()=>{const ids=[...nomesPend];nomesPend=new Set();if(!userNs||!userNs.profiles){ids.forEach(i=>nomeCache[i]="");return}try{const ps=await userNs.profiles(ids);ids.forEach(i=>nomeCache[i]=(ps&&ps[i]&&ps[i].name)||"")}catch(e){ids.forEach(i=>nomeCache[i]="")}render()},50);return""}
 const quem=(o,pfx)=>{if(!o)return"";const n=o._porNome||o._por||(o._porId?nomeDe(o._porId):"");return n?` · ${pfx||"por"} ${n}`:""};
@@ -904,10 +945,13 @@ $("btnCsv").onclick=async()=>{
   try{await navigator.clipboard.writeText(csv);toast(rows.length+" linhas copiadas (CSV, separador ;)")}catch(e){const d=document.createElement("dialog");d.innerHTML=`<form method="dialog" style="padding:18px"><p>Copie o texto abaixo:</p><textarea style="width:100%;height:220px">${esc(csv)}</textarea><div class="fa"><button class="btn primary">Fechar</button></div></form>`;document.body.appendChild(d);d.onclose=()=>d.remove();d.showModal()}
 };
 let mod="pagar";
-function showTab(t){tab=t;document.querySelectorAll(".tabs.sub button").forEach(x=>x.setAttribute("aria-selected",x.dataset.tab===t));document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="view-"+t));render()}
+function showTab(t){tab=t;document.querySelectorAll(".tabs.sub button").forEach(x=>x.setAttribute("aria-selected",x.dataset.tab===t));document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="view-"+t));
+  const tb=document.querySelector(`.tabs.sub button[data-tab="${t}"]`),mb=document.querySelector(`button[data-mod="${mod}"]`);if(tb){$("pgTitle").firstChild.textContent=tb.textContent;$("pgSub").textContent=(mb?mb.textContent.replace(/[›]/g,"").trim():"")+(mod!=="adm"?" · "+ymLabel(mesSel):"")}
+  $("ctlPagar").hidden=mod!=="pagar";$("app").classList.remove("menu-open");window.scrollTo({top:0});render()}
+$("menuBtn").onclick=()=>$("app").classList.add("menu-open");$("closeMenu").onclick=$("scrim").onclick=()=>$("app").classList.remove("menu-open");
 document.querySelectorAll(".tabs.sub button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
-document.querySelectorAll(".tabs.mods button").forEach(b=>b.onclick=()=>{mod=b.dataset.mod;document.querySelectorAll(".tabs.mods button").forEach(x=>x.setAttribute("aria-selected",x===b));document.querySelectorAll(".tabs.sub").forEach(n=>n.hidden=n.dataset.for!==mod);const first=document.querySelector(`.tabs.sub[data-for="${mod}"] button[aria-selected="true"]`)||document.querySelector(`.tabs.sub[data-for="${mod}"] button`);showTab(first.dataset.tab)});
-$("mes").addEventListener("change",()=>{const go=()=>{mesSel=$("mes").value;fProx=false;if(tab==="cxd"){cxDia=mesSel===ymNow?isoToday():mesSel+"-01"}render()};if(tab==="cxd")cxTrocaDia(go);else go()});
+document.querySelectorAll("button[data-mod]").forEach(b=>b.onclick=()=>{mod=b.dataset.mod;document.querySelectorAll("button[data-mod]").forEach(x=>x.setAttribute("aria-selected",x===b));document.querySelectorAll(".tabs.sub").forEach(n=>n.hidden=n.dataset.for!==mod);const first=document.querySelector(`.tabs.sub[data-for="${mod}"] button[aria-selected="true"]`)||document.querySelector(`.tabs.sub[data-for="${mod}"] button`);showTab(first.dataset.tab)});
+$("mes").addEventListener("change",()=>{const go=()=>{mesSel=$("mes").value;fProx=false;if(mod!=="adm"){const mb=document.querySelector(`button[data-mod="${mod}"]`);$("pgSub").textContent=(mb?mb.textContent.replace(/[›]/g,"").trim():"")+" · "+ymLabel(mesSel)}if(tab==="cxd"){cxDia=mesSel===ymNow?isoToday():mesSel+"-01"}render()};if(tab==="cxd")cxTrocaDia(go);else go()});
 
 function render(){
   aplicaPapel();
