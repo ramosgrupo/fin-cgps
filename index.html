@@ -424,7 +424,7 @@ td.val{text-align:right;white-space:nowrap}
 </form></dialog>
 <section class="view" id="view-videos" role="tabpanel">
   <div class="card">
-    <h2>Vídeos de treinamento<small>assista aqui mesmo; clique num capítulo para pular direto para a tela</small></h2>
+    <h2>Vídeos de treinamento<small>um vídeo curto por módulo e o treinamento completo; clique num capítulo para pular direto para a tela</small></h2>
     <div id="vdLista"></div>
   </div>
   <div class="card" id="vdAdm" hidden>
@@ -1635,14 +1635,19 @@ $("cpAdd").onclick=()=>{cpTmp.push({id:"c"+Date.now().toString(36),label:"",tipo
 let cpTarget="empresas";$("ceCampos").onclick=()=>{cpTarget="empresas";cpTmp=JSON.parse(JSON.stringify(CE_CAMPOS()));cpRender();$("dlgCampos").showModal()};$("cpCancel").onclick=()=>$("dlgCampos").close();
 $("frmCampos").onsubmit=async ev=>{ev.preventDefault();const campos=cpTmp.filter(c=>(c.label||"").trim()).map(c=>({...c,label:c.label.trim()}));const ok=cpTarget==="sinistros"?await write(()=>db.doc("adm_config/sinistros").set({...psCfg,campos}),"Campos salvos"):await write(()=>db.doc("adm_config/empresas").set({...admCfg,campos}),"Campos salvos");if(ok!==false)$("dlgCampos").close()};
 // ---------- Vídeos de treinamento ----------
-const VIDEO_BASE={id:"treinamento",titulo:"Treinamento completo do sistema",desc:"Tela por tela: Contas a pagar, Caixa & Fechamento e Administração · 7 min",url:"videos/treinamento-financeiro.mp4",poster:"videos/treinamento-financeiro.jpg",fixo:true,
-  capitulos:[[0,"Abertura · como entrar e os módulos"],[32,"Contas do mês · dar baixa e filtros"],[69,"+ Lançamento (conta avulsa)"],[96,"Previsão"],[121,"Relatório"],[139,"Cadastro de contas · Gerar mês"],[167,"Favorecidos PIX"],[183,"E-mails"],[201,"Cofre diário"],[233,"Relatório de lançamentos do cofre"],[253,"Fundo de caixa"],[274,"Fechamento contábil"],[297,"Fechamento mensal · PDF"],[319,"Acessos e permissões"],[344,"Empresas do grupo"],[368,"Plano Plus · sinistros"],[392,"Rotina recomendada"]]};
+const VIDEOS_BASE=[
+{id:"v-pagar",titulo:"Módulo Contas a pagar",desc:"Contas do mês, lançamento, previsão, relatório, cadastro, favorecidos PIX e e-mails · 3 min",url:"videos/contas-a-pagar.mp4",poster:"videos/contas-a-pagar.jpg",fixo:true,capitulos:[[0,"Contas do mês · dar baixa e filtros"],[37,"+ Lançamento (conta avulsa)"],[65,"Previsão"],[89,"Relatório"],[107,"Cadastro de contas · Gerar mês"],[135,"Favorecidos PIX"],[151,"E-mails"]]},
+{id:"v-caixa",titulo:"Módulo Caixa & Fechamento",desc:"Cofre diário, relatório do cofre, fundos de caixa, fechamento contábil e fechamento mensal · 2 min",url:"videos/caixa-e-fechamento.mp4",poster:"videos/caixa-e-fechamento.jpg",fixo:true,capitulos:[[0,"Cofre diário"],[32,"Relatório de lançamentos do cofre"],[53,"Fundo de caixa"],[74,"Fechamento contábil"],[96,"Fechamento mensal · PDF"]]},
+{id:"v-adm",titulo:"Módulo Administração",desc:"Acessos e permissões, empresas do grupo e Plano Plus · 1 min",url:"videos/administracao.mp4",poster:"videos/administracao.jpg",fixo:true,capitulos:[[0,"Acessos e permissões"],[24,"Empresas do grupo"],[48,"Plano Plus · sinistros"]]},
+{id:"treinamento",titulo:"Treinamento completo do sistema",desc:"Tela por tela: Contas a pagar, Caixa & Fechamento e Administração · 7 min",url:"videos/treinamento-financeiro.mp4",poster:"videos/treinamento-financeiro.jpg",fixo:true,
+  capitulos:[[0,"Abertura · como entrar e os módulos"],[32,"Contas do mês · dar baixa e filtros"],[69,"+ Lançamento (conta avulsa)"],[96,"Previsão"],[121,"Relatório"],[139,"Cadastro de contas · Gerar mês"],[167,"Favorecidos PIX"],[183,"E-mails"],[201,"Cofre diário"],[233,"Relatório de lançamentos do cofre"],[253,"Fundo de caixa"],[274,"Fechamento contábil"],[297,"Fechamento mensal · PDF"],[319,"Acessos e permissões"],[344,"Empresas do grupo"],[368,"Plano Plus · sinistros"],[392,"Rotina recomendada"]]}];
 function vdEmbed(v){const u=v.url||"";let m;
   if((m=u.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{6,})/)))return`<iframe src="https://www.youtube.com/embed/${esc(m[1])}" style="width:100%;aspect-ratio:16/9;border:0;border-radius:10px" allowfullscreen loading="lazy"></iframe>`;
   if((m=u.match(/drive\.google\.com\/file\/d\/([\w-]+)/)))return`<iframe src="https://drive.google.com/file/d/${esc(m[1])}/preview" style="width:100%;aspect-ratio:16/9;border:0;border-radius:10px" allow="autoplay" loading="lazy"></iframe>`;
   return`<video id="vd_${esc(v.id)}" controls preload="metadata" playsinline style="width:100%;aspect-ratio:16/9;border-radius:10px;background:#000" ${v.poster?`poster="${esc(v.poster)}"`:""}><source src="${esc(u)}"></video>`}
+const VIDEO_BASE=VIDEOS_BASE[VIDEOS_BASE.length-1];
 const fmtT=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,"0")}`;
-function renderVideos(){const lista=[VIDEO_BASE,...(videosCfg.lista||[])];
+function renderVideos(){const lista=[...VIDEOS_BASE,...(videosCfg.lista||[])];
   $("vdAdm").hidden=!pode("admin");
   $("vdLista").innerHTML=lista.map(v=>`<div class="card" style="margin:0 0 14px;padding:14px 16px"><h2 style="margin-bottom:6px">${esc(v.titulo)}<small>${esc(v.desc||"")}</small>${!v.fixo&&pode("admin")?` <button class="btn" data-vd-rm="${esc(v.id)}" style="float:right;font-size:12px;padding:3px 10px">Remover</button>`:""}</h2>
     <div style="display:grid;grid-template-columns:${(v.capitulos||[]).length?"2fr 1fr":"1fr"};gap:16px;align-items:start">${vdEmbed(v)}${(v.capitulos||[]).length?`<div><div style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">Capítulos</div><div style="max-height:420px;overflow:auto">${v.capitulos.map(([t,n])=>`<button class="btn" data-seek="${t}" data-vd="${esc(v.id)}" style="display:flex;width:100%;justify-content:space-between;gap:10px;margin-bottom:4px;text-align:left"><span>${esc(n)}</span><span class="num" style="color:var(--muted)">${fmtT(t)}</span></button>`).join("")}</div></div>`:""}</div>
