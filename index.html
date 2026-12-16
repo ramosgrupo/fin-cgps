@@ -95,6 +95,7 @@ button{cursor:pointer}:focus-visible{outline:2px solid var(--accent);outline-off
         <button role="tab" aria-selected="true" data-tab="acesso">Acessos e permissões</button>
         <button role="tab" aria-selected="false" data-tab="nomes">Cadastro de nomes</button>
         <button role="tab" aria-selected="false" data-tab="emp">Empresas do grupo</button>
+        <button role="tab" aria-selected="false" data-tab="plus">Plano Plus · sinistros</button>
       </nav>
     </div>
   </nav>
@@ -415,6 +416,60 @@ td.val{text-align:right;white-space:nowrap}
   <button type="button" class="btn" id="cpAdd" style="margin-top:8px">+ Campo</button>
   <div class="fa"><button type="button" class="btn" id="cpCancel">Cancelar</button><button class="btn primary">Salvar campos</button></div>
 </form></dialog>
+<section class="view" id="view-plus" role="tabpanel">
+  <div class="tiles" id="psTiles"></div>
+  <div class="card">
+    <h2>Clientes Plano Plus · sinistros<small>indenizações por roubo/furto e perda total · acesso restrito a administradores</small></h2>
+    <div class="toolbar">
+      <input type="search" id="psBusca" placeholder="Buscar cliente, placa, código…" style="min-width:220px">
+      <select id="psAno"></select>
+      <select id="psEmp"><option value="">Todas as empresas</option><option>CEARAGPS</option><option>RESOLVE</option><option>RASTREIO BRASIL</option></select>
+      <select id="psSit"><option value="">Todas as situações</option><option value="pago">Pagos</option><option value="aberto">Em aberto</option><option value="doc">Documentação pendente</option></select>
+      <span class="cnt" id="psCnt"></span>
+      <button class="btn" id="psCampos">Campos personalizados</button>
+      <button class="btn" id="psCsv">Copiar CSV</button>
+      <button class="btn" id="psPdf">Gerar PDF</button>
+      <button class="btn primary" id="psNovo">+ Novo sinistro</button>
+    </div>
+    <div style="overflow-x:auto"><table class="mini mov" id="psTb"></table></div>
+    <p class="note" id="psNotas"></p>
+  </div>
+</section>
+<dialog id="dlgPS" style="width:min(960px,96vw)"><form id="frmPS" method="dialog">
+  <h2 id="psT">Sinistro</h2>
+  <div class="fg">
+    <label class="w">Cliente / associado<input id="psCliente" required maxlength="150" placeholder="NOME COMPLETO - código"></label>
+    <label>Placa<input id="psPlaca" maxlength="12" style="text-transform:uppercase"></label>
+    <label>RENAVAM / chassi<input id="psRenavam" maxlength="30"></label>
+    <label>Empresa<input id="psEmpresa" list="psLEmp" maxlength="40"><datalist id="psLEmp"><option>CEARAGPS</option><option>RESOLVE</option><option>RASTREIO BRASIL</option></datalist></label>
+    <label>Ano de referência<input id="psAnoF" type="number" min="2015" max="2100"></label>
+    <label>Data do sinistro<input id="psData" type="date"></label>
+    <label>Sindicância<input id="psSind" list="psLSind" maxlength="40"><datalist id="psLSind"><option>APROVADA</option><option>EM ANÁLISE</option><option>IRREGULAR</option><option>REPROVADA</option><option>SUSPEITA DE FRAUDE</option></datalist></label>
+    <label>Documentação<input id="psDoc" list="psLDoc" maxlength="40"><datalist id="psLDoc"><option>AGUARDANDO</option><option>ENTREGUE</option><option>RECEBIDA</option><option>PENDENTE</option></datalist></label>
+    <label>Data de contato<input id="psContato" type="date"></label>
+    <label>Status do veículo<input id="psStatus" list="psLSt" maxlength="30"><datalist id="psLSt"><option>QUITADO</option><option>FINANCIADO</option></datalist></label>
+    <label>Possui chave reserva?<select id="psChave"><option value="">—</option><option>SIM</option><option>NÃO</option></select></label>
+    <label>Chave (guarda/entrega)<input id="psChaveEnt" maxlength="120" placeholder="ex.: entregue ao cliente em…"></label>
+    <label>Plano<input id="psPlano" list="psLPl" maxlength="20"><datalist id="psLPl"><option>10K</option><option>20K</option><option>OURO</option></datalist></label>
+    <label class="w" style="margin-top:4px;font-weight:600;color:var(--ink)">Valores (R$)</label>
+    <label>Tabela FIPE<input id="psFipe" type="number" step="0.01" min="0"></label>
+    <label>Cobertura<input id="psCob" type="number" step="0.01" min="0"></label>
+    <label>Taxa de participação (-)<input id="psTaxa" type="number" step="0.01" min="0"></label>
+    <label>Parcelas em aberto (-)<input id="psParc" type="number" step="0.01" min="0"></label>
+    <label>Rastreador (-)<input id="psRast" type="number" step="0.01" min="0"></label>
+    <label>Multas (-)<input id="psMultas" type="number" step="0.01" min="0"></label>
+    <label>IPVA (-)<input id="psIpva" type="number" step="0.01" min="0"></label>
+    <label>Boleto financiamento (-)<input id="psBoleto" type="number" step="0.01" min="0"></label>
+    <label>Valor a receber<div style="display:flex;gap:6px"><input id="psReceber" type="number" step="0.01" style="flex:1"><button type="button" class="btn" id="psCalc" title="Cobertura menos as deduções">Calcular</button></div></label>
+    <label>Previsão de pagamento<input id="psPrev" type="date"></label>
+    <label>Data do pagamento<input id="psPago" type="date"></label>
+    <label class="w">Situação<input id="psSit2" list="psLSit" maxlength="200"><datalist id="psLSit"><option>PAGO</option><option>EM ANDAMENTO</option><option>AGUARDANDO DOCUMENTAÇÃO</option><option>VALOR DO FINANCIAMENTO MAIOR QUE O VALOR A RECEBER</option><option>JUSTIÇA</option></datalist></label>
+    <label class="w">Histórico financeiro<input id="psHist" maxlength="200" placeholder="ex.: ENCERRADO · cliente possui outra placa"></label>
+    <label class="w">Observações<textarea id="psObs" style="min-height:60px"></textarea></label>
+    <div class="w" id="psExtra" style="display:contents"></div>
+  </div>
+  <div class="fa"><button type="button" class="btn del" id="psDel">Excluir</button><button type="button" class="btn" id="psCancel">Cancelar</button><button class="btn primary">Salvar</button></div>
+</form></dialog>
 <section class="view" id="view-acesso" role="tabpanel">
   <div class="tiles" id="acTiles"></div>
   <div class="card"><h2>Usuários e perfis<small>cada usuário entra no painel de login com o e-mail e a senha definidos aqui</small></h2>
@@ -652,7 +707,7 @@ let db=null,assets=null,canWrite=true,lanc=[],cad=[],favs=[],mesSel=ymNow,tab="m
 let busy=false,fProx=false,userNs=null,UID=null,ME=null,papel="pendente",baseWrite=true,cfgAcesso={usuarios:[]},acessos=[];
 const ADMINS=["concoxbrasil@gmail.com","ger.financeiro@ramosgrupo.com.br"];
 const PAPEIS={admin:"Administrador",financeiro:"Financeiro",recepcao:"Recepção",leitura:"Somente leitura",pendente:"Pendente (sem perfil)"};
-const AREAS={mes:"pagar",caixa:"pagar",rel:"pagar",cad:"pagar",fav:"pagar",mail:"pagar",cxd:"caixa",cofre:"cofre",fundo:"fundo",fcont:"fech",fmes:"fech",acesso:"admin",nomes:"nomes",emp:"admin"};
+const AREAS={mes:"pagar",caixa:"pagar",rel:"pagar",cad:"pagar",fav:"pagar",mail:"pagar",cxd:"caixa",cofre:"cofre",fundo:"fundo",fcont:"fech",fmes:"fech",acesso:"admin",nomes:"nomes",emp:"admin",plus:"admin"};
 const PERM={admin:{pagar:1,caixa:1,cofre:1,fundo:1,fech:1,nomes:1,admin:1},financeiro:{pagar:1,caixa:1,cofre:1,fundo:1,fech:1,nomes:1},recepcao:{pagar:1,caixa:1,cofre:1,fundo:1,fech:1,nomes:1},leitura:{},pendente:{}};
 const pode=area=>!!(PERM[papel]||{})[area];
 let souDono=false,LOGIN=null,acessoCarregado=false,connOk=false;const LS_KEY="gr_login";
@@ -661,7 +716,7 @@ const hashSenha=(e,s)=>sha("gramos|"+String(e).toLowerCase().trim()+"|"+String(s
 const userDe=e=>{e=(e||"").toLowerCase().trim();return e?(cfgAcesso.usuarios||[]).find(u=>(u.email||"").toLowerCase()===e):null};
 function upsertUser(e,patch){e=e.toLowerCase().trim();const us=cfgAcesso.usuarios||[];const old=us.find(u=>(u.email||"").toLowerCase()===e)||{};return[...us.filter(u=>(u.email||"").toLowerCase()!==e),{...old,email:e,...patch}]}
 function papelDe(email,id){const e=(email||"").toLowerCase();if(e&&ADMINS.includes(e))return"admin";const us=cfgAcesso.usuarios||[];const u=us.find(x=>id&&x.id===id)||us.find(x=>e&&(x.email||"").toLowerCase()===e);return u?u.papel:"pendente"}
-function aplicaPapel(){papel=!LOGIN?"pendente":(ADMINS.includes((LOGIN.email||"").toLowerCase())?"admin":LOGIN.papel||"pendente");canWrite=baseWrite&&pode(AREAS[tab]||"pagar");$("btnSair").hidden=!LOGIN;$("btnSenha").hidden=!LOGIN;$("modAdm").hidden=!(pode("admin")||pode("nomes"));document.querySelector('.tabs.sub button[data-tab="acesso"]').hidden=!pode("admin");document.querySelector('.tabs.sub button[data-tab="emp"]').hidden=!pode("admin");if((tab==="acesso"||tab==="emp")&&!pode("admin")&&(pode("nomes"))){showTab("nomes");return}if(!(pode("admin")||pode("nomes"))&&mod==="adm"){document.querySelector('button[data-mod="pagar"]').click()}}const nomeCache={};let nomesPend=new Set(),nomesTimer=null;
+function aplicaPapel(){papel=!LOGIN?"pendente":(ADMINS.includes((LOGIN.email||"").toLowerCase())?"admin":LOGIN.papel||"pendente");canWrite=baseWrite&&pode(AREAS[tab]||"pagar");$("btnSair").hidden=!LOGIN;$("btnSenha").hidden=!LOGIN;$("modAdm").hidden=!(pode("admin")||pode("nomes"));document.querySelector('.tabs.sub button[data-tab="acesso"]').hidden=!pode("admin");document.querySelector('.tabs.sub button[data-tab="emp"]').hidden=!pode("admin");document.querySelector('.tabs.sub button[data-tab="plus"]').hidden=!pode("admin");if((tab==="acesso"||tab==="emp"||tab==="plus")&&!pode("admin")&&(pode("nomes"))){showTab("nomes");return}if(!(pode("admin")||pode("nomes"))&&mod==="adm"){document.querySelector('button[data-mod="pagar"]').click()}}const nomeCache={};let nomesPend=new Set(),nomesTimer=null;
 const stamp=()=>({_porId:UID||null,_por:LOGIN?LOGIN.email||null:null,_porNome:LOGIN?(LOGIN.nome||null):null,_em:new Date().toISOString()});
 function nomeDe(id){if(!id)return"";if(nomeCache[id]!==undefined)return nomeCache[id];nomesPend.add(id);clearTimeout(nomesTimer);nomesTimer=setTimeout(async()=>{const ids=[...nomesPend];nomesPend=new Set();if(!userNs||!userNs.profiles){ids.forEach(i=>nomeCache[i]="");return}try{const ps=await userNs.profiles(ids);ids.forEach(i=>nomeCache[i]=(ps&&ps[i]&&ps[i].name)||"")}catch(e){ids.forEach(i=>nomeCache[i]="")}render()},50);return""}
 const quem=(o,pfx)=>{if(!o)return"";const n=o._porNome||o._por||(o._porId?nomeDe(o._porId):"");return n?` · ${pfx||"por"} ${n}`:""};
@@ -962,7 +1017,7 @@ $("mes").addEventListener("change",()=>{const go=()=>{mesSel=$("mes").value;fPro
 function render(){
   aplicaPapel();
   fillSel($("mes"),monthsAvail().map(m=>`<option value="${m}">${ymLabel(m)}${m===ymNow?" (atual)":""}</option>`).join(""),mesSel);
-  const R={mes:renderMes,caixa:renderCaixa,rel:renderRel,cad:renderCad,fav:renderFav,mail:renderMail,cxd:renderCxd,cofre:renderCofre,fundo:renderFundo,fcont:renderFcont,fmes:renderFmes,acesso:renderAcesso,nomes:renderPessoas,emp:renderEmp};
+  const R={mes:renderMes,caixa:renderCaixa,rel:renderRel,cad:renderCad,fav:renderFav,mail:renderMail,cxd:renderCxd,cofre:renderCofre,fundo:renderFundo,fcont:renderFcont,fmes:renderFmes,acesso:renderAcesso,nomes:renderPessoas,emp:renderEmp,plus:renderPlus};
   $("semPerm").hidden=canWrite||!baseWrite||!db;$("semPerm").textContent=canWrite?"":"Seu perfil ("+PAPEIS[papel]+") só pode consultar esta área."+(papel==="pendente"?" Peça ao administrador para liberar seu acesso.":"");
   (R[tab]||renderMes)();
   ["btnGerar","btnNovo","btnNovaConta","btnNovoFav","cxSalvar","cxFechar","cfAdd","fdAdd","fcNovaEmp","fcConcluir","fmFechar"].forEach(id=>{const el=$(id);if(el)el.disabled=!canWrite});
@@ -972,7 +1027,7 @@ function render(){
 // =====================================================================
 // MÓDULO CAIXA & FECHAMENTO
 // =====================================================================
-let admEmp=[],admCfg={prazoDias:30,campos:[],notas:""};
+let admEmp=[],admCfg={prazoDias:30,campos:[],notas:""},admPlus=[],psCfg={campos:[],notas:""};
 let mcp=null,mailItems=[],mailImp=[],empresas=[],fechs=[],cxDias=[],cofre=[],fundo=[],fmes=[],cfgFech={pontosPadrao:[]},cfgPessoas={pessoas:[]},cfgFundo={fundos:[{id:"matriz",nome:"Recepção Matriz CearaGPS",valorFixo:0},{id:"messejana",nome:"Recepção Filial Messejana",valorFixo:0}]},downloads=null,fdSel="matriz";
 const FUNDOS_PADRAO=[{id:"matriz",nome:"Recepção Matriz CearaGPS",valorFixo:0},{id:"messejana",nome:"Recepção Filial Messejana",valorFixo:0},{id:"financeiro",nome:"Fundo fixo Financeiro",valorFixo:0}];
 const FUNDOS=()=>{const st=cfgFundo.fundos||[];return FUNDOS_PADRAO.map(d=>st.find(f=>f.id===d.id)||d).concat(st.filter(f=>!FUNDOS_PADRAO.some(d=>d.id===f.id)))};
@@ -1481,7 +1536,7 @@ async function init(){
   db.collection("cadastro").onSnapshot(s=>{cad=s.docs.map(d=>({id:d.id,...d.data()}));if(!s.metadata.fromCache)got|=2;ready();render()},onErr);
   db.collection("favorecidos").onSnapshot(s=>{favs=s.docs.map(d=>({id:d.id,...d.data()}));if(!s.metadata.fromCache)got|=4;ready();render()},onErr);
   const sub=(col,fn)=>db.collection(col).onSnapshot(s=>{fn(s.docs.map(d=>({id:d.id,...d.data()})));render()},e=>console.error(col,e));
-  sub("emails_importados",x=>mailImp=x);sub("empresas",x=>empresas=x);sub("fechamentos",x=>fechs=x);sub("caixa_diario",x=>cxDias=x);sub("cofre",x=>cofre=x.map(m=>({...m,valor:n2(m.valor)})));sub("fundo_caixa",x=>fundo=x.map(m=>({...m,valor:n2(m.valor)})));sub("fechamento_mensal",x=>fmes=x);sub("adm_empresas",x=>admEmp=x);db.doc("adm_config/empresas").onSnapshot(s=>{if(s.exists)admCfg={prazoDias:30,campos:[],notas:"",...s.data()};render()},e=>console.error(e));
+  sub("emails_importados",x=>mailImp=x);sub("empresas",x=>empresas=x);sub("fechamentos",x=>fechs=x);sub("caixa_diario",x=>cxDias=x);sub("cofre",x=>cofre=x.map(m=>({...m,valor:n2(m.valor)})));sub("fundo_caixa",x=>fundo=x.map(m=>({...m,valor:n2(m.valor)})));sub("fechamento_mensal",x=>fmes=x);sub("adm_empresas",x=>admEmp=x);sub("adm_sinistros",x=>admPlus=x);db.doc("adm_config/sinistros").onSnapshot(s=>{if(s.exists)psCfg={campos:[],notas:"",...s.data()};render()},e=>console.error(e));db.doc("adm_config/empresas").onSnapshot(s=>{if(s.exists)admCfg={prazoDias:30,campos:[],notas:"",...s.data()};render()},e=>console.error(e));
   db.doc("config/fechamento").onSnapshot(s=>{if(s.exists)cfgFech=s.data();render()},e=>console.error(e));
   db.doc("config/fundo").onSnapshot(s=>{if(s.exists)cfgFundo=s.data();render()},e=>console.error(e));
   db.doc("config/pessoas").onSnapshot(s=>{if(s.exists)cfgPessoas=s.data();render()},e=>console.error(e));
@@ -1555,8 +1610,76 @@ function cpRender(){$("cpTb").innerHTML=`<tr><th>Rótulo</th><th style="width:13
 $("cpTb").addEventListener("input",ev=>{const t=ev.target;if(t.dataset.i==null)return;const c=cpTmp[+t.dataset.i];if(t.dataset.k==="naTabela")c.naTabela=t.checked;else c[t.dataset.k]=t.value;if(t.dataset.k==="tipo")cpRender()});
 $("cpTb").addEventListener("click",ev=>{const b=ev.target.closest("button[data-rm]");if(!b)return;cpTmp.splice(+b.dataset.rm,1);cpRender()});
 $("cpAdd").onclick=()=>{cpTmp.push({id:"c"+Date.now().toString(36),label:"",tipo:"texto",opcoes:"",naTabela:false});cpRender();const inp=$("cpTb").querySelector(`input[data-i="${cpTmp.length-1}"][data-k="label"]`);if(inp)inp.focus()};
-$("ceCampos").onclick=()=>{cpTmp=JSON.parse(JSON.stringify(CE_CAMPOS()));cpRender();$("dlgCampos").showModal()};$("cpCancel").onclick=()=>$("dlgCampos").close();
-$("frmCampos").onsubmit=async ev=>{ev.preventDefault();const campos=cpTmp.filter(c=>(c.label||"").trim()).map(c=>({...c,label:c.label.trim()}));const ok=await write(()=>db.doc("adm_config/empresas").set({...admCfg,campos}),"Campos salvos");if(ok!==false)$("dlgCampos").close()};
+let cpTarget="empresas";$("ceCampos").onclick=()=>{cpTarget="empresas";cpTmp=JSON.parse(JSON.stringify(CE_CAMPOS()));cpRender();$("dlgCampos").showModal()};$("cpCancel").onclick=()=>$("dlgCampos").close();
+$("frmCampos").onsubmit=async ev=>{ev.preventDefault();const campos=cpTmp.filter(c=>(c.label||"").trim()).map(c=>({...c,label:c.label.trim()}));const ok=cpTarget==="sinistros"?await write(()=>db.doc("adm_config/sinistros").set({...psCfg,campos}),"Campos salvos"):await write(()=>db.doc("adm_config/empresas").set({...admCfg,campos}),"Campos salvos");if(ok!==false)$("dlgCampos").close()};
+// ---------- Plano Plus · sinistros (administradores) ----------
+const PS_CAMPOS=()=>Array.isArray(psCfg.campos)?psCfg.campos:[];
+const psPago=e=>/^PAGO/i.test(e.situacao||"")||!!e.dataPagamento;
+const psDocPend=e=>/AGUARDANDO|PENDENTE/i.test(e.documentacao||"");
+function psExtraVal(e,c){const v=(e.extra||{})[c.id];if(v==null||v==="")return"";if(c.tipo==="data")return fmtD(v);if(c.tipo==="simnao")return v==="1"||v===true?"Sim":"Não";return String(v)}
+const psDed=e=>["taxaParticipacao","parcelasAbertas","rastreador","multas","ipva","boletoFinanciamento"].reduce((a,k)=>a+(Number(e[k])||0),0);
+let psAberto=null;
+function psFiltra(){const q=($("psBusca").value||"").trim().toLowerCase(),ano=$("psAno").value,emp=$("psEmp").value,sit=$("psSit").value;
+  return admPlus.filter(e=>(!ano||String(e.ano||"")===ano)&&(!emp||(e.empresa||"")===emp)&&(sit!=="pago"||psPago(e))&&(sit!=="aberto"||!psPago(e))&&(sit!=="doc"||psDocPend(e))&&(!q||[e.cliente,e.placa,e.renavam,e.situacao,e.obs,e.historicoFinanceiro,e.plano,...(PS_CAMPOS().map(c=>psExtraVal(e,c)))].join(" ").toLowerCase().includes(q))).sort((a,b)=>(b.dataSinistro||"").localeCompare(a.dataSinistro||"")||(b.ano||0)-(a.ano||0))}
+function renderPlus(){
+  if(document.activeElement!==$("psAno")){const cur=$("psAno").value;const anos=[...new Set(admPlus.map(e=>e.ano).filter(Boolean))].sort((a,b)=>b-a);$("psAno").innerHTML='<option value="">Todos os anos</option>'+anos.map(a=>`<option${String(a)===cur?" selected":""}>${a}</option>`).join("")}
+  const all=admPlus,rows=psFiltra(),cp=PS_CAMPOS().filter(c=>c.naTabela);
+  const pagos=rows.filter(psPago),abertos=rows.filter(e=>!psPago(e));const soma=l=>l.reduce((a,e)=>a+(Number(e.valorReceber)||0),0);
+  $("psTiles").innerHTML=`<div class="tile acc"><div class="l">Sinistros${$("psAno").value?" · "+esc($("psAno").value):""}</div><div class="v num">${rows.length}</div><div class="s">${all.length} no total</div></div><div class="tile ok"><div class="l">Pagos</div><div class="v num">${pagos.length}</div><div class="s">${esc(brl0(soma(pagos)))} indenizados</div></div><div class="tile ${abertos.length?"warn":"ok"}"><div class="l">Em aberto</div><div class="v num">${abertos.length}</div><div class="s">${esc(brl0(soma(abertos)))} a pagar</div></div><div class="tile ${rows.filter(psDocPend).length?"bad":"ok"}"><div class="l">Documentação pendente</div><div class="v num">${rows.filter(psDocPend).length}</div><div class="s">aguardando / pendente</div></div>`;
+  $("psCnt").textContent=rows.length+" de "+all.length;
+  $("psTb").innerHTML=`<tr><th>Ano</th><th>Cliente</th><th>Placa</th><th>Sinistro</th><th>Sindicância</th><th>Documentação</th><th>Veículo</th><th>Plano</th><th class="n">FIPE</th><th class="n">Cobertura</th><th class="n">A receber</th><th>Pagamento</th><th>Situação</th>${cp.map(c=>`<th>${esc(c.label)}</th>`).join("")}<th></th></tr>`+
+    (rows.map(e=>{const open=psAberto===e.id;const pg=psPago(e);return`<tr data-id="${esc(e.id)}"${open?' style="background:var(--info-bg)"':""}><td class="num">${esc(e.ano||"")}</td><td><b>${esc(e.cliente)}</b>${e.empresa?`<br><span class="chip">${esc(e.empresa)}</span>`:""}</td><td class="num">${esc(e.placa||"")}</td><td class="num">${esc(fmtD(e.dataSinistro)||"")}</td><td>${esc(e.sindicancia||"")}</td><td><span class="${psDocPend(e)?"out":""}">${esc(e.documentacao||"")}</span></td><td>${esc(e.statusVeiculo||"")}</td><td>${esc(e.plano||"")}</td><td class="n num">${e.fipe!=null?esc(brl(e.fipe)):""}</td><td class="n num">${e.cobertura!=null?esc(brl(e.cobertura)):""}</td><td class="n num"><b>${e.valorReceber!=null?esc(brl(e.valorReceber)):""}</b></td><td class="num">${e.dataPagamento?fmtD(e.dataPagamento):e.previsaoPagamento?"prev. "+fmtD(e.previsaoPagamento):""}</td><td><span class="${pg?"in":"out"}">${esc(e.situacao||(pg?"PAGO":"—"))}</span></td>${cp.map(c=>`<td>${esc(psExtraVal(e,c))}</td>`).join("")}<td class="act"><button data-act="ver">${open?"Fechar":"Detalhes"}</button> <button data-act="edit">Editar</button></td></tr>`+
+    (open?`<tr><td colspan="${14+cp.length}" style="padding:10px 14px;background:var(--info-bg)"><div class="fg" style="font-size:13px"><div><b>RENAVAM/chassi:</b> ${esc(e.renavam||"—")} · <b>Empresa:</b> ${esc(e.empresa||"—")}</div><div><b>Chave reserva:</b> ${esc(e.chaveReserva||"—")}${e.chaveEntregue?" · "+esc(e.chaveEntregue):""}</div><div><b>Data de contato:</b> ${esc(fmtD(e.dataContato)||"—")}</div><div><b>Histórico financeiro:</b> ${esc(e.historicoFinanceiro||"—")}</div><div class="w"><b>Cálculo:</b> cobertura ${esc(brl(e.cobertura||0))} − taxa part. ${esc(brl(e.taxaParticipacao||0))} − parcelas ${esc(brl(e.parcelasAbertas||0))} − rastreador ${esc(brl(e.rastreador||0))} − multas ${esc(brl(e.multas||0))} − IPVA ${esc(brl(e.ipva||0))} − boleto financ. ${esc(brl(e.boletoFinanciamento||0))} = <b>${esc(brl((e.cobertura||0)-psDed(e)))}</b>${Math.abs(((e.cobertura||0)-psDed(e))-(Number(e.valorReceber)||0))>0.05?` <span class="chip" style="color:var(--bad)">registrado: ${esc(brl(e.valorReceber||0))}</span>`:""}</div>${PS_CAMPOS().filter(c=>!c.naTabela).map(c=>`<div><b>${esc(c.label)}:</b> ${esc(psExtraVal(e,c)||"—")}</div>`).join("")}<div class="w"><b>Observações:</b> ${esc(e.obs||"—")}</div><div class="w"><b>Anexos (${(e.anexos||[]).length}):</b><div class="chips" style="margin-top:4px">${(e.anexos||[]).map((a,i)=>`<span class="chip"><a href="${esc(FIN.arqUrl(a.id))}" target="_blank" rel="noopener" title="${esc((a.por||"")+(a.em?" · "+fmtD(a.em.slice(0,10)):""))}">📎 ${esc(a.nome)}</a> <button type="button" data-act="anexo-rm" data-i="${i}" title="Remover anexo" style="border:0;background:none;cursor:pointer;color:var(--bad)">×</button></span>`).join("")}<label class="btn" style="cursor:pointer;font-size:12px;padding:3px 10px">+ Anexar arquivos<input type="file" multiple hidden data-act="anexo-add"></label><button type="button" class="btn" data-act="ficha" style="font-size:12px;padding:3px 10px">Ficha em PDF</button></div></div><div class="w" style="color:var(--muted);font-size:12px">Última alteração: ${esc(e._porNome||e._por||"—")}${e._em?" em "+fmtD(e._em.slice(0,10)):""}</div></div></td></tr>`:"")}).join("")||`<tr><td colspan="${14+cp.length}" class="empty">Nenhum sinistro encontrado.</td></tr>`);
+  $("psNotas").textContent=psCfg.notas||"";$("psPdf").disabled=!window.jspdf||!rows.length;
+}
+["psBusca","psAno","psEmp","psSit"].forEach(id=>$(id).addEventListener("input",renderPlus));
+$("psTb").addEventListener("click",async ev=>{const b=ev.target.closest("button[data-act]");if(!b)return;const tr=b.closest("tr[data-id]")||b.closest("tr").previousElementSibling;const id=tr?tr.dataset.id:psAberto;const e=admPlus.find(x=>x.id===id);if(!e)return;
+  if(b.dataset.act==="ver"){psAberto=psAberto===id?null:id;renderPlus()}else if(b.dataset.act==="edit")psAbrir(e);
+  else if(b.dataset.act==="ficha")await psFichaPdf(e);
+  else if(b.dataset.act==="anexo-rm"){const a=(e.anexos||[])[+b.dataset.i];if(!a||!await ask(`Remover o anexo "${a.nome}"?`))return;await write(()=>db.doc("adm_sinistros/"+e.id).update({anexos:(e.anexos||[]).filter((_,j)=>j!==+b.dataset.i),...stamp()}),"Anexo removido")}});
+$("psTb").addEventListener("change",async ev=>{const inp=ev.target;if(inp.dataset.act!=="anexo-add"||!inp.files.length)return;const e=admPlus.find(x=>x.id===psAberto);if(!e||!assets)return;const files=[...inp.files];inp.value="";
+  const novos=[];for(const f of files){if(f.size>15*1024*1024){toast(f.name+": acima de 15 MB");continue}try{const up=await assets.upload(f);novos.push({id:up.id,nome:f.name.slice(0,120),mime:f.type||"",tamanho:f.size,em:new Date().toISOString(),por:LOGIN?(LOGIN.nome||LOGIN.email):""})}catch(err){console.error(err);toast("Falha ao enviar "+f.name)}}
+  if(novos.length)await write(()=>db.doc("adm_sinistros/"+e.id).update({anexos:[...(e.anexos||[]),...novos],...stamp()}),novos.length+" anexo(s) adicionado(s)")});
+let psEditId=null;
+const PS_MAP={cliente:"psCliente",placa:"psPlaca",renavam:"psRenavam",empresa:"psEmpresa",dataSinistro:"psData",sindicancia:"psSind",documentacao:"psDoc",dataContato:"psContato",statusVeiculo:"psStatus",chaveReserva:"psChave",chaveEntregue:"psChaveEnt",plano:"psPlano",previsaoPagamento:"psPrev",dataPagamento:"psPago",situacao:"psSit2",historicoFinanceiro:"psHist",obs:"psObs"};
+const PS_NUM={fipe:"psFipe",cobertura:"psCob",taxaParticipacao:"psTaxa",parcelasAbertas:"psParc",rastreador:"psRast",multas:"psMultas",ipva:"psIpva",boletoFinanciamento:"psBoleto",valorReceber:"psReceber"};
+function psRenderExtra(e){$("psExtra").innerHTML=PS_CAMPOS().map(c=>{const v=(e.extra||{})[c.id]??"";const id="psX_"+c.id;if(c.tipo==="lista"){const ops=String(c.opcoes||"").split(",").map(x=>x.trim()).filter(Boolean);return`<label>${esc(c.label)}<select id="${id}" data-x="${esc(c.id)}"><option value="">—</option>${ops.map(o=>`<option${o===v?" selected":""}>${esc(o)}</option>`).join("")}</select></label>`}
+  if(c.tipo==="simnao")return`<label>${esc(c.label)}<select id="${id}" data-x="${esc(c.id)}"><option value="">—</option><option value="1"${v==="1"?" selected":""}>Sim</option><option value="0"${v==="0"?" selected":""}>Não</option></select></label>`;
+  if(c.tipo==="texto_longo")return`<label class="w">${esc(c.label)}<textarea id="${id}" data-x="${esc(c.id)}" style="min-height:50px">${esc(v)}</textarea></label>`;
+  return`<label>${esc(c.label)}<input id="${id}" data-x="${esc(c.id)}" type="${c.tipo==="data"?"date":c.tipo==="numero"?"number":"text"}" ${c.tipo==="numero"?'step="any"':'maxlength="200"'} value="${esc(v)}"></label>`}).join("")}
+function psAbrir(e){psEditId=e?e.id:null;$("psT").textContent=e?"Editar sinistro":"Novo sinistro";$("psDel").hidden=!e;
+  for(const[k,id]of Object.entries(PS_MAP))$(id).value=e?(e[k]??""):"";for(const[k,id]of Object.entries(PS_NUM))$(id).value=e&&e[k]!=null?e[k]:"";
+  $("psAnoF").value=e?(e.ano??""):new Date().getFullYear();psRenderExtra(e||{});$("dlgPS").showModal()}
+$("psCalc").onclick=()=>{const v=k=>Number($(PS_NUM[k]).value)||0;$("psReceber").value=(v("cobertura")-v("taxaParticipacao")-v("parcelasAbertas")-v("rastreador")-v("multas")-v("ipva")-v("boletoFinanciamento")).toFixed(2)};
+$("psNovo").onclick=()=>psAbrir(null);$("psCancel").onclick=()=>$("dlgPS").close();
+$("frmPS").onsubmit=async ev=>{ev.preventDefault();const d={};for(const[k,id]of Object.entries(PS_MAP))d[k]=$(id).value.trim();d.placa=d.placa.toUpperCase();d.empresa=d.empresa.toUpperCase();
+  for(const[k,id]of Object.entries(PS_NUM)){const t=$(id).value.trim();d[k]=t===""?null:Number(t)}d.ano=Number($("psAnoF").value)||(d.dataSinistro?Number(d.dataSinistro.slice(0,4)):null);
+  d.extra={};$("psExtra").querySelectorAll("[data-x]").forEach(el=>{d.extra[el.dataset.x]=el.value});
+  if(!d.cliente)return toast("Informe o cliente");
+  const ok=psEditId?await write(()=>db.doc("adm_sinistros/"+psEditId).update({...d,...stamp()}),"Sinistro atualizado"):await write(()=>db.collection("adm_sinistros").add({...d,anexos:[],...stamp(),criadoEm:new Date().toISOString()}),"Sinistro cadastrado");
+  if(ok!==false)$("dlgPS").close()};
+$("psDel").onclick=async()=>{if(!psEditId)return;const e=admPlus.find(x=>x.id===psEditId);if(!await ask(`Excluir o sinistro de "${e?e.cliente:""}" (${e?e.placa:""})? Esta ação não pode ser desfeita.`))return;const ok=await write(()=>db.doc("adm_sinistros/"+psEditId).delete(),"Sinistro excluído");if(ok!==false)$("dlgPS").close()};
+$("psCampos").onclick=()=>{cpTarget="sinistros";cpTmp=JSON.parse(JSON.stringify(PS_CAMPOS()));cpRender();$("dlgCampos").showModal()};
+const PS_COLS=[["Ano",e=>e.ano||""],["Cliente",e=>e.cliente],["Empresa",e=>e.empresa||""],["Placa",e=>e.placa||""],["RENAVAM",e=>e.renavam||""],["Data do sinistro",e=>fmtD(e.dataSinistro)],["Sindicância",e=>e.sindicancia||""],["Documentação",e=>e.documentacao||""],["Data contato",e=>fmtD(e.dataContato)],["Status veículo",e=>e.statusVeiculo||""],["Chave reserva",e=>e.chaveReserva||""],["Chave",e=>e.chaveEntregue||""],["Plano",e=>e.plano||""],["FIPE",e=>e.fipe],["Cobertura",e=>e.cobertura],["Taxa participação",e=>e.taxaParticipacao],["Parcelas em aberto",e=>e.parcelasAbertas],["Rastreador",e=>e.rastreador],["Multas",e=>e.multas],["IPVA",e=>e.ipva],["Boleto financiamento",e=>e.boletoFinanciamento],["Valor a receber",e=>e.valorReceber],["Previsão pagamento",e=>fmtD(e.previsaoPagamento)],["Data pagamento",e=>fmtD(e.dataPagamento)],["Situação",e=>e.situacao||""],["Histórico financeiro",e=>e.historicoFinanceiro||""],["Observações",e=>e.obs||""]];
+$("psCsv").onclick=()=>{const cp=PS_CAMPOS();csvCopy([...PS_COLS.map(c=>c[0]),...cp.map(c=>c.label),"Anexos"],psFiltra().map(e=>[...PS_COLS.map(c=>{const v=c[1](e);return typeof v==="number"?csvNum(v):(v??"")}),...cp.map(c=>psExtraVal(e,c)),(e.anexos||[]).map(a=>a.nome).join(" | ")]),"Sinistros Plano Plus")};
+function psPdfBase(orient){const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:"mm",format:"a4",orientation:orient});const W=doc.internal.pageSize.getWidth(),Hh=doc.internal.pageSize.getHeight();const st={y:0};
+  const H=(t,sz)=>{if(st.y>Hh-30){doc.addPage();st.y=20}doc.setFont("helvetica","bold");doc.setFontSize(sz||12);doc.text(t,14,st.y);doc.setFont("helvetica","normal");doc.setFontSize(10);st.y+=6};
+  const tbl=(head,body,opts)=>{doc.autoTable({startY:st.y,head:head?[head]:undefined,body,styles:{fontSize:7.5,cellPadding:1.4},headStyles:{fillColor:[15,107,99]},margin:{left:14,right:14},...(opts||{})});st.y=doc.lastAutoTable.finalY+8};
+  doc.setFillColor(15,107,99);doc.rect(0,0,W,14,"F");doc.setTextColor(255);doc.setFont("helvetica","bold");doc.setFontSize(12);doc.text("GRUPO RAMOS · PLANO PLUS · SINISTROS",14,9);doc.setTextColor(0);st.y=24;
+  const fim=rod=>{const total=doc.internal.getNumberOfPages();for(let i=1;i<=total;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(120);doc.text(`${rod} · gerado em ${fmtD(isoToday())}${LOGIN?" por "+(LOGIN.nome||LOGIN.email):""} · uso interno · página ${i}/${total}`,14,Hh-6);doc.setTextColor(0)}};
+  return{doc,W,Hh,st,H,tbl,fim}}
+const R$=v=>v==null||v===""?"—":Number(v).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+function psFichaRows(e){return[["Cliente",e.cliente],["Empresa",e.empresa||"—"],["Placa / RENAVAM",(e.placa||"—")+" / "+(e.renavam||"—")],["Ano · data do sinistro",(e.ano||"—")+" · "+(fmtD(e.dataSinistro)||"—")],["Sindicância",e.sindicancia||"—"],["Documentação",(e.documentacao||"—")+(e.dataContato?" · contato em "+fmtD(e.dataContato):"")],["Status do veículo",e.statusVeiculo||"—"],["Chave reserva",(e.chaveReserva||"—")+(e.chaveEntregue?" · "+e.chaveEntregue:"")],["Plano",e.plano||"—"],["Tabela FIPE",R$(e.fipe)],["Cobertura",R$(e.cobertura)],["(-) Taxa de participação",R$(e.taxaParticipacao)],["(-) Parcelas em aberto",R$(e.parcelasAbertas)],["(-) Rastreador",R$(e.rastreador)],["(-) Multas",R$(e.multas)],["(-) IPVA",R$(e.ipva)],["(-) Boleto financiamento",R$(e.boletoFinanciamento)],["VALOR A RECEBER",R$(e.valorReceber)],["Previsão / data de pagamento",(fmtD(e.previsaoPagamento)||"—")+" / "+(fmtD(e.dataPagamento)||"—")],["Situação",e.situacao||"—"],["Histórico financeiro",e.historicoFinanceiro||"—"],...PS_CAMPOS().map(c=>[c.label,psExtraVal(e,c)||"—"]),["Observações",e.obs||"—"]]}
+async function psFichaPdf(e){if(!window.jspdf)return;const P=psPdfBase("portrait");P.H("Ficha do sinistro · "+e.cliente,14);P.doc.setTextColor(100);P.doc.text(`${e.placa||""} · ${e.empresa||""} · ${fmtD(e.dataSinistro)||""}`,14,P.st.y);P.doc.setTextColor(0);P.st.y+=8;
+  P.tbl(null,psFichaRows(e),{theme:"grid",styles:{fontSize:8.5,cellPadding:1.6},columnStyles:{0:{fontStyle:"bold",cellWidth:58,fillColor:[240,245,244]}},didParseCell:d=>{if(d.row.raw[0]==="VALOR A RECEBER")d.cell.styles.fontStyle="bold"}});
+  P.H(`Anexos (${(e.anexos||[]).length})`,11);if((e.anexos||[]).length)P.tbl(["Arquivo","Enviado por","Em"],e.anexos.map(a=>[a.nome,a.por||"",a.em?fmtD(a.em.slice(0,10)):""]));else{P.doc.setTextColor(120);P.doc.text("Nenhum anexo.",14,P.st.y);P.doc.setTextColor(0);P.st.y+=10}
+  P.st.y+=14;P.doc.line(14,P.st.y,95,P.st.y);P.doc.line(115,P.st.y,196,P.st.y);P.st.y+=4;P.doc.setFontSize(8);P.doc.text("Cliente / associado",14,P.st.y);P.doc.text("Responsável Grupo Ramos",115,P.st.y);
+  P.fim(`Plano Plus · ${e.cliente} · ${e.placa||""}`);try{await downloads.save({filename:`Sinistro ${(e.cliente||"").slice(0,40)} ${e.placa||""}.pdf`,data:P.doc.output("blob")});toast("PDF salvo")}catch(err){toast("Não foi possível salvar o PDF")}}
+$("psPdf").onclick=async()=>{if(!window.jspdf)return;const rows=psFiltra();if(!rows.length)return toast("Nenhum sinistro na lista");const cp=PS_CAMPOS().filter(c=>c.naTabela);const P=psPdfBase("landscape");
+  const pagos=rows.filter(psPago),abertos=rows.filter(e=>!psPago(e));const soma=l=>l.reduce((a,e)=>a+(Number(e.valorReceber)||0),0);
+  P.H("Clientes Plano Plus · sinistros"+($("psAno").value?" · "+$("psAno").value:""),15);P.doc.text(`${rows.length} sinistro(s) · ${pagos.length} pagos (${R$(soma(pagos))}) · ${abertos.length} em aberto (${R$(soma(abertos))})${$("psEmp").value?" · empresa "+$("psEmp").value:""}`,14,P.st.y);P.st.y+=10;
+  P.tbl(["Ano","Cliente","Placa","Sinistro","Sindic.","Docum.","Veículo","Plano","FIPE","Cobertura","Deduções","A receber","Pagamento","Situação",...cp.map(c=>c.label)],rows.map(e=>[String(e.ano||""),e.cliente,e.placa||"",fmtD(e.dataSinistro)||"",e.sindicancia||"",e.documentacao||"",e.statusVeiculo||"",e.plano||"",R$(e.fipe),R$(e.cobertura),R$(psDed(e)),R$(e.valorReceber),e.dataPagamento?fmtD(e.dataPagamento):e.previsaoPagamento?"prev. "+fmtD(e.previsaoPagamento):"",e.situacao||"",...cp.map(c=>psExtraVal(e,c))]).concat([["TOTAL","","","","","","","","","",R$(rows.reduce((a,e)=>a+psDed(e),0)),R$(soma(rows)),"",""]]),{styles:{fontSize:6.8,cellPadding:1.1},columnStyles:{8:{halign:"right"},9:{halign:"right"},10:{halign:"right"},11:{halign:"right"}},didParseCell:d=>{if(d.section==="body"&&d.row.index===rows.length)d.cell.styles.fontStyle="bold"}});
+  P.fim("Plano Plus · relatório de sinistros");try{await downloads.save({filename:`Sinistros Plano Plus ${isoToday()}.pdf`,data:P.doc.output("blob")});toast("PDF salvo")}catch(err){toast("Não foi possível salvar o PDF")}};
 // --- ficha individual em PDF
 async function ceFichaPdf(e){if(!window.jspdf)return;const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:"mm",format:"a4"});const W=doc.internal.pageSize.getWidth(),Hh=doc.internal.pageSize.getHeight();let y=0;
   const H=(t,sz)=>{if(y>Hh-30){doc.addPage();y=20}doc.setFont("helvetica","bold");doc.setFontSize(sz||12);doc.text(t,14,y);doc.setFont("helvetica","normal");doc.setFontSize(10);y+=6};
