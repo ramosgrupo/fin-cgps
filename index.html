@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="logo-branco.png">
+<script>try{if(localStorage.getItem("fin_tema")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
 <style>
 :root{/* layout: barra fixa no topo, conteúdo em uma coluna larga; tabelas densas, números tabulares */
 --bg:#e6eef7;--panel:#ffffff;--ink:#111111;--muted:#5a6675;--line:#d3deea;--accent:#004a84;--accent-ink:#ffffff;--brand:#004a84;--brand-2:#1b64a8;
@@ -108,7 +109,7 @@ button{cursor:pointer}:focus-visible{outline:2px solid var(--accent);outline-off
   </nav>
   <div class="sidefoot">
     <div class="status" id="conn">Conectando ao banco de dados…</div>
-    <div class="sideacts"><button class="btn" id="btnSenha" hidden title="Alterar minha senha">Minha senha</button><button class="btn" id="btnSair" hidden title="Sair e entrar com outro usuário">Sair</button></div>
+    <div class="sideacts"><button class="btn" id="btnSenha" hidden title="Alterar minha senha">Minha senha</button><button class="btn" id="btnSair" hidden title="Sair e entrar com outro usuário">Sair</button><button class="btn" id="btnTema" title="Alternar entre tema claro e escuro">🌙 Escuro</button></div>
   </div>
 </aside>
 <div class="content">
@@ -681,6 +682,7 @@ dialog form{padding:18px}dialog h2{font-size:18px;margin-bottom:12px}
 /* ===== Painéis v2: indicadores, cartões, barras e tabelas ===== */
 :root{--shadow:0 1px 2px rgba(0,74,132,.06),0 4px 16px rgba(0,74,132,.09);--radius:14px}
 .filters select,.filters input,.grid-cx input,.grid-cx select{background:#f4f7fb}
+:root[data-theme="dark"]{--shadow:0 1px 2px rgba(0,0,0,.35),0 4px 16px rgba(0,0,0,.3)}:root[data-theme="dark"] .grid-cx input,:root[data-theme="dark"] .grid-cx select,:root[data-theme="dark"] .chip{background:var(--bg)}:root[data-theme="dark"] tr.day td{color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}:root[data-theme="dark"] .card h2,:root[data-theme="dark"] .top h1,:root[data-theme="dark"] #tbl tr.day td{color:var(--accent)}:root[data-theme="dark"] .tile::before{background:var(--accent)}:root[data-theme="dark"] .tile.ok::before{background:var(--ok)}:root[data-theme="dark"] .tile.warn::before{background:var(--warn)}:root[data-theme="dark"] .tile.bad::before{background:var(--bad)}:root[data-theme="dark"] .alert b{background:rgba(0,0,0,.25)}
 :root[data-theme="dark"] .filters select,:root[data-theme="dark"] .filters input{background:var(--bg)}
 main{padding:18px 22px 48px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:16px}
@@ -1193,6 +1195,7 @@ $("frmLogin").onsubmit=async ev=>{ev.preventDefault();const e=$("lgEmail").value
   catch(ex){$("lgSenha").value="";$("lgSenha").focus();err.textContent=(ex&&ex.message)||"Não foi possível entrar."}
   $("lgEntrar").disabled=false};
 {const m=sessionStorage.getItem("fin_msg");if(m){$("lgErr").textContent=m;sessionStorage.removeItem("fin_msg")}}
+(function(){const b=$("btnTema");const up=()=>{const d=document.documentElement.dataset.theme==="dark";b.textContent=d?"☀️ Claro":"🌙 Escuro"};b.onclick=()=>{const d=document.documentElement.dataset.theme==="dark";if(d)delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme="dark";try{localStorage.setItem("fin_tema",d?"light":"dark")}catch(e){}up()};up()})();
 $("btnSenha").onclick=async()=>{if(!LOGIN)return;const sN=await senhaDlg(LOGIN.email);if(sN===null)return;try{await FIN.call("senha_propria",{senha:sN});toast("Senha alterada")}catch(e){toast(e.message||"Erro ao alterar a senha")}};
 const PESSOAS=()=>(cfgPessoas.pessoas||[]).filter(p=>p.ativa!==false).map(p=>p.nome).sort((a,b)=>a.localeCompare(b));
 function selPessoas(el,val){const nomes=PESSOAS();const cur=val||"";const opts=[...nomes];if(cur&&!opts.includes(cur))opts.push(cur);
