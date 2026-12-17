@@ -160,25 +160,32 @@ main{width:100%;max-width:1400px;margin:0 auto;padding:16px 20px 40px}
   <div class="tiles" id="eqTiles"></div>
   <div class="filters"><span style="font-weight:600;color:var(--brand)">Acompanhamento:</span>
     <select id="eqPer" aria-label="Período"><option value="d">Hoje</option><option value="s">Esta semana</option><option value="m">Este mês</option></select>
+    <select id="eqFreq" aria-label="Frequência"><option value="">Todas as frequências</option><option value="d">Diárias</option><option value="s">Semanais</option><option value="m">Mensais</option><option value="e">Eventuais</option></select>
+    <select id="eqPrio" aria-label="Prioridade"><option value="">Todas as prioridades</option><option value="alta">Alta</option><option value="media">Média</option><option value="baixa">Baixa</option></select>
     <span class="note" id="eqPerLbl" style="margin:0"></span>
     <span style="flex:1"></span><button class="btn" id="eqPdf">PDF das funções</button><button class="btn primary" id="eqNovo" hidden>+ Colaborador</button></div>
   <div class="eqgrid" id="eqGrid"></div>
-  <p class="note" style="margin-top:10px">Cada colaborador marca as demandas concluídas no período. A marcação fica registrada com nome e horário. Administradores editam funções e demandas pelo botão Editar.</p>
+  <p class="note" style="margin-top:10px">Cada colaborador marca as demandas concluídas: diárias valem para o dia, semanais para a semana, mensais e eventuais para o mês. A marcação fica registrada com nome e horário. Só administradores editam funções e demandas.</p>
 </section>
-<dialog id="dlgEq"><form id="frmEq" method="dialog" style="min-width:min(680px,92vw)">
+<dialog id="dlgEq" style="width:min(1040px,96vw)"><form id="frmEq" method="dialog">
   <h2 id="eqT">Colaborador</h2>
-  <div class="fg">
+  <div class="fg3" style="margin-top:4px">
     <label>Nome<input id="eqfNome" required maxlength="60"></label>
     <label>Função / cargo<input id="eqfCargo" required maxlength="60"></label>
-    <label class="w">E-mail de acesso ao sistema (opcional — destaca "Minhas demandas")<input id="eqfEmail" type="email" maxlength="120"></label>
-    <label class="w">Missão da função<textarea id="eqfMissao" maxlength="400"></textarea></label>
-    <label class="w">Demandas diárias <small>(uma por linha)</small><textarea id="eqfD" style="min-height:110px"></textarea></label>
-    <label class="w">Demandas semanais <small>(uma por linha)</small><textarea id="eqfS" style="min-height:80px"></textarea></label>
-    <label class="w">Demandas mensais <small>(uma por linha)</small><textarea id="eqfM" style="min-height:80px"></textarea></label>
-    <label class="w">Indicadores de desempenho <small>(um por linha)</small><textarea id="eqfK" style="min-height:60px"></textarea></label>
+    <label>E-mail de acesso ao sistema<input id="eqfEmail" type="email" maxlength="120" placeholder="destaca Minhas demandas"></label>
+    <label>Gestor(a) imediato(a)<input id="eqfGestor" maxlength="60"></label>
+    <label>Substituto(a) nas ausências<input id="eqfSub" maxlength="60" list="eqNomes"></label>
+    <label>Horário de trabalho<input id="eqfHorario" maxlength="60" placeholder="ex.: seg–sex 8h às 18h"></label>
+    <label>Contato / ramal<input id="eqfContato" maxlength="60"></label>
+    <label>Empresa / local<input id="eqfLocal" maxlength="60" placeholder="ex.: Matriz CearaGPS"></label>
   </div>
-  <p class="note">Para ligar uma demanda a uma tela do sistema, termine a linha com <code>[cofre]</code>, <code>[mes]</code>, <code>[fundo]</code>, <code>[caixa]</code>, <code>[rel]</code>, <code>[cad]</code>, <code>[pc]</code>, <code>[fcont]</code>, <code>[fmes]</code>, <code>[fav]</code> ou <code>[mail]</code>.</p>
-  <div class="fa"><button type="button" class="btn del" id="eqfDel">Excluir</button><button type="button" class="btn" id="eqfCancel">Cancelar</button><button class="btn primary" id="eqfSave">Salvar</button></div>
+  <div class="fg" style="margin-top:10px"><label class="w">Missão da função<textarea id="eqfMissao" maxlength="400"></textarea></label>
+    <label class="w">Indicadores de desempenho <small>(um por linha)</small><textarea id="eqfK" style="min-height:56px"></textarea></label>
+    <label class="w">Outras informações<textarea id="eqfObs" maxlength="600" placeholder="acessos, sistemas que usa, observações"></textarea></label></div>
+  <div class="eqedh"><b>Demandas</b><span class="note" style="margin:0">frequência, prazo, prioridade e como fazer</span><button type="button" class="btn" id="eqfAdd">+ Demanda</button></div>
+  <div class="eqed" id="eqfDem"></div>
+  <datalist id="eqNomes"></datalist>
+  <div class="fa"><button type="button" class="btn del" id="eqfDel">Excluir colaborador</button><button type="button" class="btn" id="eqfCancel">Cancelar</button><button class="btn primary" id="eqfSave">Salvar</button></div>
 </form></dialog>
 <section class="view on" id="view-inicio" role="tabpanel">
   <div class="tiles" id="inTiles"></div>
@@ -891,6 +898,22 @@ tr.hoje td:first-child{box-shadow:inset 4px 0 0 var(--bad)}tr.amanha td:first-ch
 .eqgo{border:1px solid var(--line);background:var(--panel);color:var(--brand);border-radius:999px;font-size:11px;padding:2px 8px;white-space:nowrap;cursor:pointer}
 .eqgo:hover{background:var(--brand);color:#fff;border-color:var(--brand)}
 .eqk{margin:4px 0 0;padding-left:18px;font-size:13px;color:var(--ink)}.eqk li{margin:3px 0}
+.eqit{grid-template-columns:auto 1fr auto!important}.eqit .t{display:block}
+.eqtags{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.eqtag{font-size:10.5px;padding:1px 7px;border-radius:999px;background:var(--bg);color:var(--muted);border:1px solid var(--line);text-decoration:none!important}
+.eqtag.alta{background:var(--bad-bg);color:var(--bad);border-color:transparent;font-weight:600}.eqtag.baixa{background:var(--info-bg);color:var(--brand);border-color:transparent}
+.eqit.ok .eqtags{opacity:.55}.eqit small.by{display:block;color:var(--ok);font-size:11px;margin-top:2px}
+.eqit details{font-size:12px;color:var(--muted);margin-top:3px}.eqit summary{cursor:pointer;color:var(--brand);font-weight:500}
+.eqinfo{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px 12px;margin:0 0 8px;padding:8px 10px;background:var(--bg);border-radius:10px}
+.eqinfo dt{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}.eqinfo dd{margin:0;font-size:13px;font-weight:500}
+#dlgEq form{padding:18px 20px}#dlgEq .fg3 input{min-width:0;width:100%;box-sizing:border-box}
+.eqedh{display:flex;align-items:center;gap:10px;margin:14px 0 6px}.eqedh b{color:var(--brand)}.eqedh .btn{margin-left:auto}
+.eqed{display:grid;gap:8px;max-height:46vh;overflow:auto;padding-right:4px}
+.eqrow{display:grid;grid-template-columns:minmax(200px,2.4fr) 110px 1.2fr 100px 90px 1.2fr auto;gap:6px;align-items:start;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.eqrow.h{background:transparent;border:0;padding:0 8px;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.eqrow input,.eqrow select,.eqrow textarea{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 8px;font-size:13px;color:var(--ink);min-width:0;width:100%}
+.eqrow textarea{grid-column:1/-1;min-height:34px;resize:vertical}
+.eqbtns{display:flex;gap:3px}.eqbtns button{border:1px solid var(--line);background:var(--panel);border-radius:6px;width:26px;height:30px;cursor:pointer;color:var(--ink)}.eqbtns button[data-a=del]:hover{background:var(--bad);color:#fff}
+@media (max-width:800px){.eqrow{grid-template-columns:1fr 1fr}.eqrow input[data-f=t]{grid-column:1/-1}.eqrow.h{display:none}}
 :root[data-theme="dark"] .eqgo{color:var(--accent)}
 @media (max-width:640px){.eqgrid{grid-template-columns:1fr}.eqgo{grid-column:2}}
 </style>
@@ -1268,76 +1291,108 @@ $("pcPdf").onclick=()=>{if(!window.jspdf){toast("Gerador de PDF ainda carregando
 // =====================================================================
 // EQUIPE E FUNÇÕES
 // =====================================================================
+const FREQ={d:"Diária",s:"Semanal",m:"Mensal",e:"Eventual"},FREQ_PL={d:"Diárias",s:"Semanais",m:"Mensais",e:"Eventuais"},PRIO={alta:"Alta",media:"Média",baixa:"Baixa"};
+const EQ_TAB={inicio:"Visão geral",mes:"Contas do mês",cad:"Cadastro",caixa:"Previsão",rel:"Relatório",fav:"Favorecidos PIX",pc:"Plano de contas",mail:"E-mails",cofre:"Cofre diário",fundo:"Fundo de caixa",fcont:"Fechamento contábil",fmes:"Fechamento mensal"};
+const dm=(t,freq,o={})=>({id:"",t,freq,prazo:o.prazo||"",prio:o.prio||"media",tempo:o.tempo||"",tab:o.tab||"",como:o.como||""});
 const EQ_PADRAO=[
- {id:"stefane",nome:"Stefane",cargo:"Assistente de faturamento",email:"",
+ {id:"stefane",nome:"Stefane",cargo:"Assistente de faturamento",email:"",gestor:"Jackeline Lima",sub:"Tatiane",horario:"",contato:"",local:"",obs:"",
   missao:"Garantir que todo serviço vendido e instalado seja faturado corretamente e no prazo, com nota fiscal e cobrança emitidas e conferidas.",
-  d:["Emitir as notas fiscais do dia (vendas, instalações e mensalidades)","Emitir e conferir boletos e cobranças, corrigindo valores e vencimentos divergentes","Atender pedidos de 2ª via de boleto e de nota fiscal dos clientes","Informar ao financeiro os recebimentos identificados no dia [cofre]"],
-  s:["Relatório de faturamento da semana por empresa","Conferir clientes ativos × faturados (cancelamentos, reativações, mudanças de plano)","Enviar ao time de cobrança a lista de faturas vencidas"],
-  m:["Fechar o faturamento do mês por empresa","Enviar as notas fiscais emitidas à contabilidade até o dia 5 [fcont]","Conciliar faturado × recebido e apontar diferenças","Relatório de inadimplência do mês"],
+  dem:[dm("Emitir as notas fiscais do dia (vendas, instalações e mensalidades)","d",{prazo:"até 17h",prio:"alta",tempo:"60 min"}),dm("Emitir e conferir boletos e cobranças, corrigindo valores e vencimentos divergentes","d",{prazo:"até 12h",prio:"alta",tempo:"45 min"}),dm("Atender pedidos de 2ª via de boleto e de nota fiscal dos clientes","d",{prio:"media",tempo:"30 min"}),dm("Informar ao financeiro os recebimentos identificados no dia","d",{prazo:"até 17h",tab:"cofre",tempo:"15 min"}),
+   dm("Relatório de faturamento da semana por empresa","s",{prazo:"sexta-feira",tempo:"60 min"}),dm("Conferir clientes ativos × faturados (cancelamentos, reativações, mudanças de plano)","s",{prazo:"segunda-feira",prio:"alta",tempo:"90 min"}),dm("Enviar ao time de cobrança a lista de faturas vencidas","s",{prazo:"terça-feira",tempo:"20 min"}),
+   dm("Fechar o faturamento do mês por empresa","m",{prazo:"dia 2",prio:"alta",tempo:"3 h"}),dm("Enviar as notas fiscais emitidas à contabilidade","m",{prazo:"até o dia 5",prio:"alta",tab:"fcont",tempo:"30 min"}),dm("Conciliar faturado × recebido e apontar diferenças","m",{prazo:"dia 5",tempo:"2 h"}),dm("Relatório de inadimplência do mês","m",{prazo:"dia 5",tempo:"60 min"}),
+   dm("Cancelar ou substituir nota fiscal emitida com erro","e",{prio:"alta",como:"Cancelar dentro do prazo da prefeitura e emitir a substituta; avisar o cliente e o financeiro."})],
   k:["Notas fiscais emitidas no prazo","Divergências de faturamento corrigidas","% da carteira ativa faturada"]},
- {id:"kelvia",nome:"Kelvia",cargo:"Auxiliar financeiro",email:"kelviadossantos@gmail.com",
+ {id:"kelvia",nome:"Kelvia",cargo:"Auxiliar financeiro",email:"kelviadossantos@gmail.com",gestor:"Jackeline Lima",sub:"Natalia",horario:"",contato:"",local:"",obs:"",
   missao:"Registrar com exatidão o dinheiro que entra e sai do cofre e dos fundos de caixa, e manter organizados os boletos e comprovantes do financeiro.",
-  d:["Lançar no Cofre diário as entregas das recepções e técnicos, com quem entregou e comprovante [cofre]","Lançar as entradas e saídas dos fundos de caixa das recepções e do financeiro [fundo]","Receber os boletos dos responsáveis e lançar em Contas do mês com valor e vencimento [mes]","Anexar os comprovantes nos pagamentos realizados [mes]"],
-  s:["Conferir o saldo físico do cofre com o saldo do sistema [cofre]","Conferir a prestação de contas dos fundos de caixa e solicitar reposição [fundo]","Atualizar Favorecidos PIX e o Cadastro de contas [fav]"],
-  m:["Gerar o relatório do cofre do mês em PDF [cofre]","Apoiar o fechamento mensal do caixa [fmes]","Arquivar boletos, comprovantes e recibos do mês"],
+  dem:[dm("Lançar no Cofre diário as entregas das recepções e técnicos, com quem entregou e comprovante","d",{prazo:"no mesmo dia",prio:"alta",tab:"cofre",tempo:"30 min",como:"Conferir o valor na frente de quem entrega, lançar no Cofre diário e imprimir o comprovante gerado para assinatura."}),dm("Lançar as entradas e saídas dos fundos de caixa das recepções e do financeiro","d",{prazo:"até 17h",prio:"alta",tab:"fundo",tempo:"20 min"}),dm("Receber os boletos dos responsáveis e lançar em Contas do mês com valor e vencimento","d",{prio:"alta",tab:"mes",tempo:"30 min"}),dm("Anexar os comprovantes nos pagamentos realizados","d",{prazo:"até 18h",tab:"mes",tempo:"20 min"}),
+   dm("Conferir o saldo físico do cofre com o saldo do sistema","s",{prazo:"sexta-feira",prio:"alta",tab:"cofre",tempo:"30 min"}),dm("Conferir a prestação de contas dos fundos de caixa e solicitar reposição","s",{prazo:"sexta-feira",tab:"fundo",tempo:"30 min"}),dm("Atualizar Favorecidos PIX e o Cadastro de contas","s",{tab:"fav",prio:"baixa",tempo:"20 min"}),
+   dm("Gerar o relatório do cofre do mês em PDF","m",{prazo:"dia 1",tab:"cofre",tempo:"15 min"}),dm("Apoiar o fechamento mensal do caixa","m",{prazo:"dia 3",tab:"fmes",tempo:"60 min"}),dm("Arquivar boletos, comprovantes e recibos do mês","m",{prazo:"dia 5",prio:"baixa",tempo:"60 min"}),
+   dm("Registrar sangria ou depósito do cofre no banco","e",{tab:"cofre",como:"Lançar como saída do cofre com o destino (banco) e anexar o comprovante de depósito."})],
   k:["Lançamentos do cofre no mesmo dia","Diferença cofre físico × sistema = zero","Pagamentos com comprovante anexado"]},
- {id:"natalia",nome:"Natalia",cargo:"Analista financeiro",email:"",
+ {id:"natalia",nome:"Natalia",cargo:"Analista financeiro",email:"",gestor:"Jackeline Lima",sub:"Tatiane",horario:"",contato:"",local:"",obs:"",
   missao:"Responder pelas contas a pagar e pela programação de caixa: pagar em dia, com comprovante, dentro da alçada e com o caixa previsto.",
-  d:["Conferir na Visão geral o que vence hoje e o que está em atraso [inicio]","Programar e executar os pagamentos do dia, registrando data, valor e comprovante [mes]","Conciliar as saídas do dia com os extratos bancários","Tratar os itens do resumo diário enviado por e-mail"],
-  s:["Montar a previsão de pagamentos da semana por banco e levar para aprovação da gerência [caixa]","Resolver as pendências de cadastro (sem valor, sem banco, sem responsável) [rel]","Negociar vencimentos e parcelamentos quando o caixa não comportar"],
-  m:["Gerar o mês e revisar valores das contas recorrentes [cad]","Classificar as contas a pagar no plano de contas [pc]","Relatório de contas a pagar com comparativo de 6 meses [rel]","Enviar à contabilidade os comprovantes do mês (ZIP) [mes]"],
+  dem:[dm("Conferir na Visão geral o que vence hoje e o que está em atraso","d",{prazo:"até 9h",prio:"alta",tab:"inicio",tempo:"10 min"}),dm("Programar e executar os pagamentos do dia, registrando data, valor e comprovante","d",{prazo:"até 15h",prio:"alta",tab:"mes",tempo:"90 min"}),dm("Conciliar as saídas do dia com os extratos bancários","d",{prazo:"até 18h",prio:"alta",tempo:"45 min"}),dm("Tratar os itens do resumo diário enviado por e-mail","d",{tempo:"15 min"}),
+   dm("Montar a previsão de pagamentos da semana por banco e levar para aprovação da gerência","s",{prazo:"segunda-feira 10h",prio:"alta",tab:"caixa",tempo:"60 min"}),dm("Resolver as pendências de cadastro (sem valor, sem banco, sem responsável)","s",{prazo:"quarta-feira",tab:"rel",tempo:"30 min"}),dm("Negociar vencimentos e parcelamentos quando o caixa não comportar","s",{prio:"media",tempo:"30 min"}),
+   dm("Gerar o mês e revisar valores das contas recorrentes","m",{prazo:"dia 25 do mês anterior",prio:"alta",tab:"cad",tempo:"60 min"}),dm("Classificar as contas a pagar no plano de contas","m",{prazo:"dia 3",tab:"pc",tempo:"60 min"}),dm("Relatório de contas a pagar com comparativo de 6 meses","m",{prazo:"dia 3",tab:"rel",tempo:"30 min"}),dm("Enviar à contabilidade os comprovantes do mês (ZIP)","m",{prazo:"até o dia 5",prio:"alta",tab:"mes",tempo:"15 min"}),
+   dm("Pagamento urgente fora da programação","e",{prio:"alta",como:"Pedir aprovação da gerência por escrito antes de pagar e registrar a aprovação na observação do lançamento."})],
   k:["Contas pagas em atraso (meta: zero)","Pagamentos com comprovante no sistema","Contas classificadas no plano de contas"]},
- {id:"tatiane",nome:"Tatiane",cargo:"Analista financeiro",email:"",
+ {id:"tatiane",nome:"Tatiane",cargo:"Analista financeiro",email:"",gestor:"Jackeline Lima",sub:"Natalia",horario:"",contato:"",local:"",obs:"",
   missao:"Responder pela conciliação, pelos recebimentos e pelo fechamento contábil mensal, garantindo números confiáveis para a diretoria.",
-  d:["Conciliar os extratos de todas as contas bancárias do grupo","Identificar e baixar os recebimentos do dia","Classificar os lançamentos no plano de contas [pc]","Acompanhar a inadimplência e acionar a cobrança"],
-  s:["Relatório semanal de recebimentos e inadimplência","Alinhar com o faturamento as divergências entre faturado e recebido","Conferir os lançamentos do cofre e dos fundos da semana [cofre]"],
-  m:["Conduzir o checklist do Fechamento contábil de cada empresa no prazo [fcont]","Fechamento mensal do caixa e do cofre [fmes]","DRE gerencial por grupo do plano de contas [pc]","Atender as solicitações da contabilidade"],
+  dem:[dm("Conciliar os extratos de todas as contas bancárias do grupo","d",{prazo:"até 11h",prio:"alta",tempo:"60 min"}),dm("Identificar e baixar os recebimentos do dia","d",{prazo:"até 17h",prio:"alta",tempo:"45 min"}),dm("Classificar os lançamentos no plano de contas","d",{tab:"pc",tempo:"30 min"}),dm("Acompanhar a inadimplência e acionar a cobrança","d",{tempo:"30 min"}),
+   dm("Relatório semanal de recebimentos e inadimplência","s",{prazo:"sexta-feira",tempo:"60 min"}),dm("Alinhar com o faturamento as divergências entre faturado e recebido","s",{prazo:"quinta-feira",tempo:"30 min"}),dm("Conferir os lançamentos do cofre e dos fundos da semana","s",{prazo:"sexta-feira",tab:"cofre",tempo:"30 min"}),
+   dm("Conduzir o checklist do Fechamento contábil de cada empresa","m",{prazo:"até o dia 5",prio:"alta",tab:"fcont",tempo:"1 dia"}),dm("Fechamento mensal do caixa e do cofre","m",{prazo:"dia 3",prio:"alta",tab:"fmes",tempo:"2 h"}),dm("DRE gerencial por grupo do plano de contas","m",{prazo:"dia 10",prio:"alta",tab:"pc",tempo:"3 h"}),dm("Atender as solicitações da contabilidade","m",{tempo:"variável"}),
+   dm("Atender auditoria ou fiscalização","e",{prio:"alta",como:"Reunir os documentos pedidos, registrar o que foi entregue e avisar a gerência no mesmo dia."})],
   k:["Contas bancárias conciliadas em dia","Fechamento contábil entregue no prazo","Inadimplência do mês"]}
 ];
-const EQ_TAB={inicio:"Visão geral",mes:"Contas do mês",cad:"Cadastro",caixa:"Previsão",rel:"Relatório",fav:"Favorecidos PIX",pc:"Plano de contas",mail:"E-mails",cofre:"Cofre diário",fundo:"Fundo de caixa",fcont:"Fechamento contábil",fmes:"Fechamento mensal"};
+EQ_PADRAO.forEach(p=>p.dem.forEach((x,i)=>x.id=p.id+"-"+i));
 let cfgEq=null,eqChecks=[];
-const EQ=()=>(cfgEq&&Array.isArray(cfgEq.pessoas)&&cfgEq.pessoas.length)?cfgEq.pessoas:EQ_PADRAO;
-function goToTab(t){const b=document.querySelector(`.tabs.sub button[data-tab="${t}"]`);if(!b)return;const m=b.closest(".tabs.sub").dataset.for;goTab(m,t)}
-function eqParse(txt){const m=String(txt).match(/^(.*?)\s*\[([a-z]+)\]\s*$/);return m?{t:m[1],tab:m[2]}:{t:String(txt),tab:null}}
-function eqPerKey(per){const d=new Date(isoToday()+"T12:00:00");if(per==="d")return isoToday();if(per==="m")return isoToday().slice(0,7);const dw=(d.getDay()+6)%7;d.setDate(d.getDate()-dw);return"S"+d.toISOString().slice(0,10)}
+function eqNorm(p){if(Array.isArray(p.dem))return p;const dem=[];["d","s","m","e"].forEach(k=>(p[k]||[]).forEach((raw,i)=>{const mt=String(raw).match(/^(.*?)\s*\[([a-z]+)\]\s*$/);dem.push({...dm(mt?mt[1]:raw,k,{tab:mt?mt[2]:""}),id:p.id+"-"+k+i})}));return{...p,dem}}
+const EQ=()=>((cfgEq&&Array.isArray(cfgEq.pessoas)&&cfgEq.pessoas.length)?cfgEq.pessoas:EQ_PADRAO).map(eqNorm);
+function goToTab(t){const b=document.querySelector(`.tabs.sub button[data-tab="${t}"]`);if(!b)return;goTab(b.closest(".tabs.sub").dataset.for,t)}
+function eqPerKey(per){const d=new Date(isoToday()+"T12:00:00");if(per==="d")return isoToday();if(per==="m"||per==="e")return isoToday().slice(0,7);const dw=(d.getDay()+6)%7;d.setDate(d.getDate()-dw);return"S"+d.toISOString().slice(0,10)}
 function eqPerLabel(per){if(per==="d")return fmtD(isoToday());if(per==="m")return ymLabel(isoToday().slice(0,7));const k=eqPerKey("s").slice(1);const e=new Date(k+"T12:00:00");e.setDate(e.getDate()+6);return"semana de "+fmtD(k)+" a "+fmtD(e.toISOString().slice(0,10))}
-const eqDocId=(pid,per)=>pid+"_"+eqPerKey(per).replace(/[^0-9A-Za-z-]/g,"");
-const eqDoc=(pid,per)=>eqChecks.find(c=>c.id===eqDocId(pid,per));
+const eqDocId=(pid,f)=>pid+"_"+f+"_"+eqPerKey(f).replace(/[^0-9A-Za-z-]/g,"");
+const eqDone=(pid,x)=>{const d=eqChecks.find(c=>c.id===eqDocId(pid,x.freq));return d&&d.itens&&d.itens[x.id]?(d.por&&d.por[x.id])||"✓":null};
 function renderEquipe(){
-  const per=$("eqPer").value||"d";const P=EQ();const meu=(LOGIN?.email||"").toLowerCase();const adm=pode("admin");
+  const per=$("eqPer").value||"d",fq=$("eqFreq").value,pr=$("eqPrio").value;const P=EQ();const meu=(LOGIN?.email||"").toLowerCase();const adm=pode("admin");
   $("eqPerLbl").textContent=eqPerLabel(per);$("eqNovo").hidden=!adm;
-  const lista=k=>({d:"d",s:"s",m:"m"})[k];
-  let tot=0,feito=0;const prog=P.map(p=>{const it=p[lista(per)]||[];const dc=eqDoc(p.id,per)?.itens||{};const f=it.filter((x,i)=>dc[i]).length;tot+=it.length;feito+=f;return{p,f,n:it.length}});
-  $("eqTiles").innerHTML=`<div class="tile acc"><div class="l">Colaboradores</div><div class="v num">${P.length}</div><div class="s">${[...new Set(P.map(p=>p.cargo))].length} funções</div></div>
-   <div class="tile ${tot&&feito===tot?"ok":"warn"}"><div class="l">Demandas concluídas · ${per==="d"?"hoje":per==="s"?"semana":"mês"}</div><div class="v num">${feito} de ${tot}</div><div class="s">${tot?Math.round(feito/tot*100):0}% da equipe</div></div>`+
+  const doPer=p=>p.dem.filter(x=>per==="d"?x.freq==="d":per==="s"?x.freq==="s":(x.freq==="m"||x.freq==="e"));
+  let tot=0,feito=0;const prog=P.map(p=>{const it=doPer(p).filter(x=>x.freq!=="e");const f=it.filter(x=>eqDone(p.id,x)).length;tot+=it.length;feito+=f;return{p,f,n:it.length}});
+  $("eqTiles").innerHTML=`<div class="tile acc"><div class="l">Colaboradores</div><div class="v num">${P.length}</div><div class="s">${P.reduce((a,p)=>a+p.dem.length,0)} demandas cadastradas</div></div>
+   <div class="tile ${tot&&feito===tot?"ok":"warn"}"><div class="l">Concluídas · ${per==="d"?"hoje":per==="s"?"semana":"mês"}</div><div class="v num">${feito} de ${tot}</div><div class="s">${tot?Math.round(feito/tot*100):0}% da equipe</div></div>`+
    prog.map(x=>`<div class="tile ${x.n&&x.f===x.n?"ok":x.f?"warn":"bad"}"><div class="l">${esc(x.p.nome)}</div><div class="v num">${x.n?Math.round(x.f/x.n*100):0}%</div><div class="s">${x.f} de ${x.n} · ${esc(x.p.cargo)}</div></div>`).join("");
-  const blk=(p,k,tit)=>{const it=p[k]||[];if(!it.length)return"";const dc=eqDoc(p.id,k)?.itens||{};const dcPor=eqDoc(p.id,k)?.por||{};
-    return`<div class="eqblk"><div class="eqh">${tit}<span>${it.filter((x,i)=>dc[i]).length}/${it.length}</span></div>`+it.map((raw,i)=>{const x=eqParse(raw);return`<label class="eqit ${dc[i]?"ok":""}"><input type="checkbox" data-p="${esc(p.id)}" data-k="${k}" data-i="${i}" ${dc[i]?"checked":""} ${canWrite?"":"disabled"}><span>${esc(x.t)}${dc[i]&&dcPor[i]?`<small>✓ ${esc(dcPor[i])}</small>`:""}</span>${x.tab&&EQ_TAB[x.tab]?`<button type="button" class="eqgo" data-tab="${x.tab}" title="Abrir ${esc(EQ_TAB[x.tab])}">${esc(EQ_TAB[x.tab])} ›</button>`:""}</label>`}).join("")+`</div>`};
+  const item=(p,x)=>{const ok=eqDone(p.id,x);const tags=[x.prazo&&`<span class="eqtag">⏱ ${esc(x.prazo)}</span>`,x.prio&&x.prio!=="media"&&`<span class="eqtag ${x.prio}">${PRIO[x.prio]}</span>`,x.tempo&&`<span class="eqtag">≈ ${esc(x.tempo)}</span>`].filter(Boolean).join("");
+    return`<div class="eqit ${ok?"ok":""}"><input type="checkbox" data-p="${esc(p.id)}" data-d="${esc(x.id)}" data-f="${x.freq}" ${ok?"checked":""} ${canWrite?"":"disabled"} aria-label="Concluída"><div><span class="t">${esc(x.t)}</span>${tags?`<div class="eqtags">${tags}</div>`:""}${ok&&ok!=="✓"?`<small class="by">✓ ${esc(ok)}</small>`:""}${x.como?`<details><summary>Como fazer</summary>${esc(x.como)}</details>`:""}</div>${x.tab&&EQ_TAB[x.tab]?`<button type="button" class="eqgo" data-tab="${x.tab}">${esc(EQ_TAB[x.tab])} ›</button>`:"<span></span>"}</div>`};
+  const blk=(p,f)=>{const it=p.dem.filter(x=>x.freq===f&&(!pr||x.prio===pr));if(!it.length)return"";const n=it.filter(x=>eqDone(p.id,x)).length;
+    return`<div class="eqblk"><div class="eqh">${FREQ_PL[f]}<span>${f==="e"?"quando ocorrer · ":""}${n}/${it.length}</span></div>${it.map(x=>item(p,x)).join("")}</div>`};
   const ordem=[...P].sort((a,b)=>((b.email||"").toLowerCase()===meu&&meu?1:0)-((a.email||"").toLowerCase()===meu&&meu?1:0));
-  $("eqGrid").innerHTML=ordem.map(p=>{const mine=meu&&(p.email||"").toLowerCase()===meu;const ini=p.nome.split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase();const pr=prog.find(x=>x.p===p);
+  $("eqGrid").innerHTML=ordem.map(p=>{const mine=meu&&(p.email||"").toLowerCase()===meu;const ini=p.nome.split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase();const g=prog.find(x=>x.p===p);
+    const info=[p.gestor&&["Gestor(a)",p.gestor],p.sub&&["Substituto(a)",p.sub],p.horario&&["Horário",p.horario],p.contato&&["Contato",p.contato],p.local&&["Local",p.local]].filter(Boolean);
     return`<article class="card eqcard ${mine?"mine":""}"><header><span class="av">${esc(ini)}</span><div><b>${esc(p.nome)}${mine?' <span class="pill pago">Minhas demandas</span>':""}</b><small>${esc(p.cargo)}</small></div>${adm?`<button class="btn" data-ed="${esc(p.id)}">Editar</button>`:""}</header>
-     <div class="eqbar" title="${pr.f} de ${pr.n} concluídas no período"><i style="width:${pr.n?pr.f/pr.n*100:0}%"></i></div>
+     <div class="eqbar" title="${g.f} de ${g.n} concluídas no período"><i style="width:${g.n?g.f/g.n*100:0}%"></i></div>
      ${p.missao?`<p class="eqm">${esc(p.missao)}</p>`:""}
-     ${blk(p,"d","Diárias")}${blk(p,"s","Semanais")}${blk(p,"m","Mensais")}
-     ${(p.k||[]).length?`<div class="eqblk"><div class="eqh">Indicadores</div><ul class="eqk">${p.k.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}</article>`}).join("");
+     ${info.length?`<dl class="eqinfo">${info.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`:""}
+     ${(fq?[fq]:["d","s","m","e"]).map(f=>blk(p,f)).join("")||'<p class="note">Nenhuma demanda com esse filtro.</p>'}
+     ${(p.k||[]).length?`<div class="eqblk"><div class="eqh">Indicadores</div><ul class="eqk">${p.k.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
+     ${p.obs?`<div class="eqblk"><div class="eqh">Outras informações</div><p class="eqm" style="white-space:pre-line;margin:4px 0 0">${esc(p.obs)}</p></div>`:""}</article>`}).join("");
 }
-$("eqPer").addEventListener("input",renderEquipe);
-$("eqGrid").addEventListener("click",ev=>{const g=ev.target.closest(".eqgo");if(g){ev.preventDefault();return goToTab(g.dataset.tab)}const e=ev.target.closest("[data-ed]");if(e)eqAbrir(EQ().find(p=>p.id===e.dataset.ed))});
-$("eqGrid").addEventListener("change",async ev=>{const c=ev.target.closest("input[data-p]");if(!c)return;const pid=c.dataset.p,k=c.dataset.k,i=c.dataset.i;const id=eqDocId(pid,k);const cur=eqChecks.find(x=>x.id===id)||{itens:{},por:{}};
-  const itens={...(cur.itens||{})},por={...(cur.por||{})};if(c.checked){itens[i]=true;por[i]=(LOGIN?.nome||LOGIN?.email||"")+" "+new Date().toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}else{delete itens[i];delete por[i]}
-  const ok=await write(()=>db.doc("equipe_check/"+id).set({pessoa:pid,periodo:k,chave:eqPerKey(k),itens,por,...stamp()}));if(!ok)c.checked=!c.checked});
-let eqEdit=null;
-function eqAbrir(p){eqEdit=p||null;$("eqT").textContent=p?"Editar "+p.nome:"Novo colaborador";$("eqfNome").value=p?.nome||"";$("eqfCargo").value=p?.cargo||"";$("eqfEmail").value=p?.email||"";$("eqfMissao").value=p?.missao||"";["d","s","m","k"].forEach(k=>$("eqf"+k.toUpperCase()).value=(p?.[k]||[]).join("\n"));$("eqfDel").hidden=!p;$("dlgEq").showModal()}
+["eqPer","eqFreq","eqPrio"].forEach(id=>$(id).addEventListener("input",renderEquipe));
+$("eqGrid").addEventListener("click",ev=>{const g=ev.target.closest(".eqgo");if(g){ev.preventDefault();return goToTab(g.dataset.tab)}const e=ev.target.closest("[data-ed]");if(e&&pode("admin"))eqAbrir(EQ().find(p=>p.id===e.dataset.ed))});
+$("eqGrid").addEventListener("change",async ev=>{const c=ev.target.closest("input[data-d]");if(!c)return;const pid=c.dataset.p,did=c.dataset.d,f=c.dataset.f;const id=eqDocId(pid,f);const cur=eqChecks.find(x=>x.id===id)||{};
+  const itens={...(cur.itens||{})},por={...(cur.por||{})};if(c.checked){itens[did]=true;por[did]=(LOGIN?.nome||LOGIN?.email||"")+" "+new Date().toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}else{delete itens[did];delete por[did]}
+  const ok=await write(()=>db.doc("equipe_check/"+id).set({pessoa:pid,freq:f,chave:eqPerKey(f),itens,por,...stamp()}));if(!ok)c.checked=!c.checked});
+// ---------- editor (somente administrador) ----------
+let eqEdit=null,eqDem=[];
+const eqOpt=(m,v)=>Object.entries(m).map(([k,t])=>`<option value="${k}" ${k===v?"selected":""}>${t}</option>`).join("");
+function eqDemRender(){$("eqfDem").innerHTML=eqDem.length?`<div class="eqrow h"><span>Demanda</span><span>Frequência</span><span>Prazo / quando</span><span>Prioridade</span><span>Tempo</span><span>Tela do sistema</span><span></span></div>`+eqDem.map((x,i)=>`<div class="eqrow" data-i="${i}">
+  <input data-f="t" value="${esc(x.t)}" placeholder="descreva a demanda" required maxlength="200">
+  <select data-f="freq">${eqOpt(FREQ,x.freq)}</select>
+  <input data-f="prazo" value="${esc(x.prazo||"")}" placeholder="ex.: até 10h, sexta, dia 5" maxlength="40">
+  <select data-f="prio">${eqOpt(PRIO,x.prio||"media")}</select>
+  <input data-f="tempo" value="${esc(x.tempo||"")}" placeholder="ex.: 30 min" maxlength="20">
+  <select data-f="tab"><option value="">—</option>${eqOpt(EQ_TAB,x.tab)}</select>
+  <span class="eqbtns"><button type="button" data-a="up" title="Subir">↑</button><button type="button" data-a="down" title="Descer">↓</button><button type="button" data-a="del" title="Remover">✕</button></span>
+  <textarea data-f="como" placeholder="Como fazer / observações (opcional)" maxlength="400">${esc(x.como||"")}</textarea></div>`).join(""):'<p class="note">Nenhuma demanda. Clique em "+ Demanda".</p>'}
+$("eqfDem").addEventListener("input",ev=>{const el=ev.target.closest("[data-f]");if(!el)return;const i=+el.closest(".eqrow").dataset.i;eqDem[i][el.dataset.f]=el.value});
+$("eqfDem").addEventListener("click",ev=>{const b=ev.target.closest("button[data-a]");if(!b)return;const i=+b.closest(".eqrow").dataset.i;if(b.dataset.a==="del")eqDem.splice(i,1);else{const j=b.dataset.a==="up"?i-1:i+1;if(j<0||j>=eqDem.length)return;[eqDem[i],eqDem[j]]=[eqDem[j],eqDem[i]]}eqDemRender()});
+$("eqfAdd").onclick=()=>{eqDem.push({...dm("","d"),id:"n"+Date.now().toString(36)+eqDem.length});eqDemRender();const r=$("eqfDem").querySelectorAll(".eqrow:not(.h)");r[r.length-1]?.querySelector("input")?.focus()};
+function eqAbrir(p){if(!pode("admin"))return toast("Somente administradores editam funções e demandas");eqEdit=p||null;$("eqT").textContent=p?"Editar "+p.nome:"Novo colaborador";
+  const F={eqfNome:"nome",eqfCargo:"cargo",eqfEmail:"email",eqfGestor:"gestor",eqfSub:"sub",eqfHorario:"horario",eqfContato:"contato",eqfLocal:"local",eqfMissao:"missao",eqfObs:"obs"};for(const [id,k] of Object.entries(F))$(id).value=p?.[k]||"";$("eqfK").value=(p?.k||[]).join("\n");
+  $("eqNomes").innerHTML=EQ().map(x=>`<option value="${esc(x.nome)}">`).join("");eqDem=(p?.dem||[]).map(x=>({...x}));eqDemRender();$("eqfDel").hidden=!p;$("dlgEq").showModal()}
 $("eqNovo").onclick=()=>eqAbrir(null);$("eqfCancel").onclick=()=>$("dlgEq").close();
-async function eqSalvar(list,msg){return write(()=>db.doc("config/equipe").set({pessoas:list,...stamp()}),msg)}
-$("frmEq").onsubmit=async ev=>{ev.preventDefault();const L=id=>$(id).value.split("\n").map(x=>x.trim()).filter(Boolean);
-  const n={id:eqEdit?.id||slug($("eqfNome").value)+"-"+Date.now().toString(36),nome:$("eqfNome").value.trim(),cargo:$("eqfCargo").value.trim(),email:$("eqfEmail").value.trim(),missao:$("eqfMissao").value.trim(),d:L("eqfD"),s:L("eqfS"),m:L("eqfM"),k:L("eqfK")};
+async function eqSalvar(list,msg){if(!pode("admin")){toast("Somente administradores");return false}return write(()=>db.doc("config/equipe").set({pessoas:list,...stamp()}),msg)}
+$("frmEq").onsubmit=async ev=>{ev.preventDefault();const id=eqEdit?.id||slug($("eqfNome").value)+"-"+Date.now().toString(36);
+  const dem=eqDem.map(x=>({...x,t:x.t.trim()})).filter(x=>x.t).map((x,i)=>({...x,id:x.id||id+"-"+Date.now().toString(36)+i}));
+  const n={id,nome:$("eqfNome").value.trim(),cargo:$("eqfCargo").value.trim(),email:$("eqfEmail").value.trim(),gestor:$("eqfGestor").value.trim(),sub:$("eqfSub").value.trim(),horario:$("eqfHorario").value.trim(),contato:$("eqfContato").value.trim(),local:$("eqfLocal").value.trim(),missao:$("eqfMissao").value.trim(),obs:$("eqfObs").value.trim(),k:$("eqfK").value.split("\n").map(x=>x.trim()).filter(Boolean),dem};
   const list=eqEdit?EQ().map(p=>p.id===eqEdit.id?n:p):[...EQ(),n];if(await eqSalvar(list,"Funções atualizadas"))$("dlgEq").close()};
 $("eqfDel").onclick=async()=>{if(!eqEdit||!await ask("Remover "+eqEdit.nome+" da equipe?"))return;if(await eqSalvar(EQ().filter(p=>p.id!==eqEdit.id),"Colaborador removido"))$("dlgEq").close()};
-$("eqPdf").onclick=()=>{if(!window.jspdf){toast("Gerador de PDF ainda carregando");return}const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:"mm",format:"a4"});const W=doc.internal.pageSize.getWidth();
+$("eqPdf").onclick=()=>{if(!window.jspdf){toast("Gerador de PDF ainda carregando");return}const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:"mm",format:"a4",orientation:"landscape"});const W=doc.internal.pageSize.getWidth();
   doc.setFillColor(0,74,132);doc.rect(0,0,W,12,"F");doc.setTextColor(255);doc.setFont("helvetica","bold");doc.setFontSize(11);doc.text("GRUPO RAMOS · FINANCEIRO",10,8);doc.setTextColor(0);doc.setFontSize(15);doc.text("Equipe financeira · funções e demandas",10,22);doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(110);doc.text("Gerado em "+fmtD(isoToday()),10,28);doc.setTextColor(0);let y=34;
-  for(const p of EQ()){const body=[];if(p.missao)body.push([{content:"Missão: "+p.missao,colSpan:2,styles:{fontStyle:"italic"}}]);for(const [k,t] of [["d","Diárias"],["s","Semanais"],["m","Mensais"],["k","Indicadores"]])for(const [i,x] of (p[k]||[]).entries())body.push([i?"":t,eqParse(x).t]);
-    doc.autoTable({startY:y,head:[[{content:p.nome+" · "+p.cargo,colSpan:2}]],body,theme:"grid",styles:{fontSize:8.5,cellPadding:1.8},headStyles:{fillColor:[0,74,132],textColor:255,fontSize:10},columnStyles:{0:{cellWidth:26,fontStyle:"bold",textColor:[0,74,132]}},margin:{left:10,right:10}});y=doc.lastAutoTable.finalY+6}
+  for(const p of EQ()){const info=[p.gestor&&"Gestor(a): "+p.gestor,p.sub&&"Substituto(a): "+p.sub,p.horario&&"Horário: "+p.horario,p.local&&"Local: "+p.local].filter(Boolean).join("   ·   ");
+    const body=[];if(p.missao)body.push([{content:"Missão: "+p.missao+(info?"\n"+info:""),colSpan:6,styles:{fontStyle:"italic"}}]);
+    for(const f of ["d","s","m","e"])for(const x of p.dem.filter(x=>x.freq===f))body.push([FREQ[f],x.t+(x.como?"\nComo fazer: "+x.como:""),x.prazo||"",PRIO[x.prio]||"",x.tempo||"",EQ_TAB[x.tab]||""]);
+    if((p.k||[]).length)body.push([{content:"Indicadores: "+p.k.join(" · "),colSpan:6,styles:{fontStyle:"bold",textColor:[0,74,132]}}]);
+    doc.autoTable({startY:y,head:[[{content:p.nome+" · "+p.cargo,colSpan:6}],["Frequência","Demanda","Prazo","Prioridade","Tempo","Tela"]],body,theme:"grid",styles:{fontSize:8,cellPadding:1.6},headStyles:{fillColor:[0,74,132],textColor:255},columnStyles:{0:{cellWidth:22,fontStyle:"bold"},2:{cellWidth:34},3:{cellWidth:20},4:{cellWidth:18},5:{cellWidth:32}},margin:{left:10,right:10}});y=doc.lastAutoTable.finalY+6}
   doc.save("Equipe financeira - funcoes e demandas.pdf")};
 
 // ---------- render: caixa ----------
