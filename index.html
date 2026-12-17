@@ -75,6 +75,7 @@ button{cursor:pointer}:focus-visible{outline:2px solid var(--accent);outline-off
       <button role="tab" aria-selected="true" data-mod="inicio"><span class="ic">🏠</span>Início<span class="chev">›</span></button>
       <nav class="tabs sub" role="tablist" data-for="inicio" aria-label="Início">
         <button role="tab" aria-selected="true" data-tab="inicio">Visão geral</button>
+        <button role="tab" aria-selected="false" data-tab="equipe">Equipe e funções</button>
       </nav>
     </div>
     <div class="grp">
@@ -155,6 +156,30 @@ main{width:100%;max-width:1400px;margin:0 auto;padding:16px 20px 40px}
 .filters .cnt{color:var(--muted);font-size:13px;margin-left:auto}
 </style>
 <main>
+<section class="view" id="view-equipe" role="tabpanel">
+  <div class="tiles" id="eqTiles"></div>
+  <div class="filters"><span style="font-weight:600;color:var(--brand)">Acompanhamento:</span>
+    <select id="eqPer" aria-label="Período"><option value="d">Hoje</option><option value="s">Esta semana</option><option value="m">Este mês</option></select>
+    <span class="note" id="eqPerLbl" style="margin:0"></span>
+    <span style="flex:1"></span><button class="btn" id="eqPdf">PDF das funções</button><button class="btn primary" id="eqNovo" hidden>+ Colaborador</button></div>
+  <div class="eqgrid" id="eqGrid"></div>
+  <p class="note" style="margin-top:10px">Cada colaborador marca as demandas concluídas no período. A marcação fica registrada com nome e horário. Administradores editam funções e demandas pelo botão Editar.</p>
+</section>
+<dialog id="dlgEq"><form id="frmEq" method="dialog" style="min-width:min(680px,92vw)">
+  <h2 id="eqT">Colaborador</h2>
+  <div class="fg">
+    <label>Nome<input id="eqfNome" required maxlength="60"></label>
+    <label>Função / cargo<input id="eqfCargo" required maxlength="60"></label>
+    <label class="w">E-mail de acesso ao sistema (opcional — destaca "Minhas demandas")<input id="eqfEmail" type="email" maxlength="120"></label>
+    <label class="w">Missão da função<textarea id="eqfMissao" maxlength="400"></textarea></label>
+    <label class="w">Demandas diárias <small>(uma por linha)</small><textarea id="eqfD" style="min-height:110px"></textarea></label>
+    <label class="w">Demandas semanais <small>(uma por linha)</small><textarea id="eqfS" style="min-height:80px"></textarea></label>
+    <label class="w">Demandas mensais <small>(uma por linha)</small><textarea id="eqfM" style="min-height:80px"></textarea></label>
+    <label class="w">Indicadores de desempenho <small>(um por linha)</small><textarea id="eqfK" style="min-height:60px"></textarea></label>
+  </div>
+  <p class="note">Para ligar uma demanda a uma tela do sistema, termine a linha com <code>[cofre]</code>, <code>[mes]</code>, <code>[fundo]</code>, <code>[caixa]</code>, <code>[rel]</code>, <code>[cad]</code>, <code>[pc]</code>, <code>[fcont]</code>, <code>[fmes]</code>, <code>[fav]</code> ou <code>[mail]</code>.</p>
+  <div class="fa"><button type="button" class="btn del" id="eqfDel">Excluir</button><button type="button" class="btn" id="eqfCancel">Cancelar</button><button class="btn primary" id="eqfSave">Salvar</button></div>
+</form></dialog>
 <section class="view on" id="view-inicio" role="tabpanel">
   <div class="tiles" id="inTiles"></div>
   <div class="grid2">
@@ -853,6 +878,21 @@ tr.hoje td:first-child{box-shadow:inset 4px 0 0 var(--bad)}tr.amanha td:first-ch
 .pcchip{display:inline-block;font-size:11px;font-weight:600;color:var(--brand);background:var(--info-bg);border-radius:6px;padding:1px 6px;margin:0 0 3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 :root[data-theme="dark"] .pcchip{color:var(--accent)}
 #ePCInfo{font-size:11.5px;min-height:14px}
+.eqgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+.eqcard header{display:flex;align-items:center;gap:12px;margin-bottom:10px}.eqcard header>div{flex:1;min-width:0}.eqcard header b{display:block;font-size:16px;color:var(--ink)}.eqcard header small{color:var(--muted);font-size:12.5px}
+.eqcard .av{width:44px;height:44px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px;flex:0 0 auto}
+.eqcard.mine{border:2px solid var(--brand)}
+.eqbar{height:8px;border-radius:999px;background:var(--info-bg);overflow:hidden;margin-bottom:10px}.eqbar i{display:block;height:100%;background:var(--ok);border-radius:999px;transition:width .3s}
+.eqm{font-size:13px;color:var(--muted);margin:0 0 10px;line-height:1.45}
+.eqblk{margin-top:10px}.eqh{display:flex;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--brand);padding-bottom:4px;border-bottom:1px solid var(--line);margin-bottom:4px}.eqh span{color:var(--muted)}
+.eqit{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:start;padding:6px 4px;border-radius:8px;font-size:13px;cursor:pointer;line-height:1.35}
+.eqit:hover{background:var(--info-bg)}.eqit input{width:16px;height:16px;margin:1px 0 0;accent-color:var(--ok)}
+.eqit.ok span{color:var(--muted);text-decoration:line-through}.eqit small{display:block;text-decoration:none;color:var(--ok);font-size:11px;margin-top:1px}
+.eqgo{border:1px solid var(--line);background:var(--panel);color:var(--brand);border-radius:999px;font-size:11px;padding:2px 8px;white-space:nowrap;cursor:pointer}
+.eqgo:hover{background:var(--brand);color:#fff;border-color:var(--brand)}
+.eqk{margin:4px 0 0;padding-left:18px;font-size:13px;color:var(--ink)}.eqk li{margin:3px 0}
+:root[data-theme="dark"] .eqgo{color:var(--accent)}
+@media (max-width:640px){.eqgrid{grid-template-columns:1fr}.eqgo{grid-column:2}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
@@ -909,7 +949,7 @@ let db=null,assets=null,canWrite=true,lanc=[],cad=[],favs=[],mesSel=ymNow,tab="i
 let busy=false,fProx=false,userNs=null,UID=null,ME=null,papel="pendente",baseWrite=true,cfgAcesso={usuarios:[]},acessos=[];
 const ADMINS=["concoxbrasil@gmail.com","ger.financeiro@ramosgrupo.com.br"];
 const PAPEIS={admin:"Administrador",financeiro:"Financeiro",recepcao:"Recepção",leitura:"Somente leitura",pendente:"Pendente (sem perfil)"};
-const AREAS={inicio:"pagar",pc:"pagar",mes:"pagar",caixa:"pagar",rel:"pagar",cad:"pagar",fav:"pagar",mail:"pagar",cxd:"caixa",cofre:"cofre",fundo:"fundo",fcont:"fech",fmes:"fech",acesso:"admin",nomes:"nomes",emp:"admin",plus:"admin",videos:"admin"};
+const AREAS={inicio:"pagar",equipe:"pagar",pc:"pagar",mes:"pagar",caixa:"pagar",rel:"pagar",cad:"pagar",fav:"pagar",mail:"pagar",cxd:"caixa",cofre:"cofre",fundo:"fundo",fcont:"fech",fmes:"fech",acesso:"admin",nomes:"nomes",emp:"admin",plus:"admin",videos:"admin"};
 const PERM={admin:{pagar:1,caixa:1,cofre:1,fundo:1,fech:1,nomes:1,admin:1},financeiro:{pagar:1,caixa:1,cofre:1,fundo:1,fech:1,nomes:1},recepcao:{pagar:1,caixa:1,cofre:1,fundo:1,fech:1,nomes:1},leitura:{},pendente:{}};
 const pode=area=>!!(PERM[papel]||{})[area];
 let souDono=false,LOGIN=null,acessoCarregado=false,connOk=false;const LS_KEY="gr_login";
@@ -1225,6 +1265,81 @@ $("pcPdf").onclick=()=>{if(!window.jspdf){toast("Gerador de PDF ainda carregando
   doc.autoTable({startY:33,head:[["Cód.","Conta analítica","Sint.","Conta sintética","Análise"]],body,theme:"grid",styles:{fontSize:7.5,cellPadding:1.4},headStyles:{fillColor:[0,74,132],textColor:255},columnStyles:{0:{cellWidth:14},2:{cellWidth:12},4:{cellWidth:16}},margin:{left:10,right:10},didDrawPage:()=>{doc.setFontSize(7);doc.setTextColor(120);doc.text("Sistema FINANCEIRO G RAMOS · página "+doc.internal.getNumberOfPages(),10,doc.internal.pageSize.getHeight()-5);doc.setTextColor(0)}});
   doc.save("Plano de contas Grupo Ramos.pdf")};
 
+// =====================================================================
+// EQUIPE E FUNÇÕES
+// =====================================================================
+const EQ_PADRAO=[
+ {id:"stefane",nome:"Stefane",cargo:"Assistente de faturamento",email:"",
+  missao:"Garantir que todo serviço vendido e instalado seja faturado corretamente e no prazo, com nota fiscal e cobrança emitidas e conferidas.",
+  d:["Emitir as notas fiscais do dia (vendas, instalações e mensalidades)","Emitir e conferir boletos e cobranças, corrigindo valores e vencimentos divergentes","Atender pedidos de 2ª via de boleto e de nota fiscal dos clientes","Informar ao financeiro os recebimentos identificados no dia [cofre]"],
+  s:["Relatório de faturamento da semana por empresa","Conferir clientes ativos × faturados (cancelamentos, reativações, mudanças de plano)","Enviar ao time de cobrança a lista de faturas vencidas"],
+  m:["Fechar o faturamento do mês por empresa","Enviar as notas fiscais emitidas à contabilidade até o dia 5 [fcont]","Conciliar faturado × recebido e apontar diferenças","Relatório de inadimplência do mês"],
+  k:["Notas fiscais emitidas no prazo","Divergências de faturamento corrigidas","% da carteira ativa faturada"]},
+ {id:"kelvia",nome:"Kelvia",cargo:"Auxiliar financeiro",email:"kelviadossantos@gmail.com",
+  missao:"Registrar com exatidão o dinheiro que entra e sai do cofre e dos fundos de caixa, e manter organizados os boletos e comprovantes do financeiro.",
+  d:["Lançar no Cofre diário as entregas das recepções e técnicos, com quem entregou e comprovante [cofre]","Lançar as entradas e saídas dos fundos de caixa das recepções e do financeiro [fundo]","Receber os boletos dos responsáveis e lançar em Contas do mês com valor e vencimento [mes]","Anexar os comprovantes nos pagamentos realizados [mes]"],
+  s:["Conferir o saldo físico do cofre com o saldo do sistema [cofre]","Conferir a prestação de contas dos fundos de caixa e solicitar reposição [fundo]","Atualizar Favorecidos PIX e o Cadastro de contas [fav]"],
+  m:["Gerar o relatório do cofre do mês em PDF [cofre]","Apoiar o fechamento mensal do caixa [fmes]","Arquivar boletos, comprovantes e recibos do mês"],
+  k:["Lançamentos do cofre no mesmo dia","Diferença cofre físico × sistema = zero","Pagamentos com comprovante anexado"]},
+ {id:"natalia",nome:"Natalia",cargo:"Analista financeiro",email:"",
+  missao:"Responder pelas contas a pagar e pela programação de caixa: pagar em dia, com comprovante, dentro da alçada e com o caixa previsto.",
+  d:["Conferir na Visão geral o que vence hoje e o que está em atraso [inicio]","Programar e executar os pagamentos do dia, registrando data, valor e comprovante [mes]","Conciliar as saídas do dia com os extratos bancários","Tratar os itens do resumo diário enviado por e-mail"],
+  s:["Montar a previsão de pagamentos da semana por banco e levar para aprovação da gerência [caixa]","Resolver as pendências de cadastro (sem valor, sem banco, sem responsável) [rel]","Negociar vencimentos e parcelamentos quando o caixa não comportar"],
+  m:["Gerar o mês e revisar valores das contas recorrentes [cad]","Classificar as contas a pagar no plano de contas [pc]","Relatório de contas a pagar com comparativo de 6 meses [rel]","Enviar à contabilidade os comprovantes do mês (ZIP) [mes]"],
+  k:["Contas pagas em atraso (meta: zero)","Pagamentos com comprovante no sistema","Contas classificadas no plano de contas"]},
+ {id:"tatiane",nome:"Tatiane",cargo:"Analista financeiro",email:"",
+  missao:"Responder pela conciliação, pelos recebimentos e pelo fechamento contábil mensal, garantindo números confiáveis para a diretoria.",
+  d:["Conciliar os extratos de todas as contas bancárias do grupo","Identificar e baixar os recebimentos do dia","Classificar os lançamentos no plano de contas [pc]","Acompanhar a inadimplência e acionar a cobrança"],
+  s:["Relatório semanal de recebimentos e inadimplência","Alinhar com o faturamento as divergências entre faturado e recebido","Conferir os lançamentos do cofre e dos fundos da semana [cofre]"],
+  m:["Conduzir o checklist do Fechamento contábil de cada empresa no prazo [fcont]","Fechamento mensal do caixa e do cofre [fmes]","DRE gerencial por grupo do plano de contas [pc]","Atender as solicitações da contabilidade"],
+  k:["Contas bancárias conciliadas em dia","Fechamento contábil entregue no prazo","Inadimplência do mês"]}
+];
+const EQ_TAB={inicio:"Visão geral",mes:"Contas do mês",cad:"Cadastro",caixa:"Previsão",rel:"Relatório",fav:"Favorecidos PIX",pc:"Plano de contas",mail:"E-mails",cofre:"Cofre diário",fundo:"Fundo de caixa",fcont:"Fechamento contábil",fmes:"Fechamento mensal"};
+let cfgEq=null,eqChecks=[];
+const EQ=()=>(cfgEq&&Array.isArray(cfgEq.pessoas)&&cfgEq.pessoas.length)?cfgEq.pessoas:EQ_PADRAO;
+function goToTab(t){const b=document.querySelector(`.tabs.sub button[data-tab="${t}"]`);if(!b)return;const m=b.closest(".tabs.sub").dataset.for;goTab(m,t)}
+function eqParse(txt){const m=String(txt).match(/^(.*?)\s*\[([a-z]+)\]\s*$/);return m?{t:m[1],tab:m[2]}:{t:String(txt),tab:null}}
+function eqPerKey(per){const d=new Date(isoToday()+"T12:00:00");if(per==="d")return isoToday();if(per==="m")return isoToday().slice(0,7);const dw=(d.getDay()+6)%7;d.setDate(d.getDate()-dw);return"S"+d.toISOString().slice(0,10)}
+function eqPerLabel(per){if(per==="d")return fmtD(isoToday());if(per==="m")return ymLabel(isoToday().slice(0,7));const k=eqPerKey("s").slice(1);const e=new Date(k+"T12:00:00");e.setDate(e.getDate()+6);return"semana de "+fmtD(k)+" a "+fmtD(e.toISOString().slice(0,10))}
+const eqDocId=(pid,per)=>pid+"_"+eqPerKey(per).replace(/[^0-9A-Za-z-]/g,"");
+const eqDoc=(pid,per)=>eqChecks.find(c=>c.id===eqDocId(pid,per));
+function renderEquipe(){
+  const per=$("eqPer").value||"d";const P=EQ();const meu=(LOGIN?.email||"").toLowerCase();const adm=pode("admin");
+  $("eqPerLbl").textContent=eqPerLabel(per);$("eqNovo").hidden=!adm;
+  const lista=k=>({d:"d",s:"s",m:"m"})[k];
+  let tot=0,feito=0;const prog=P.map(p=>{const it=p[lista(per)]||[];const dc=eqDoc(p.id,per)?.itens||{};const f=it.filter((x,i)=>dc[i]).length;tot+=it.length;feito+=f;return{p,f,n:it.length}});
+  $("eqTiles").innerHTML=`<div class="tile acc"><div class="l">Colaboradores</div><div class="v num">${P.length}</div><div class="s">${[...new Set(P.map(p=>p.cargo))].length} funções</div></div>
+   <div class="tile ${tot&&feito===tot?"ok":"warn"}"><div class="l">Demandas concluídas · ${per==="d"?"hoje":per==="s"?"semana":"mês"}</div><div class="v num">${feito} de ${tot}</div><div class="s">${tot?Math.round(feito/tot*100):0}% da equipe</div></div>`+
+   prog.map(x=>`<div class="tile ${x.n&&x.f===x.n?"ok":x.f?"warn":"bad"}"><div class="l">${esc(x.p.nome)}</div><div class="v num">${x.n?Math.round(x.f/x.n*100):0}%</div><div class="s">${x.f} de ${x.n} · ${esc(x.p.cargo)}</div></div>`).join("");
+  const blk=(p,k,tit)=>{const it=p[k]||[];if(!it.length)return"";const dc=eqDoc(p.id,k)?.itens||{};const dcPor=eqDoc(p.id,k)?.por||{};
+    return`<div class="eqblk"><div class="eqh">${tit}<span>${it.filter((x,i)=>dc[i]).length}/${it.length}</span></div>`+it.map((raw,i)=>{const x=eqParse(raw);return`<label class="eqit ${dc[i]?"ok":""}"><input type="checkbox" data-p="${esc(p.id)}" data-k="${k}" data-i="${i}" ${dc[i]?"checked":""} ${canWrite?"":"disabled"}><span>${esc(x.t)}${dc[i]&&dcPor[i]?`<small>✓ ${esc(dcPor[i])}</small>`:""}</span>${x.tab&&EQ_TAB[x.tab]?`<button type="button" class="eqgo" data-tab="${x.tab}" title="Abrir ${esc(EQ_TAB[x.tab])}">${esc(EQ_TAB[x.tab])} ›</button>`:""}</label>`}).join("")+`</div>`};
+  const ordem=[...P].sort((a,b)=>((b.email||"").toLowerCase()===meu&&meu?1:0)-((a.email||"").toLowerCase()===meu&&meu?1:0));
+  $("eqGrid").innerHTML=ordem.map(p=>{const mine=meu&&(p.email||"").toLowerCase()===meu;const ini=p.nome.split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase();const pr=prog.find(x=>x.p===p);
+    return`<article class="card eqcard ${mine?"mine":""}"><header><span class="av">${esc(ini)}</span><div><b>${esc(p.nome)}${mine?' <span class="pill pago">Minhas demandas</span>':""}</b><small>${esc(p.cargo)}</small></div>${adm?`<button class="btn" data-ed="${esc(p.id)}">Editar</button>`:""}</header>
+     <div class="eqbar" title="${pr.f} de ${pr.n} concluídas no período"><i style="width:${pr.n?pr.f/pr.n*100:0}%"></i></div>
+     ${p.missao?`<p class="eqm">${esc(p.missao)}</p>`:""}
+     ${blk(p,"d","Diárias")}${blk(p,"s","Semanais")}${blk(p,"m","Mensais")}
+     ${(p.k||[]).length?`<div class="eqblk"><div class="eqh">Indicadores</div><ul class="eqk">${p.k.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}</article>`}).join("");
+}
+$("eqPer").addEventListener("input",renderEquipe);
+$("eqGrid").addEventListener("click",ev=>{const g=ev.target.closest(".eqgo");if(g){ev.preventDefault();return goToTab(g.dataset.tab)}const e=ev.target.closest("[data-ed]");if(e)eqAbrir(EQ().find(p=>p.id===e.dataset.ed))});
+$("eqGrid").addEventListener("change",async ev=>{const c=ev.target.closest("input[data-p]");if(!c)return;const pid=c.dataset.p,k=c.dataset.k,i=c.dataset.i;const id=eqDocId(pid,k);const cur=eqChecks.find(x=>x.id===id)||{itens:{},por:{}};
+  const itens={...(cur.itens||{})},por={...(cur.por||{})};if(c.checked){itens[i]=true;por[i]=(LOGIN?.nome||LOGIN?.email||"")+" "+new Date().toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}else{delete itens[i];delete por[i]}
+  const ok=await write(()=>db.doc("equipe_check/"+id).set({pessoa:pid,periodo:k,chave:eqPerKey(k),itens,por,...stamp()}));if(!ok)c.checked=!c.checked});
+let eqEdit=null;
+function eqAbrir(p){eqEdit=p||null;$("eqT").textContent=p?"Editar "+p.nome:"Novo colaborador";$("eqfNome").value=p?.nome||"";$("eqfCargo").value=p?.cargo||"";$("eqfEmail").value=p?.email||"";$("eqfMissao").value=p?.missao||"";["d","s","m","k"].forEach(k=>$("eqf"+k.toUpperCase()).value=(p?.[k]||[]).join("\n"));$("eqfDel").hidden=!p;$("dlgEq").showModal()}
+$("eqNovo").onclick=()=>eqAbrir(null);$("eqfCancel").onclick=()=>$("dlgEq").close();
+async function eqSalvar(list,msg){return write(()=>db.doc("config/equipe").set({pessoas:list,...stamp()}),msg)}
+$("frmEq").onsubmit=async ev=>{ev.preventDefault();const L=id=>$(id).value.split("\n").map(x=>x.trim()).filter(Boolean);
+  const n={id:eqEdit?.id||slug($("eqfNome").value)+"-"+Date.now().toString(36),nome:$("eqfNome").value.trim(),cargo:$("eqfCargo").value.trim(),email:$("eqfEmail").value.trim(),missao:$("eqfMissao").value.trim(),d:L("eqfD"),s:L("eqfS"),m:L("eqfM"),k:L("eqfK")};
+  const list=eqEdit?EQ().map(p=>p.id===eqEdit.id?n:p):[...EQ(),n];if(await eqSalvar(list,"Funções atualizadas"))$("dlgEq").close()};
+$("eqfDel").onclick=async()=>{if(!eqEdit||!await ask("Remover "+eqEdit.nome+" da equipe?"))return;if(await eqSalvar(EQ().filter(p=>p.id!==eqEdit.id),"Colaborador removido"))$("dlgEq").close()};
+$("eqPdf").onclick=()=>{if(!window.jspdf){toast("Gerador de PDF ainda carregando");return}const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:"mm",format:"a4"});const W=doc.internal.pageSize.getWidth();
+  doc.setFillColor(0,74,132);doc.rect(0,0,W,12,"F");doc.setTextColor(255);doc.setFont("helvetica","bold");doc.setFontSize(11);doc.text("GRUPO RAMOS · FINANCEIRO",10,8);doc.setTextColor(0);doc.setFontSize(15);doc.text("Equipe financeira · funções e demandas",10,22);doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(110);doc.text("Gerado em "+fmtD(isoToday()),10,28);doc.setTextColor(0);let y=34;
+  for(const p of EQ()){const body=[];if(p.missao)body.push([{content:"Missão: "+p.missao,colSpan:2,styles:{fontStyle:"italic"}}]);for(const [k,t] of [["d","Diárias"],["s","Semanais"],["m","Mensais"],["k","Indicadores"]])for(const [i,x] of (p[k]||[]).entries())body.push([i?"":t,eqParse(x).t]);
+    doc.autoTable({startY:y,head:[[{content:p.nome+" · "+p.cargo,colSpan:2}]],body,theme:"grid",styles:{fontSize:8.5,cellPadding:1.8},headStyles:{fillColor:[0,74,132],textColor:255,fontSize:10},columnStyles:{0:{cellWidth:26,fontStyle:"bold",textColor:[0,74,132]}},margin:{left:10,right:10}});y=doc.lastAutoTable.finalY+6}
+  doc.save("Equipe financeira - funcoes e demandas.pdf")};
+
 // ---------- render: caixa ----------
 function renderCaixa(){
   const rows=lanc.filter(l=>l.mes===mesSel);$("cxMes").textContent=ymLabel(mesSel);
@@ -1396,7 +1511,7 @@ $("mes").addEventListener("change",()=>{const go=()=>{mesSel=$("mes").value;fPro
 function render(){
   aplicaPapel();
   fillSel($("mes"),monthsAvail().map(m=>`<option value="${m}">${ymLabel(m)}${m===ymNow?" (atual)":""}</option>`).join(""),mesSel);
-  const R={inicio:renderInicio,pc:renderPC,mes:renderMes,caixa:renderCaixa,rel:renderRel,cad:renderCad,fav:renderFav,mail:renderMail,cxd:renderCxd,cofre:renderCofre,fundo:renderFundo,fcont:renderFcont,fmes:renderFmes,acesso:renderAcesso,nomes:renderPessoas,emp:renderEmp,plus:renderPlus,videos:renderVideos};
+  const R={inicio:renderInicio,equipe:renderEquipe,pc:renderPC,mes:renderMes,caixa:renderCaixa,rel:renderRel,cad:renderCad,fav:renderFav,mail:renderMail,cxd:renderCxd,cofre:renderCofre,fundo:renderFundo,fcont:renderFcont,fmes:renderFmes,acesso:renderAcesso,nomes:renderPessoas,emp:renderEmp,plus:renderPlus,videos:renderVideos};
   $("semPerm").hidden=canWrite||!baseWrite||!db;$("semPerm").textContent=canWrite?"":"Seu perfil ("+PAPEIS[papel]+") só pode consultar esta área."+(papel==="pendente"?" Peça ao administrador para liberar seu acesso.":"");
   healthUpdate();
   (R[tab]||renderMes)();
@@ -1940,6 +2055,8 @@ async function init(){
   db.doc("config/fechamento").onSnapshot(s=>{if(s.exists)cfgFech=s.data();render()},e=>console.error(e));
   db.doc("config/fundo").onSnapshot(s=>{if(s.exists)cfgFundo=s.data();render()},e=>console.error(e));
   db.doc("config/pessoas").onSnapshot(s=>{if(s.exists)cfgPessoas=s.data();render()},e=>console.error(e));
+  db.doc("config/equipe").onSnapshot(sn=>{cfgEq=sn.exists?sn.data():null;render()},e=>console.error(e));
+  sub("equipe_check",d=>{eqChecks=d;if(tab==="equipe")render()});
   db.doc("config/plano_contas").onSnapshot(sn=>{cfgPC=sn.exists?sn.data():null;pcSet(cfgPC&&cfgPC.rows?cfgPC.rows.map(r=>({tipo:r[0],grupo:r[1],cs:r[2],sint:r[3],an:r[4],cod:String(r[5]),conta:r[6]})):null);render()},e=>console.error(e));
   db.doc("config/gmail").onSnapshot(s=>{if(s.exists)cfgGmail=s.data()||{};render()},e=>console.error(e));gTokLoad();
   window.addEventListener("fin:unauth",()=>sair("Sessão expirada. Entre novamente."));
