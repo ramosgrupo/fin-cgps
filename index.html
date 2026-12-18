@@ -91,6 +91,14 @@ button{cursor:pointer}:focus-visible{outline:2px solid var(--accent);outline-off
       </nav>
     </div>
     <div class="grp">
+      <button role="tab" aria-selected="false" data-mod="receb"><span class="ic">💠</span>Recebimentos PIX e cartões<span class="chev">›</span></button>
+      <nav class="tabs sub" role="tablist" data-for="receb" aria-label="Recebimentos PIX e cartões" hidden>
+        <button role="tab" aria-selected="true" data-tab="rx">Lançamentos</button>
+        <button role="tab" aria-selected="false" data-tab="rxrel">Relatório</button>
+        <button role="tab" aria-selected="false" data-tab="rxcb">Chargebacks</button>
+      </nav>
+    </div>
+    <div class="grp">
       <button role="tab" aria-selected="false" data-mod="fech"><span class="ic">🏦</span>Caixa &amp; Fechamento<span class="chev">›</span></button>
       <nav class="tabs sub" role="tablist" data-for="fech" aria-label="Caixa e fechamento" hidden>
         <button role="tab" aria-selected="true" data-tab="cofre">Cofre diário</button>
@@ -156,6 +164,81 @@ main{width:100%;max-width:1400px;margin:0 auto;padding:16px 20px 40px}
 .filters .cnt{color:var(--muted);font-size:13px;margin-left:auto}
 </style>
 <main>
+<section class="view" id="view-rx" role="tabpanel">
+  <div class="tiles" id="rxTiles"></div>
+  <div class="alerts" id="rxAlerts"></div>
+  <div class="filters">
+    <select id="rxMes" aria-label="Mês"></select>
+    <select id="rxTipo" aria-label="Tipo"><option value="">PIX e cartões</option><option value="pix">PIX</option><option value="cartao">Links de cartão</option></select>
+    <select id="rxEmp" aria-label="Empresa"><option value="">Todas as empresas</option><option value="CGPS">CearaGPS</option><option value="RBR">Rastreio Brasil (RBR)</option></select>
+    <select id="rxBanco" aria-label="Banco / adquirente"></select>
+    <select id="rxOp" aria-label="Operador"></select>
+    <select id="rxSt" aria-label="Situação"><option value="">Todas as situações</option><option value="aconf">A conferir</option><option value="abaixar">Conferido, a baixar</option><option value="ok">Conferido e baixado</option><option value="prob">Com problema</option><option value="semvalor">Sem valor</option></select>
+    <input id="rxQ" type="search" placeholder="Buscar titular, pagador, CPF, código…" aria-label="Buscar" style="flex:1 1 200px">
+    <span class="cnt" id="rxCnt"></span>
+    <button class="btn primary" id="rxConfSel" hidden>Conferir selecionados</button><button class="btn primary" id="rxBaixSel" hidden>Baixar selecionados</button>
+    <button class="btn" id="rxCsv">Copiar CSV</button><button class="btn" id="rxPdf">PDF</button><button class="btn primary" id="rxNovo">+ Recebimento</button>
+  </div>
+  <div class="wrap"><table id="rxTbl" style="min-width:1080px"><thead><tr><th><label class="selc"><input type="checkbox" id="rxAll"></label>Situação</th><th>Data</th><th>Tipo</th><th>Titular do contrato</th><th>Pagador / conta PIX</th><th>Competência</th><th>Banco</th><th class="n">Valor</th><th>Operador</th><th></th></tr></thead><tbody id="rxBody"></tbody></table></div>
+  <p class="note" style="margin-top:8px" id="rxNota"></p>
+</section>
+<section class="view" id="view-rxrel" role="tabpanel">
+  <div class="tiles" id="rxrTiles"></div>
+  <div class="filters"><select id="rxrEmp" aria-label="Empresa"><option value="">Todas as empresas</option><option value="CGPS">CearaGPS</option><option value="RBR">Rastreio Brasil (RBR)</option></select><select id="rxrMes" aria-label="Mês do detalhamento"></select><span style="flex:1"></span><button class="btn" id="rxrPdf">PDF do relatório</button></div>
+  <div class="card" style="margin-bottom:14px"><h2>Recebimentos por mês<small>PIX × links de cartão</small></h2><div class="legend"><span><i style="background:var(--brand)"></i>PIX</span><span><i style="background:#5aa9e6"></i>Cartão</span></div><div class="bars" id="rxrMeses"></div></div>
+  <div class="grid2">
+    <div class="card"><h2>Por banco / adquirente<small id="rxrL1"></small></h2><div class="bars" id="rxrBanco"></div></div>
+    <div class="card"><h2>Por operador<small id="rxrL2"></small></h2><div class="bars" id="rxrOp"></div></div>
+    <div class="card" style="grid-column:1/-1"><h2>Conferência e baixa por mês<small>quantidade de lançamentos</small></h2><div style="overflow-x:auto"><table class="mini" id="rxrSt"></table></div></div>
+  </div>
+</section>
+<section class="view" id="view-rxcb" role="tabpanel">
+  <div class="tiles" id="cbTiles"></div>
+  <div class="filters"><input id="cbQ" type="search" placeholder="Buscar titular, código, cartão…" style="flex:1 1 220px"><select id="cbSt"><option value="">Todos</option><option value="aberto">Em tratativa</option><option value="ok">Resolvido</option></select><span class="cnt" id="cbCnt"></span><button class="btn" id="cbCsv">Copiar CSV</button><button class="btn primary" id="cbNovo">+ Chargeback</button></div>
+  <div class="wrap"><table style="min-width:980px"><thead><tr><th>Cód.</th><th>Titular do contrato</th><th>Transação</th><th>Chargeback</th><th>Cartão</th><th class="n">Valor</th><th>Tratativa</th><th>Status</th><th></th></tr></thead><tbody id="cbBody"></tbody></table></div>
+</section>
+<dialog id="dlgRx" style="width:min(760px,96vw)"><form id="frmRx" method="dialog">
+  <h2 id="rxT">Recebimento</h2>
+  <div class="fg3">
+    <label>Tipo<select id="rxfTipo"><option value="pix">PIX</option><option value="cartao">Link de cartão</option></select></label>
+    <label>Empresa<select id="rxfEmp"><option value="CGPS">CearaGPS</option><option value="RBR">Rastreio Brasil (RBR)</option></select></label>
+    <label>Data do crédito<input id="rxfData" type="date" required></label>
+    <label>Código do cliente<input id="rxfCod" maxlength="20"></label>
+    <label>Titular do contrato<input id="rxfTit" required maxlength="120"></label>
+    <label>Pagador / titular da conta<input id="rxfPag" maxlength="120"></label>
+    <label>CPF/CNPJ do comprovante<input id="rxfCpf" maxlength="30"></label>
+    <label>Competência<input id="rxfComp" maxlength="60" placeholder="ex.: NOV/DEZ, ADESÃO"></label>
+    <label>Banco / adquirente<input id="rxfBanco" list="rxBancos" maxlength="40"></label>
+    <label>Valor<input id="rxfValor" inputmode="decimal" placeholder="0,00" required></label>
+    <label>4 dígitos do cartão<input id="rxfC4" maxlength="20"></label>
+    <label>Operador<input id="rxfOp" list="rxOps" maxlength="40"></label>
+    <label>Status do pagamento<input id="rxfStP" list="rxStPs" maxlength="60" placeholder="CONFERIDO, NÃO LOCALIZADO…"></label>
+    <label>Status da baixa<input id="rxfStB" list="rxStBs" maxlength="60" placeholder="BAIXADO, EFETIVADO…"></label>
+    <label>Forma / link<input id="rxfForma" maxlength="80"></label>
+  </div>
+  <label style="display:block;margin-top:8px">Observação<textarea id="rxfObs" maxlength="400"></textarea></label>
+  <datalist id="rxBancos"></datalist><datalist id="rxOps"></datalist>
+  <datalist id="rxStPs"><option value="CONFERIDO"><option value="CONFIRMADO"><option value="BAIXA AUTOMÁTICA"><option value="NÃO LOCALIZADO"><option value="NÃO RECEBIDO"><option value="AGUARDANDO PG"></datalist>
+  <datalist id="rxStBs"><option value="BAIXADO"><option value="EFETIVADO"><option value="BAIXA AUTOMÁTICA"><option value="CLIENTE NÃO ENCONTRADO"><option value="EM ABERTO"></datalist>
+  <p class="note" id="rxfInfo"></p>
+  <div class="fa"><button type="button" class="btn del" id="rxfDel">Excluir</button><button type="button" class="btn" id="rxfCancel">Cancelar</button><button class="btn primary">Salvar</button></div>
+</form></dialog>
+<dialog id="dlgCb" style="width:min(700px,96vw)"><form id="frmCb" method="dialog">
+  <h2 id="cbT">Chargeback</h2>
+  <div class="fg3">
+    <label>Código do cliente<input id="cbfCod" maxlength="20"></label>
+    <label>Titular do contrato<input id="cbfTit" required maxlength="120"></label>
+    <label>Valor<input id="cbfValor" inputmode="decimal" required></label>
+    <label>Data da transação<input id="cbfTr" type="date"></label>
+    <label>Data do chargeback<input id="cbfCb" type="date"></label>
+    <label>Cartão (mascarado)<input id="cbfCartao" maxlength="30"></label>
+    <label>Bandeira<input id="cbfBand" maxlength="20"></label>
+    <label>Autorização<input id="cbfAut" maxlength="20"></label>
+    <label>Status<input id="cbfSt" maxlength="40" placeholder="ex.: RESOLVIDO"></label>
+  </div>
+  <label style="display:block;margin-top:8px">Tratativa<textarea id="cbfTrat" maxlength="1000" style="min-height:90px"></textarea></label>
+  <div class="fa"><button type="button" class="btn del" id="cbfDel">Excluir</button><button type="button" class="btn" id="cbfCancel">Cancelar</button><button class="btn primary">Salvar</button></div>
+</form></dialog>
 <section class="view" id="view-equipe" role="tabpanel">
   <div class="tiles" id="eqTiles"></div>
   <div class="filters"><span style="font-weight:600;color:var(--brand)">Acompanhamento:</span>
@@ -815,7 +898,7 @@ button.alert{cursor:pointer}button.alert:hover{filter:brightness(.97)}
 @container (max-width:460px){.bar{grid-template-columns:minmax(0,1fr) max-content;gap:3px 10px}.bar .lab{order:1}.bar .v{order:2;white-space:nowrap}.bar .trk{order:3;grid-column:1/-1;height:10px}.bars{gap:11px}}
 .bar{grid-template-columns:150px 1fr 130px;font-size:13px}
 .bar .trk{height:12px;border-radius:999px;background:var(--info-bg)}
-.bar .trk i{border-radius:999px}.bar .trk i+i{margin-left:1px}
+.bar .trk i{border-radius:999px}.bar .trk .b{background:#5aa9e6}.bar .trk i+i{margin-left:1px}
 .bar .v{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:500}.bar .v small{color:var(--muted);font-weight:400}
 .legend{margin-bottom:10px}.legend i{border-radius:3px;width:11px;height:11px}
 .wrap{border-radius:var(--radius);box-shadow:var(--shadow)}
@@ -972,7 +1055,7 @@ let db=null,assets=null,canWrite=true,lanc=[],cad=[],favs=[],mesSel=ymNow,tab="i
 let busy=false,fProx=false,userNs=null,UID=null,ME=null,papel="pendente",baseWrite=true,cfgAcesso={usuarios:[]},acessos=[];
 const ADMINS=["concoxbrasil@gmail.com","ger.financeiro@ramosgrupo.com.br"];
 const PAPEIS={admin:"Administrador",financeiro:"Financeiro",recepcao:"Recepção",leitura:"Somente leitura",pendente:"Pendente (sem perfil)"};
-const AREAS={inicio:"pagar",equipe:"pagar",pc:"pagar",mes:"pagar",caixa:"pagar",rel:"pagar",cad:"pagar",fav:"pagar",mail:"pagar",cxd:"caixa",cofre:"cofre",fundo:"fundo",fcont:"fech",fmes:"fech",acesso:"admin",nomes:"nomes",emp:"admin",plus:"admin",videos:"admin"};
+const AREAS={inicio:"pagar",rx:"pagar",rxrel:"pagar",rxcb:"pagar",equipe:"pagar",pc:"pagar",mes:"pagar",caixa:"pagar",rel:"pagar",cad:"pagar",fav:"pagar",mail:"pagar",cxd:"caixa",cofre:"cofre",fundo:"fundo",fcont:"fech",fmes:"fech",acesso:"admin",nomes:"nomes",emp:"admin",plus:"admin",videos:"admin"};
 const PERM={admin:{pagar:1,caixa:1,cofre:1,fundo:1,fech:1,nomes:1,admin:1},financeiro:{pagar:1,caixa:1,cofre:1,fundo:1,fech:1,nomes:1},recepcao:{pagar:1,caixa:1,cofre:1,fundo:1,fech:1,nomes:1},leitura:{},pendente:{}};
 const pode=area=>!!(PERM[papel]||{})[area];
 let souDono=false,LOGIN=null,acessoCarregado=false,connOk=false;const LS_KEY="gr_login";
@@ -1189,6 +1272,7 @@ function gBusca(q){q=gNorm(q).trim();if(q.length<2)return[];const out=[];const h
   const lk=lanc.filter(l=>has(l.despesa,l.obs,l.servico,l.empresa,l.pix,l.responsavel)).sort((a,b)=>b.mes.localeCompare(a.mes)||(a.dia||99)-(b.dia||99)).slice(0,8);
   for(const l of lk)out.push({k:"Conta",t:l.despesa,s:ymLabel(l.mes)+" · dia "+(l.dia||"—")+(l.empresa?" · "+l.empresa:"")+" · "+(stOf(l,l.mes)==="pago"?"pago":stOf(l,l.mes)),v:l.valor==null?"—":brl(l.valor),go:()=>{mesSel=l.mes;$("mes").value=l.mes;filtroMes("",()=>{$("fQ").value=l.despesa})}});
   for(const c of cad.filter(c=>has(c.despesa,c.obs,c.empresa,c.pix,c.responsavel)).slice(0,5))out.push({k:"Cadastro",t:c.despesa,s:[c.empresa,c.frequencia||"mensal",c.ativa?"ativa":"inativa"].filter(Boolean).join(" · "),v:c.valorPadrao==null?"variável":brl(c.valorPadrao),go:()=>goTab("pagar","cad",()=>{$("cQ").value=c.despesa;renderCad()})});
+  for(const x of recs.filter(x=>has(x.titular,x.pagador,x.cpf,x.cod)).slice(0,6))out.push({k:x.tipo==="cartao"?"Cartão":"PIX",t:x.titular||x.pagador,s:[x.data?fmtD(x.data):"",x.banco,x.stPag,x.stBaixa].filter(Boolean).join(" · "),v:x.valor==null?"—":brl(x.valor),go:()=>goTab("receb","rx",()=>{$("rxMes").value="*";$("rxQ").value=x.titular||"";renderRx()})});
   for(const f of favs.filter(f=>has(f.nome,f.chave,f.tipo)).slice(0,5))out.push({k:"PIX",t:f.nome,s:f.chave,v:"",go:()=>goTab("pagar","fav",()=>{$("vQ").value=f.nome;renderFav()})});
   if(pode("admin")){for(const e of admEmp.filter(e=>has(e.empresa,e.razao,e.fantasia,e.cnpj,e.municipio)).slice(0,5))out.push({k:"Empresa",t:e.empresa||e.fantasia||e.razao,s:[e.razao,e.cnpj].filter(Boolean).join(" · "),v:"",go:()=>goTab("adm","emp",()=>ceAbrir(e))});
     for(const x of admPlus.filter(x=>has(x.cliente,x.placa,x.renavam,x.empresa,x.statusVeiculo,x.situacao)).slice(0,5))out.push({k:"Sinistro",t:x.cliente||x.placa||"sinistro",s:[x.placa,x.empresa,x.statusVeiculo||x.situacao].filter(Boolean).join(" · "),v:"",go:()=>goTab("adm","plus",()=>psAbrir(x))})}
@@ -1395,6 +1479,118 @@ $("eqPdf").onclick=()=>{if(!window.jspdf){toast("Gerador de PDF ainda carregando
     doc.autoTable({startY:y,head:[[{content:p.nome+" · "+p.cargo,colSpan:6}],["Frequência","Demanda","Prazo","Prioridade","Tempo","Tela"]],body,theme:"grid",styles:{fontSize:8,cellPadding:1.6},headStyles:{fillColor:[0,74,132],textColor:255},columnStyles:{0:{cellWidth:22,fontStyle:"bold"},2:{cellWidth:34},3:{cellWidth:20},4:{cellWidth:18},5:{cellWidth:32}},margin:{left:10,right:10}});y=doc.lastAutoTable.finalY+6}
   doc.save("Equipe financeira - funcoes e demandas.pdf")};
 
+// =====================================================================
+// RECEBIMENTOS PIX E CARTÕES
+// =====================================================================
+let recs=[],cbs=[];const RX_SEL=new Set();
+const rxNorm=t=>String(t||"").toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+function rxSit(x){const p=rxNorm(x.stPag),b=rxNorm(x.stBaixa);
+  if(/NAO |NAO$|EM ABERTO|AGUARD/.test(p)||/NAO |NAO$|EM ABERTO|NAO PAGOU/.test(b))return"prob";
+  const conf=/CONFER|CONFIRM|VERIFIC|BAIXA AUT/.test(p)||(!p&&/BAIXA AUT/.test(b)),baix=/BAIXAD|EFETIV|BAIXA AUT|LANCADO|BAIXA +AUT/.test(b);
+  if(conf&&baix)return"ok";if(conf)return"abaixar";if(baix)return"ok";return"aconf"}
+const RX_SIT={aconf:["A conferir","pendente"],abaixar:["A baixar","pendente"],ok:["Conferido e baixado","pago"],prob:["Com problema","atraso"]};
+const rxMesLbl=m=>m?ymLabel(m):"—";
+function rxFillSel(){const ms=[...new Set(recs.map(x=>x.mes).filter(Boolean))].sort().reverse();const cur=$("rxMes").value;
+  fillSel($("rxMes"),'<option value="*">Todos os meses</option>'+ms.map(m=>`<option value="${m}">${esc(ymLabel(m))}</option>`).join(""),cur||(ms.includes(ymNow)?ymNow:ms[0]||"*"));
+  fillSel($("rxrMes"),ms.map(m=>`<option value="${m}">${esc(ymLabel(m))}</option>`).join(""),$("rxrMes").value||(ms.includes(ymNow)?ymNow:ms[0]));
+  const bk=[...new Set(recs.map(x=>x.banco).filter(Boolean))].sort();fillSel($("rxBanco"),'<option value="">Todos os bancos</option>'+bk.map(b=>`<option>${esc(b)}</option>`).join(""));
+  const op=[...new Set(recs.map(x=>x.operador).filter(Boolean))].sort();fillSel($("rxOp"),'<option value="">Todos os operadores</option>'+op.map(b=>`<option>${esc(b)}</option>`).join(""));
+  $("rxBancos").innerHTML=bk.map(b=>`<option value="${esc(b)}">`).join("");$("rxOps").innerHTML=op.map(b=>`<option value="${esc(b)}">`).join("")}
+function rxFiltered(ignoreSt){const m=$("rxMes").value,tp=$("rxTipo").value,em=$("rxEmp").value,bk=$("rxBanco").value,op=$("rxOp").value,st=$("rxSt").value,q=gNorm($("rxQ").value).trim();
+  return recs.filter(x=>(m==="*"||!m||x.mes===m)&&(!tp||x.tipo===tp)&&(!em||x.empresa===em)&&(!bk||x.banco===bk)&&(!op||x.operador===op)&&(ignoreSt||!st||(st==="semvalor"?x.valor==null:rxSit(x)===st))&&(!q||gNorm([x.titular,x.pagador,x.cpf,x.cod,x.comp,x.obs,x.cartao4].join(" ")).includes(q)))
+   .sort((a,b)=>(b.data||"").localeCompare(a.data||"")||(a.titular||"").localeCompare(b.titular||""))}
+function renderRx(){rxFillSel();const base=rxFiltered(true),rows=rxFiltered(false);const sum=a=>a.reduce((t,x)=>t+(x.valor||0),0);const by=k=>base.filter(x=>rxSit(x)===k);
+  const pix=base.filter(x=>x.tipo==="pix"),car=base.filter(x=>x.tipo==="cartao");
+  $("rxTiles").innerHTML=`<div class="tile acc"><div class="l">Total recebido</div><div class="v num">${esc(brl(sum(base)))}</div><div class="s">${base.length} lançamentos · ${esc($("rxMes").value==="*"?"todos os meses":rxMesLbl($("rxMes").value))}</div></div>
+   <div class="tile acc"><div class="l">PIX</div><div class="v num">${esc(brl0(sum(pix)))}</div><div class="s">${pix.length} lançamentos</div></div>
+   <div class="tile acc"><div class="l">Links de cartão</div><div class="v num">${esc(brl0(sum(car)))}</div><div class="s">${car.length} lançamentos</div></div>
+   <div class="tile ${by("aconf").length?"warn":"ok"} go" data-st="aconf"><div class="l">A conferir</div><div class="v num">${by("aconf").length}</div><div class="s">${esc(brl0(sum(by("aconf"))))}</div></div>
+   <div class="tile ${by("abaixar").length?"warn":"ok"} go" data-st="abaixar"><div class="l">Conferido, a baixar</div><div class="v num">${by("abaixar").length}</div><div class="s">${esc(brl0(sum(by("abaixar"))))}</div></div>
+   <div class="tile ${by("prob").length?"bad":"ok"} go" data-st="prob"><div class="l">Com problema</div><div class="v num">${by("prob").length}</div><div class="s">não localizado / não recebido</div></div>`;
+  $("rxTiles").querySelectorAll("[data-st]").forEach(t=>t.onclick=()=>{$("rxSt").value=t.dataset.st;renderRx()});
+  const sv=base.filter(x=>x.valor==null).length;$("rxAlerts").innerHTML=sv?`<button class="alert warn" data-f="semvalor"><b>${sv}</b> lançamentos sem valor — ver</button>`:"";$("rxAlerts").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("rxSt").value="semvalor";renderRx()});
+  $("rxCnt").textContent=rows.length+" lançamentos · "+brl0(sum(rows));
+  const lim=600;let h="",lastD=null;const adm=pode("admin");
+  for(const x of rows.slice(0,lim)){if(x.data!==lastD){lastD=x.data;const dd=rows.filter(y=>y.data===x.data);h+=`<tr class="day"><td colspan="7">${x.data?fmtD(x.data):"Sem data"} · ${dd.length} lançamentos</td><td class="n num" style="text-transform:none">${esc(brl0(sum(dd)))}</td><td colspan="2"></td></tr>`}
+    const sit=rxSit(x);const [lb,cl]=RX_SIT[sit];
+    h+=`<tr data-id="${esc(x.id)}"><td>${sit!=="ok"?`<label class="selc"><input type="checkbox" data-sel ${RX_SEL.has(x.id)?"checked":""} ${canWrite?"":"disabled"}></label>`:""}<span class="pill ${cl}" title="Pagamento: ${esc(x.stPag||"—")} · Baixa: ${esc(x.stBaixa||"—")}">${lb}</span><span class="sub">${esc([x.stPag,x.stBaixa].filter(Boolean).join(" · ")||"sem status")}</span></td>
+     <td class="num">${x.data?fmtD(x.data).slice(0,5):"—"}</td><td><span class="chip">${x.tipo==="cartao"?"Cartão":"PIX"}</span>${x.empresa==="RBR"?' <span class="chip">RBR</span>':""}</td>
+     <td><b>${esc(x.titular||"—")}</b>${x.cod?`<span class="sub">cód. ${esc(x.cod)}</span>`:""}</td><td>${esc(x.pagador||"")}${x.cpf?`<span class="sub">${esc(x.cpf)}</span>`:""}</td><td>${esc(x.comp||"")}</td><td>${esc(x.banco||"")}${x.cartao4?`<span class="sub">cartão ${esc(x.cartao4)}</span>`:""}</td>
+     <td class="n num">${x.valor==null?'<span style="color:var(--warn)">sem valor</span>':esc(brl(x.valor))}</td><td>${esc(x.operador||"")}</td>
+     <td class="act">${sit==="aconf"?`<button class="pay" data-act="conf" ${canWrite?"":"disabled"}>Conferir</button>`:sit==="abaixar"?`<button class="pay" data-act="baixa" ${canWrite?"":"disabled"}>Baixar</button>`:""} <button data-act="edit">${canWrite?"Editar":"Ver"}</button></td></tr>`}
+  if(rows.length>lim)h+=`<tr><td colspan="10" class="note">Mostrando ${lim} de ${rows.length}. Use os filtros para refinar.</td></tr>`;
+  $("rxBody").innerHTML=h||'<tr><td colspan="10" class="empty">Nenhum recebimento com esses filtros.</td></tr>';
+  for(const id of [...RX_SEL])if(!rows.some(x=>x.id===id))RX_SEL.delete(id);rxSelUp();
+  $("rxNota").textContent="Situação: A conferir = pagamento ainda não conferido pelo financeiro · A baixar = conferido mas sem baixa no sistema de cobrança · Com problema = não localizado, não recebido ou em aberto."}
+function rxSelUp(){const n=RX_SEL.size;$("rxConfSel").hidden=$("rxBaixSel").hidden=!n||!canWrite;$("rxConfSel").textContent=`Conferir selecionados (${n})`;$("rxBaixSel").textContent=`Baixar selecionados (${n})`}
+["rxMes","rxTipo","rxEmp","rxBanco","rxOp","rxSt","rxQ"].forEach(id=>$(id).addEventListener("input",renderRx));
+$("rxAll").onchange=()=>{const r=rxFiltered(false).slice(0,600).filter(x=>rxSit(x)!=="ok");if($("rxAll").checked)r.forEach(x=>RX_SEL.add(x.id));else r.forEach(x=>RX_SEL.delete(x.id));renderRx()};
+$("rxBody").addEventListener("change",ev=>{const c=ev.target.closest("input[data-sel]");if(!c)return;const id=c.closest("tr").dataset.id;if(c.checked)RX_SEL.add(id);else RX_SEL.delete(id);rxSelUp()});
+const rxQuem=()=>(LOGIN?.nome||LOGIN?.email||"")+" em "+new Date().toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
+async function rxMarca(ids,campo,valor,msg){const ok=await write(async()=>{for(const id of ids){const pt={[campo]:valor};pt[campo==="stPag"?"confPor":"baixaPor"]=rxQuem();await db.doc("recebimentos/"+id).update(pt)}},msg);if(ok)RX_SEL.clear();return ok}
+$("rxConfSel").onclick=()=>rxMarca([...RX_SEL],"stPag","CONFERIDO",RX_SEL.size+" recebimentos conferidos");
+$("rxBaixSel").onclick=()=>rxMarca([...RX_SEL],"stBaixa","BAIXADO",RX_SEL.size+" recebimentos baixados");
+$("rxBody").addEventListener("click",ev=>{const b=ev.target.closest("button[data-act]");if(!b)return;const x=recs.find(y=>y.id===b.closest("tr").dataset.id);if(!x)return;
+  if(b.dataset.act==="conf")rxMarca([x.id],"stPag","CONFERIDO","Recebimento conferido");else if(b.dataset.act==="baixa")rxMarca([x.id],"stBaixa","BAIXADO","Recebimento baixado");else rxAbrir(x)});
+let rxEdit=null;
+function rxAbrir(x){rxEdit=x||null;$("rxT").textContent=x?"Recebimento · "+(x.titular||""):"Novo recebimento";
+  const F={rxfTipo:"tipo",rxfEmp:"empresa",rxfData:"data",rxfCod:"cod",rxfTit:"titular",rxfPag:"pagador",rxfCpf:"cpf",rxfComp:"comp",rxfBanco:"banco",rxfC4:"cartao4",rxfOp:"operador",rxfStP:"stPag",rxfStB:"stBaixa",rxfForma:"forma",rxfObs:"obs"};
+  for(const [id,k] of Object.entries(F))$(id).value=x?.[k]||"";if(!x){$("rxfTipo").value=$("rxTipo").value||"pix";$("rxfEmp").value="CGPS";$("rxfData").value=isoToday();$("rxfOp").value=LOGIN?.nome||""}
+  $("rxfValor").value=x?.valor!=null?String(x.valor).replace(".",","):"";$("rxfDel").hidden=!x||!pode("admin");
+  $("rxfInfo").textContent=x?[x.aba&&"Origem: aba "+x.aba,x.confPor&&"Conferido por "+x.confPor,x.baixaPor&&"Baixado por "+x.baixaPor,x._porNome&&"Último registro: "+x._porNome].filter(Boolean).join(" · "):"";
+  [...$("frmRx").elements].forEach(e=>{if(e.id!=="rxfCancel")e.disabled=!canWrite});$("rxfCancel").disabled=false;$("dlgRx").showModal()}
+$("rxNovo").onclick=()=>rxAbrir(null);$("rxfCancel").onclick=()=>$("dlgRx").close();
+$("frmRx").onsubmit=async ev=>{ev.preventDefault();const v=parseFloat($("rxfValor").value.replace(/\./g,"").replace(",","."));if(isNaN(v)){toast("Valor inválido");return}
+  const d=$("rxfData").value;const data={tipo:$("rxfTipo").value,empresa:$("rxfEmp").value,data:d,mes:d.slice(0,7),cod:$("rxfCod").value.trim(),titular:$("rxfTit").value.trim().toUpperCase(),pagador:$("rxfPag").value.trim(),cpf:$("rxfCpf").value.trim(),comp:$("rxfComp").value.trim(),banco:$("rxfBanco").value.trim().toUpperCase(),valor:Math.round(v*100)/100,cartao4:$("rxfC4").value.trim(),operador:$("rxfOp").value.trim(),stPag:$("rxfStP").value.trim().toUpperCase(),stBaixa:$("rxfStB").value.trim().toUpperCase(),forma:$("rxfForma").value.trim(),obs:$("rxfObs").value.trim(),...stamp()};
+  const ok=await write(()=>rxEdit?db.doc("recebimentos/"+rxEdit.id).update(data):db.collection("recebimentos").add(data),rxEdit?"Recebimento atualizado":"Recebimento lançado");if(ok)$("dlgRx").close()};
+$("rxfDel").onclick=async()=>{if(!rxEdit||!pode("admin")||!await ask("Excluir este recebimento?"))return;if(await write(()=>db.doc("recebimentos/"+rxEdit.id).delete(),"Recebimento excluído"))$("dlgRx").close()};
+$("rxCsv").onclick=()=>{const cell=v=>'"'+String(v??"").replace(/"/g,'""')+'"';const rows=rxFiltered(false);const H=["data","mes","tipo","empresa","codigo","titular","pagador","cpf","competencia","banco","valor","cartao4","operador","status_pagamento","status_baixa","situacao","obs"];
+  const csv=[H.join(";")].concat(rows.map(x=>[x.data,x.mes,x.tipo,x.empresa,x.cod,x.titular,x.pagador,x.cpf,x.comp,x.banco,x.valor==null?"":String(x.valor).replace(".",","),x.cartao4,x.operador,x.stPag,x.stBaixa,RX_SIT[rxSit(x)][0],x.obs].map(cell).join(";"))).join("\n");
+  navigator.clipboard.writeText(csv).then(()=>toast(rows.length+" recebimentos copiados (CSV)"),()=>toast("Não foi possível copiar"))};
+function rxPdfDoc(tit,sub){const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:"mm",format:"a4",orientation:"landscape"});const W=doc.internal.pageSize.getWidth();doc.setFillColor(0,74,132);doc.rect(0,0,W,12,"F");doc.setTextColor(255);doc.setFont("helvetica","bold");doc.setFontSize(11);doc.text("GRUPO RAMOS · FINANCEIRO",10,8);doc.setTextColor(0);doc.setFontSize(15);doc.text(tit,10,22);doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(110);doc.text(sub+" · gerado em "+fmtD(isoToday()),10,28);doc.setTextColor(0);return doc}
+const rxFoot=doc=>()=>{doc.setFontSize(7);doc.setTextColor(120);doc.text("Sistema FINANCEIRO G RAMOS · página "+doc.internal.getNumberOfPages(),10,doc.internal.pageSize.getHeight()-5);doc.setTextColor(0)};
+$("rxPdf").onclick=()=>{if(!window.jspdf){toast("Gerador de PDF ainda carregando");return}const rows=rxFiltered(false);if(!rows.length){toast("Nada para imprimir");return}
+  const doc=rxPdfDoc("Recebimentos PIX e cartões · "+($("rxMes").value==="*"?"todos os meses":rxMesLbl($("rxMes").value)),rows.length+" lançamentos");
+  doc.autoTable({startY:33,head:[["Data","Tipo","Titular do contrato","Pagador","CPF","Compet.","Banco","Valor","Operador","Pagamento","Baixa"]],body:rows.map(x=>[x.data?fmtD(x.data):"",x.tipo==="cartao"?"Cartão":"PIX",x.titular||"",x.pagador||"",x.cpf||"",x.comp||"",x.banco||"",x.valor==null?"—":brl(x.valor),x.operador||"",x.stPag||"",x.stBaixa||""]),
+   foot:[["","","Total","","","","",brl(rows.reduce((a,x)=>a+(x.valor||0),0)),"","",""]],theme:"grid",styles:{fontSize:7,cellPadding:1.3},headStyles:{fillColor:[0,74,132],textColor:255},footStyles:{fillColor:[232,238,247],textColor:0,fontStyle:"bold"},columnStyles:{7:{halign:"right"}},margin:{left:8,right:8},didDrawPage:rxFoot(doc)});
+  doc.save("Recebimentos PIX e cartoes.pdf")};
+// ---------- relatório ----------
+function renderRxRel(){rxFillSel();const em=$("rxrEmp").value;const R=recs.filter(x=>!em||x.empresa===em);const sum=a=>a.reduce((t,x)=>t+(x.valor||0),0);
+  const ms=[...new Set(R.map(x=>x.mes).filter(Boolean))].sort();const mSel=$("rxrMes").value;const RM=R.filter(x=>x.mes===mSel);
+  const tot=sum(R),pix=sum(R.filter(x=>x.tipo==="pix")),car=sum(R.filter(x=>x.tipo==="cartao"));
+  $("rxrTiles").innerHTML=`<div class="tile acc"><div class="l">Recebido em 2026</div><div class="v num">${esc(brl0(tot))}</div><div class="s">${R.length} lançamentos</div></div><div class="tile acc"><div class="l">PIX</div><div class="v num">${esc(brl0(pix))}</div><div class="s">${tot?Math.round(pix/tot*100):0}% do total</div></div><div class="tile acc"><div class="l">Links de cartão</div><div class="v num">${esc(brl0(car))}</div><div class="s">${tot?Math.round(car/tot*100):0}% do total</div></div><div class="tile acc"><div class="l">Média mensal</div><div class="v num">${esc(brl0(ms.length?tot/ms.length:0))}</div><div class="s">${ms.length} meses com lançamentos</div></div><div class="tile ${cbs.length?"warn":"ok"}"><div class="l">Chargebacks</div><div class="v num">${esc(brl0(sum(cbs)))}</div><div class="s">${cbs.length} ocorrências</div></div>`;
+  const mx=Math.max(...ms.map(m=>sum(R.filter(x=>x.mes===m))),1);
+  bars($("rxrMeses"),ms.map(m=>{const a=R.filter(x=>x.mes===m);const p=sum(a.filter(x=>x.tipo==="pix")),c=sum(a.filter(x=>x.tipo==="cartao"));return{lab:ymLabel(m),t:p+c,n:a.length,parts:[{c:"a",v:p},{c:"b",v:c}]}}),mx,x=>brl0(x.t)+` <small>${x.n}</small>`);
+  $("rxrL1").textContent=$("rxrL2").textContent=ymLabel(mSel);
+  const grp=(arr,k)=>{const m={};for(const x of arr){const g=x[k]||"(não informado)";m[g]=m[g]||{t:0,n:0};m[g].t+=x.valor||0;m[g].n++}return Object.entries(m).map(([lab,v])=>({lab,t:v.t,n:v.n,parts:[{c:"a",v:v.t}]})).sort((a,b)=>b.t-a.t)};
+  const gb=grp(RM,"banco"),go=grp(RM,"operador");bars($("rxrBanco"),gb,Math.max(...gb.map(x=>x.t),1),x=>brl0(x.t)+` <small>${x.n}</small>`);bars($("rxrOp"),go,Math.max(...go.map(x=>x.t),1),x=>brl0(x.t)+` <small>${x.n}</small>`);
+  $("rxrSt").innerHTML=`<tr><th>Mês</th><th class="n">Lançamentos</th><th class="n">Conferido e baixado</th><th class="n">A baixar</th><th class="n">A conferir</th><th class="n">Com problema</th><th class="n">% concluído</th></tr>`+ms.slice().reverse().map(m=>{const a=R.filter(x=>x.mes===m);const c=k=>a.filter(x=>rxSit(x)===k).length;return`<tr class="go" data-m="${m}"><td>${esc(ymLabel(m))}</td><td class="n num">${a.length}</td><td class="n num" style="color:var(--ok)">${c("ok")}</td><td class="n num" style="color:${c("abaixar")?"var(--warn)":"inherit"}">${c("abaixar")||"—"}</td><td class="n num" style="color:${c("aconf")?"var(--warn)":"inherit"}">${c("aconf")||"—"}</td><td class="n num" style="color:${c("prob")?"var(--bad)":"inherit"}">${c("prob")||"—"}</td><td class="n num"><b>${a.length?Math.round(c("ok")/a.length*100):0}%</b></td></tr>`}).join("");
+  $("rxrSt").querySelectorAll("tr.go").forEach(tr=>tr.onclick=()=>goTab("receb","rx",()=>{$("rxMes").value=tr.dataset.m;$("rxSt").value="";renderRx()}))}
+["rxrEmp","rxrMes"].forEach(id=>$(id).addEventListener("input",renderRxRel));
+$("rxrPdf").onclick=()=>{if(!window.jspdf){toast("Gerador de PDF ainda carregando");return}const em=$("rxrEmp").value;const R=recs.filter(x=>!em||x.empresa===em);const sum=a=>a.reduce((t,x)=>t+(x.valor||0),0);const ms=[...new Set(R.map(x=>x.mes).filter(Boolean))].sort();
+  const doc=rxPdfDoc("Recebimentos PIX e cartões · relatório 2026",em?"Empresa: "+em:"Todas as empresas");
+  doc.autoTable({startY:33,head:[["Mês","Lançamentos","PIX","Cartão","Total","Conferido e baixado","Pendentes","Com problema"]],body:ms.map(m=>{const a=R.filter(x=>x.mes===m);return[ymLabel(m),a.length,brl(sum(a.filter(x=>x.tipo==="pix"))),brl(sum(a.filter(x=>x.tipo==="cartao"))),brl(sum(a)),a.filter(x=>rxSit(x)==="ok").length,a.filter(x=>/aconf|abaixar/.test(rxSit(x))).length,a.filter(x=>rxSit(x)==="prob").length]}),
+   foot:[["Total",R.length,brl(sum(R.filter(x=>x.tipo==="pix"))),brl(sum(R.filter(x=>x.tipo==="cartao"))),brl(sum(R)),"","",""]],theme:"grid",styles:{fontSize:8.5},headStyles:{fillColor:[0,74,132],textColor:255},footStyles:{fillColor:[232,238,247],textColor:0,fontStyle:"bold"},columnStyles:{1:{halign:"right"},2:{halign:"right"},3:{halign:"right"},4:{halign:"right"},5:{halign:"right"},6:{halign:"right"},7:{halign:"right"}},margin:{left:10,right:10},didDrawPage:rxFoot(doc)});
+  doc.save("Relatorio recebimentos 2026.pdf")};
+// ---------- chargebacks ----------
+const cbOk=x=>/RESOLV|CONCLU|FINALIZ|OK|ENCERR/.test(rxNorm(x.status));
+function renderRxCb(){const sum=a=>a.reduce((t,x)=>t+(x.valor||0),0);const q=gNorm($("cbQ").value).trim(),st=$("cbSt").value;
+  const rows=cbs.filter(x=>(!st||(st==="ok"?cbOk(x):!cbOk(x)))&&(!q||gNorm([x.cod,x.titular,x.cartao,x.bandeira,x.tratativa].join(" ")).includes(q))).sort((a,b)=>(b.dtCb||"").localeCompare(a.dtCb||""));
+  const band={};cbs.forEach(x=>band[x.bandeira||"—"]=(band[x.bandeira||"—"]||0)+1);
+  $("cbTiles").innerHTML=`<div class="tile bad"><div class="l">Valor em chargeback</div><div class="v num">${esc(brl(sum(cbs)))}</div><div class="s">${cbs.length} ocorrências</div></div><div class="tile ${cbs.filter(x=>!cbOk(x)).length?"warn":"ok"}"><div class="l">Sem status de resolvido</div><div class="v num">${cbs.filter(x=>!cbOk(x)).length}</div><div class="s">${esc(brl0(sum(cbs.filter(x=>!cbOk(x)))))}</div></div><div class="tile acc"><div class="l">Por bandeira</div><div class="v num" style="font-size:16px">${Object.entries(band).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>esc(k)+" "+v).join(" · ")}</div><div class="s">quantidade</div></div>`;
+  $("cbCnt").textContent=rows.length+" chargebacks";
+  $("cbBody").innerHTML=rows.map(x=>`<tr data-id="${esc(x.id)}"><td class="num">${esc(x.cod||"")}</td><td><b>${esc(x.titular||"")}</b></td><td class="num">${x.dtTrans?fmtD(x.dtTrans):"—"}</td><td class="num">${x.dtCb?fmtD(x.dtCb):"—"}</td><td>${esc(x.cartao||"")}<span class="sub">${esc([x.bandeira,x.autorizacao&&"aut. "+x.autorizacao].filter(Boolean).join(" · "))}</span></td><td class="n num">${x.valor==null?"—":esc(brl(x.valor))}</td><td style="max-width:360px;font-size:12.5px">${esc(x.tratativa||"")}</td><td>${x.status?`<span class="pill ${cbOk(x)?"pago":"pendente"}">${esc(x.status)}</span>`:'<span class="pill pendente">Em tratativa</span>'}</td><td class="act"><button data-act="edit">${canWrite?"Editar":"Ver"}</button></td></tr>`).join("")||'<tr><td colspan="9" class="empty">Nenhum chargeback.</td></tr>'}
+["cbQ","cbSt"].forEach(id=>$(id).addEventListener("input",renderRxCb));
+let cbEdit=null;
+function cbAbrir(x){cbEdit=x||null;$("cbT").textContent=x?"Chargeback · "+(x.titular||""):"Novo chargeback";const F={cbfCod:"cod",cbfTit:"titular",cbfTr:"dtTrans",cbfCb:"dtCb",cbfCartao:"cartao",cbfBand:"bandeira",cbfAut:"autorizacao",cbfSt:"status",cbfTrat:"tratativa"};for(const [id,k] of Object.entries(F))$(id).value=x?.[k]||"";$("cbfValor").value=x?.valor!=null?String(x.valor).replace(".",","):"";$("cbfDel").hidden=!x||!pode("admin");[...$("frmCb").elements].forEach(e=>{if(e.id!=="cbfCancel")e.disabled=!canWrite});$("cbfCancel").disabled=false;$("dlgCb").showModal()}
+$("cbBody").addEventListener("click",ev=>{const b=ev.target.closest("button[data-act]");if(!b)return;cbAbrir(cbs.find(x=>x.id===b.closest("tr").dataset.id))});
+$("cbNovo").onclick=()=>cbAbrir(null);$("cbfCancel").onclick=()=>$("dlgCb").close();
+$("frmCb").onsubmit=async ev=>{ev.preventDefault();const v=parseFloat($("cbfValor").value.replace(/\./g,"").replace(",","."));if(isNaN(v)){toast("Valor inválido");return}
+  const data={cod:$("cbfCod").value.trim(),titular:$("cbfTit").value.trim().toUpperCase(),valor:Math.round(v*100)/100,dtTrans:$("cbfTr").value,dtCb:$("cbfCb").value,cartao:$("cbfCartao").value.trim(),bandeira:$("cbfBand").value.trim(),autorizacao:$("cbfAut").value.trim(),status:$("cbfSt").value.trim().toUpperCase(),tratativa:$("cbfTrat").value.trim(),...stamp()};
+  if(await write(()=>cbEdit?db.doc("chargebacks/"+cbEdit.id).update(data):db.collection("chargebacks").add(data),"Chargeback salvo"))$("dlgCb").close()};
+$("cbfDel").onclick=async()=>{if(!cbEdit||!pode("admin")||!await ask("Excluir este chargeback?"))return;if(await write(()=>db.doc("chargebacks/"+cbEdit.id).delete(),"Chargeback excluído"))$("dlgCb").close()};
+$("cbCsv").onclick=()=>{const cell=v=>'"'+String(v??"").replace(/"/g,'""')+'"';const csv=[["codigo","titular","data_transacao","data_chargeback","cartao","bandeira","autorizacao","valor","tratativa","status"].join(";")].concat(cbs.map(x=>[x.cod,x.titular,x.dtTrans,x.dtCb,x.cartao,x.bandeira,x.autorizacao,x.valor==null?"":String(x.valor).replace(".",","),x.tratativa,x.status].map(cell).join(";"))).join("\n");navigator.clipboard.writeText(csv).then(()=>toast("Chargebacks copiados (CSV)"))};
+
 // ---------- render: caixa ----------
 function renderCaixa(){
   const rows=lanc.filter(l=>l.mes===mesSel);$("cxMes").textContent=ymLabel(mesSel);
@@ -1556,7 +1752,7 @@ $("btnCsv").onclick=async()=>{
 };
 let mod="inicio";
 function showTab(t){tab=t;document.querySelectorAll(".tabs.sub button").forEach(x=>x.setAttribute("aria-selected",x.dataset.tab===t));document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="view-"+t));
-  const tb=document.querySelector(`.tabs.sub button[data-tab="${t}"]`),mb=document.querySelector(`button[data-mod="${mod}"]`);if(tb){$("pgTitle").firstChild.textContent=tb.textContent;$("pgSub").textContent=(mb?[...mb.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join("").trim():"")+(mod!=="adm"&&mod!=="ajuda"?" · "+ymLabel(mesSel):"")}
+  const tb=document.querySelector(`.tabs.sub button[data-tab="${t}"]`),mb=document.querySelector(`button[data-mod="${mod}"]`);if(tb){$("pgTitle").firstChild.textContent=tb.textContent;$("pgSub").textContent=(mb?[...mb.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join("").trim():"")+(mod!=="adm"&&mod!=="ajuda"&&mod!=="receb"?" · "+ymLabel(mesSel):"")}
   $("ctlPagar").hidden=mod!=="pagar";$("app").classList.remove("menu-open");window.scrollTo({top:0});render()}
 $("menuBtn").onclick=()=>$("app").classList.add("menu-open");$("closeMenu").onclick=$("scrim").onclick=()=>$("app").classList.remove("menu-open");
 document.querySelectorAll(".tabs.sub button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
@@ -1566,7 +1762,7 @@ $("mes").addEventListener("change",()=>{const go=()=>{mesSel=$("mes").value;fPro
 function render(){
   aplicaPapel();
   fillSel($("mes"),monthsAvail().map(m=>`<option value="${m}">${ymLabel(m)}${m===ymNow?" (atual)":""}</option>`).join(""),mesSel);
-  const R={inicio:renderInicio,equipe:renderEquipe,pc:renderPC,mes:renderMes,caixa:renderCaixa,rel:renderRel,cad:renderCad,fav:renderFav,mail:renderMail,cxd:renderCxd,cofre:renderCofre,fundo:renderFundo,fcont:renderFcont,fmes:renderFmes,acesso:renderAcesso,nomes:renderPessoas,emp:renderEmp,plus:renderPlus,videos:renderVideos};
+  const R={inicio:renderInicio,rx:renderRx,rxrel:renderRxRel,rxcb:renderRxCb,equipe:renderEquipe,pc:renderPC,mes:renderMes,caixa:renderCaixa,rel:renderRel,cad:renderCad,fav:renderFav,mail:renderMail,cxd:renderCxd,cofre:renderCofre,fundo:renderFundo,fcont:renderFcont,fmes:renderFmes,acesso:renderAcesso,nomes:renderPessoas,emp:renderEmp,plus:renderPlus,videos:renderVideos};
   $("semPerm").hidden=canWrite||!baseWrite||!db;$("semPerm").textContent=canWrite?"":"Seu perfil ("+PAPEIS[papel]+") só pode consultar esta área."+(papel==="pendente"?" Peça ao administrador para liberar seu acesso.":"");
   healthUpdate();
   (R[tab]||renderMes)();
@@ -2110,6 +2306,7 @@ async function init(){
   db.doc("config/fechamento").onSnapshot(s=>{if(s.exists)cfgFech=s.data();render()},e=>console.error(e));
   db.doc("config/fundo").onSnapshot(s=>{if(s.exists)cfgFundo=s.data();render()},e=>console.error(e));
   db.doc("config/pessoas").onSnapshot(s=>{if(s.exists)cfgPessoas=s.data();render()},e=>console.error(e));
+  sub("recebimentos",d=>recs=d.map(x=>({...x,valor:x.valor==null||x.valor===""?null:n2(x.valor)})));sub("chargebacks",d=>cbs=d.map(x=>({...x,valor:x.valor==null?null:n2(x.valor)})));
   db.doc("config/equipe").onSnapshot(sn=>{cfgEq=sn.exists?sn.data():null;render()},e=>console.error(e));
   sub("equipe_check",d=>{eqChecks=d;if(tab==="equipe")render()});
   db.doc("config/plano_contas").onSnapshot(sn=>{cfgPC=sn.exists?sn.data():null;pcSet(cfgPC&&cfgPC.rows?cfgPC.rows.map(r=>({tipo:r[0],grupo:r[1],cs:r[2],sint:r[3],an:r[4],cod:String(r[5]),conta:r[6]})):null);render()},e=>console.error(e));
