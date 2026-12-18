@@ -215,6 +215,7 @@ main{width:100%;max-width:1400px;margin:0 auto;padding:16px 20px 40px}
     <label>Status do pagamento<input id="rxfStP" list="rxStPs" maxlength="60" placeholder="CONFERIDO, NÃO LOCALIZADO…"></label>
     <label>Status da baixa<input id="rxfStB" list="rxStBs" maxlength="60" placeholder="BAIXADO, EFETIVADO…"></label>
     <label>Forma / link<input id="rxfForma" maxlength="80"></label>
+    <label>Comprovante<input id="rxfComp2" type="file" accept="application/pdf,image/*"><small id="rxfCompInfo" style="color:var(--muted)"></small></label>
   </div>
   <label style="display:block;margin-top:8px">Observação<textarea id="rxfObs" maxlength="400"></textarea></label>
   <datalist id="rxBancos"></datalist><datalist id="rxOps"></datalist>
@@ -665,7 +666,7 @@ td.val{text-align:right;white-space:nowrap}
 <section class="view" id="view-acesso" role="tabpanel">
   <div class="tiles" id="acTiles"></div>
   <div class="card"><h2>Usuários e perfis<small>cada usuário entra no painel de login com o e-mail e a senha definidos aqui</small></h2>
-    <div class="toolbar"><input type="text" id="acNome" maxlength="60" placeholder="Nome" style="min-width:160px"><input type="email" id="acEmail" maxlength="120" placeholder="e-mail de acesso" style="min-width:240px"><input type="password" id="acSenha" maxlength="60" placeholder="senha inicial" autocomplete="new-password" style="min-width:140px"><select id="acPapel"><option value="financeiro">Financeiro</option><option value="recepcao">Recepção</option><option value="leitura">Somente leitura</option><option value="admin">Administrador</option></select><button class="btn primary" id="acAdd">Adicionar / atualizar</button></div>
+    <div class="toolbar"><input type="text" id="acNome" maxlength="60" placeholder="Nome" style="min-width:160px"><input type="email" id="acEmail" maxlength="120" placeholder="e-mail de acesso" style="min-width:240px"><input type="password" id="acSenha" maxlength="60" placeholder="senha inicial" autocomplete="new-password" style="min-width:140px"><select id="acPapel"><option value="financeiro">Financeiro</option><option value="recepcao">Recepção</option><option value="leitura">Somente leitura</option><option value="lancador">Lançador de recebimentos (outros setores)</option><option value="admin">Administrador</option></select><button class="btn primary" id="acAdd">Adicionar / atualizar</button></div>
     <div style="overflow-x:auto"><table class="mini" id="acTb"></table></div>
     <p class="note" id="acNota"></p>
   </div>
@@ -898,6 +899,9 @@ button.alert{cursor:pointer}button.alert:hover{filter:brightness(.97)}
 @container (max-width:460px){.bar{grid-template-columns:minmax(0,1fr) max-content;gap:3px 10px}.bar .lab{order:1}.bar .v{order:2;white-space:nowrap}.bar .trk{order:3;grid-column:1/-1;height:10px}.bars{gap:11px}}
 .bar{grid-template-columns:150px 1fr 130px;font-size:13px}
 .bar .trk{height:12px;border-radius:999px;background:var(--info-bg)}
+#dlgRx form,#dlgCb form{padding:18px 20px}#dlgRx .fg3,#dlgCb .fg3{grid-template-columns:repeat(3,minmax(0,1fr))}#dlgRx .fg3 :is(input,select),#dlgCb .fg3 :is(input,select){min-width:0;width:100%;box-sizing:border-box}#dlgRx textarea,#dlgCb textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px}
+@media (max-width:640px){#dlgRx .fg3,#dlgCb .fg3{grid-template-columns:1fr 1fr}}
+body.so-lanc #gsearch,body.so-lanc #health,body.so-lanc .mesbox,body.so-lanc #ctlPagar{display:none!important}
 .bar .trk i{border-radius:999px}.bar .trk .b{background:#5aa9e6}.bar .trk i+i{margin-left:1px}
 .bar .v{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:500}.bar .v small{color:var(--muted);font-weight:400}
 .legend{margin-bottom:10px}.legend i{border-radius:3px;width:11px;height:11px}
@@ -1054,9 +1058,9 @@ const norm=s=>String(s||"").normalize("NFKD").replace(/[̀-ͯ]/g,"").toUpperCase
 let db=null,assets=null,canWrite=true,lanc=[],cad=[],favs=[],mesSel=ymNow,tab="inicio";
 let busy=false,fProx=false,userNs=null,UID=null,ME=null,papel="pendente",baseWrite=true,cfgAcesso={usuarios:[]},acessos=[];
 const ADMINS=["concoxbrasil@gmail.com","ger.financeiro@ramosgrupo.com.br"];
-const PAPEIS={admin:"Administrador",financeiro:"Financeiro",recepcao:"Recepção",leitura:"Somente leitura",pendente:"Pendente (sem perfil)"};
-const AREAS={inicio:"pagar",rx:"pagar",rxrel:"pagar",rxcb:"pagar",equipe:"pagar",pc:"pagar",mes:"pagar",caixa:"pagar",rel:"pagar",cad:"pagar",fav:"pagar",mail:"pagar",cxd:"caixa",cofre:"cofre",fundo:"fundo",fcont:"fech",fmes:"fech",acesso:"admin",nomes:"nomes",emp:"admin",plus:"admin",videos:"admin"};
-const PERM={admin:{pagar:1,caixa:1,cofre:1,fundo:1,fech:1,nomes:1,admin:1},financeiro:{pagar:1,caixa:1,cofre:1,fundo:1,fech:1,nomes:1},recepcao:{pagar:1,caixa:1,cofre:1,fundo:1,fech:1,nomes:1},leitura:{},pendente:{}};
+const PAPEIS={admin:"Administrador",financeiro:"Financeiro",recepcao:"Recepção",leitura:"Somente leitura",lancador:"Lançador de recebimentos",pendente:"Pendente (sem perfil)"};
+const AREAS={inicio:"pagar",rx:"receb",rxrel:"receb",rxcb:"receb",equipe:"pagar",pc:"pagar",mes:"pagar",caixa:"pagar",rel:"pagar",cad:"pagar",fav:"pagar",mail:"pagar",cxd:"caixa",cofre:"cofre",fundo:"fundo",fcont:"fech",fmes:"fech",acesso:"admin",nomes:"nomes",emp:"admin",plus:"admin",videos:"admin"};
+const PERM={admin:{pagar:1,receb:1,caixa:1,cofre:1,fundo:1,fech:1,nomes:1,admin:1},financeiro:{pagar:1,receb:1,caixa:1,cofre:1,fundo:1,fech:1,nomes:1},recepcao:{pagar:1,receb:1,caixa:1,cofre:1,fundo:1,fech:1,nomes:1},leitura:{},lancador:{lanc:1},pendente:{}};
 const pode=area=>!!(PERM[papel]||{})[area];
 let souDono=false,LOGIN=null,acessoCarregado=false,connOk=false;const LS_KEY="gr_login";
 async function sha(t){const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("")}
@@ -1064,7 +1068,7 @@ const hashSenha=(e,s)=>sha("gramos|"+String(e).toLowerCase().trim()+"|"+String(s
 const userDe=e=>{e=(e||"").toLowerCase().trim();return e?(cfgAcesso.usuarios||[]).find(u=>(u.email||"").toLowerCase()===e):null};
 function upsertUser(e,patch){e=e.toLowerCase().trim();const us=cfgAcesso.usuarios||[];const old=us.find(u=>(u.email||"").toLowerCase()===e)||{};return[...us.filter(u=>(u.email||"").toLowerCase()!==e),{...old,email:e,...patch}]}
 function papelDe(email,id){const e=(email||"").toLowerCase();if(e&&ADMINS.includes(e))return"admin";const us=cfgAcesso.usuarios||[];const u=us.find(x=>id&&x.id===id)||us.find(x=>e&&(x.email||"").toLowerCase()===e);return u?u.papel:"pendente"}
-function aplicaPapel(){papel=!LOGIN?"pendente":(ADMINS.includes((LOGIN.email||"").toLowerCase())?"admin":LOGIN.papel||"pendente");canWrite=baseWrite&&pode(AREAS[tab]||"pagar");$("btnSair").hidden=!LOGIN;$("btnSenha").hidden=!LOGIN;$("modAdm").hidden=!(pode("admin")||pode("nomes"));document.querySelector('.tabs.sub button[data-tab="acesso"]').hidden=!pode("admin");document.querySelector('.tabs.sub button[data-tab="emp"]').hidden=!pode("admin");document.querySelector('.tabs.sub button[data-tab="plus"]').hidden=!pode("admin");if((tab==="acesso"||tab==="emp"||tab==="plus")&&!pode("admin")&&(pode("nomes"))){showTab("nomes");return}if(!(pode("admin")||pode("nomes"))&&mod==="adm"){document.querySelector('button[data-mod="pagar"]').click()}}const nomeCache={};let nomesPend=new Set(),nomesTimer=null;
+function aplicaPapel(){papel=!LOGIN?"pendente":(ADMINS.includes((LOGIN.email||"").toLowerCase())?"admin":LOGIN.papel||"pendente");canWrite=baseWrite&&(pode(AREAS[tab]||"pagar")||(papel==="lancador"&&tab==="rx"));soLanc();$("btnSair").hidden=!LOGIN;$("btnSenha").hidden=!LOGIN;$("modAdm").hidden=!(pode("admin")||pode("nomes"));document.querySelector('.tabs.sub button[data-tab="acesso"]').hidden=!pode("admin");document.querySelector('.tabs.sub button[data-tab="emp"]').hidden=!pode("admin");document.querySelector('.tabs.sub button[data-tab="plus"]').hidden=!pode("admin");if((tab==="acesso"||tab==="emp"||tab==="plus")&&!pode("admin")&&(pode("nomes"))){showTab("nomes");return}if(!(pode("admin")||pode("nomes"))&&mod==="adm"){document.querySelector('button[data-mod="pagar"]').click()}}const nomeCache={};let nomesPend=new Set(),nomesTimer=null;
 const stamp=()=>({_porId:UID||null,_por:LOGIN?LOGIN.email||null:null,_porNome:LOGIN?(LOGIN.nome||null):null,_em:new Date().toISOString()});
 function nomeDe(id){if(!id)return"";if(nomeCache[id]!==undefined)return nomeCache[id];nomesPend.add(id);clearTimeout(nomesTimer);nomesTimer=setTimeout(async()=>{const ids=[...nomesPend];nomesPend=new Set();if(!userNs||!userNs.profiles){ids.forEach(i=>nomeCache[i]="");return}try{const ps=await userNs.profiles(ids);ids.forEach(i=>nomeCache[i]=(ps&&ps[i]&&ps[i].name)||"")}catch(e){ids.forEach(i=>nomeCache[i]="")}render()},50);return""}
 const quem=(o,pfx)=>{if(!o)return"";const n=o._porNome||o._por||(o._porId?nomeDe(o._porId):"");return n?` · ${pfx||"por"} ${n}`:""};
@@ -1479,6 +1483,13 @@ $("eqPdf").onclick=()=>{if(!window.jspdf){toast("Gerador de PDF ainda carregando
     doc.autoTable({startY:y,head:[[{content:p.nome+" · "+p.cargo,colSpan:6}],["Frequência","Demanda","Prazo","Prioridade","Tempo","Tela"]],body,theme:"grid",styles:{fontSize:8,cellPadding:1.6},headStyles:{fillColor:[0,74,132],textColor:255},columnStyles:{0:{cellWidth:22,fontStyle:"bold"},2:{cellWidth:34},3:{cellWidth:20},4:{cellWidth:18},5:{cellWidth:32}},margin:{left:10,right:10}});y=doc.lastAutoTable.finalY+6}
   doc.save("Equipe financeira - funcoes e demandas.pdf")};
 
+// ---------- perfil "lançador de recebimentos" ----------
+const LANC=()=>papel==="lancador";
+function soLanc(){const on=LANC();document.body.classList.toggle("so-lanc",on);if(!on)return;
+  document.querySelectorAll(".side .grp").forEach(g=>g.hidden=!g.querySelector('button[data-mod="receb"]'));
+  ["rxrel","rxcb"].forEach(t=>{const b=document.querySelector(`.tabs.sub button[data-tab="${t}"]`);if(b)b.hidden=true});
+  if(tab!=="rx")setTimeout(()=>goTab("receb","rx"),0)}
+
 // =====================================================================
 // RECEBIMENTOS PIX E CARTÕES
 // =====================================================================
@@ -1499,8 +1510,13 @@ function rxFillSel(){const ms=[...new Set(recs.map(x=>x.mes).filter(Boolean))].s
 function rxFiltered(ignoreSt){const m=$("rxMes").value,tp=$("rxTipo").value,em=$("rxEmp").value,bk=$("rxBanco").value,op=$("rxOp").value,st=$("rxSt").value,q=gNorm($("rxQ").value).trim();
   return recs.filter(x=>(m==="*"||!m||x.mes===m)&&(!tp||x.tipo===tp)&&(!em||x.empresa===em)&&(!bk||x.banco===bk)&&(!op||x.operador===op)&&(ignoreSt||!st||(st==="semvalor"?x.valor==null:rxSit(x)===st))&&(!q||gNorm([x.titular,x.pagador,x.cpf,x.cod,x.comp,x.obs,x.cartao4].join(" ")).includes(q)))
    .sort((a,b)=>(b.data||"").localeCompare(a.data||"")||(a.titular||"").localeCompare(b.titular||""))}
-function renderRx(){rxFillSel();const base=rxFiltered(true),rows=rxFiltered(false);const sum=a=>a.reduce((t,x)=>t+(x.valor||0),0);const by=k=>base.filter(x=>rxSit(x)===k);
+function renderRx(){rxFillSel();const L=LANC();const base=rxFiltered(true),rows=rxFiltered(false);const sum=a=>a.reduce((t,x)=>t+(x.valor||0),0);const by=k=>base.filter(x=>rxSit(x)===k);
+  ["rxCsv","rxPdf","rxOp"].forEach(id=>$(id).hidden=L);$("rxAll").closest("label").hidden=L;
   const pix=base.filter(x=>x.tipo==="pix"),car=base.filter(x=>x.tipo==="cartao");
+  if(L){$("rxTiles").innerHTML=`<div class="tile acc"><div class="l">Meus lançamentos</div><div class="v num">${esc(brl(sum(base)))}</div><div class="s">${base.length} lançamentos · ${esc($("rxMes").value==="*"?"todos os meses":rxMesLbl($("rxMes").value))}</div></div>
+   <div class="tile ${by("aconf").length?"warn":"ok"}"><div class="l">Aguardando conferência</div><div class="v num">${by("aconf").length}</div><div class="s">${esc(brl0(sum(by("aconf"))))} · ainda pode editar</div></div>
+   <div class="tile ok"><div class="l">Conferidos pelo financeiro</div><div class="v num">${base.length-by("aconf").length-by("prob").length}</div><div class="s">${esc(brl0(sum(base.filter(x=>!/aconf|prob/.test(rxSit(x))))))}</div></div>
+   <div class="tile ${by("prob").length?"bad":"ok"}"><div class="l">Com problema</div><div class="v num">${by("prob").length}</div><div class="s">o financeiro não localizou o valor</div></div>`}else
   $("rxTiles").innerHTML=`<div class="tile acc"><div class="l">Total recebido</div><div class="v num">${esc(brl(sum(base)))}</div><div class="s">${base.length} lançamentos · ${esc($("rxMes").value==="*"?"todos os meses":rxMesLbl($("rxMes").value))}</div></div>
    <div class="tile acc"><div class="l">PIX</div><div class="v num">${esc(brl0(sum(pix)))}</div><div class="s">${pix.length} lançamentos</div></div>
    <div class="tile acc"><div class="l">Links de cartão</div><div class="v num">${esc(brl0(sum(car)))}</div><div class="s">${car.length} lançamentos</div></div>
@@ -1513,15 +1529,16 @@ function renderRx(){rxFillSel();const base=rxFiltered(true),rows=rxFiltered(fals
   const lim=600;let h="",lastD=null;const adm=pode("admin");
   for(const x of rows.slice(0,lim)){if(x.data!==lastD){lastD=x.data;const dd=rows.filter(y=>y.data===x.data);h+=`<tr class="day"><td colspan="7">${x.data?fmtD(x.data):"Sem data"} · ${dd.length} lançamentos</td><td class="n num" style="text-transform:none">${esc(brl0(sum(dd)))}</td><td colspan="2"></td></tr>`}
     const sit=rxSit(x);const [lb,cl]=RX_SIT[sit];
-    h+=`<tr data-id="${esc(x.id)}"><td>${sit!=="ok"?`<label class="selc"><input type="checkbox" data-sel ${RX_SEL.has(x.id)?"checked":""} ${canWrite?"":"disabled"}></label>`:""}<span class="pill ${cl}" title="Pagamento: ${esc(x.stPag||"—")} · Baixa: ${esc(x.stBaixa||"—")}">${lb}</span><span class="sub">${esc([x.stPag,x.stBaixa].filter(Boolean).join(" · ")||"sem status")}</span></td>
+    const ed=L?(sit==="aconf"&&!x.stPag&&!x.stBaixa):canWrite;
+    h+=`<tr data-id="${esc(x.id)}"><td>${sit!=="ok"&&!L?`<label class="selc"><input type="checkbox" data-sel ${RX_SEL.has(x.id)?"checked":""} ${canWrite?"":"disabled"}></label>`:""}<span class="pill ${cl}" title="Pagamento: ${esc(x.stPag||"—")} · Baixa: ${esc(x.stBaixa||"—")}">${lb}</span><span class="sub">${esc([x.stPag,x.stBaixa].filter(Boolean).join(" · ")||"sem status")}</span></td>
      <td class="num">${x.data?fmtD(x.data).slice(0,5):"—"}</td><td><span class="chip">${x.tipo==="cartao"?"Cartão":"PIX"}</span>${x.empresa==="RBR"?' <span class="chip">RBR</span>':""}</td>
      <td><b>${esc(x.titular||"—")}</b>${x.cod?`<span class="sub">cód. ${esc(x.cod)}</span>`:""}</td><td>${esc(x.pagador||"")}${x.cpf?`<span class="sub">${esc(x.cpf)}</span>`:""}</td><td>${esc(x.comp||"")}</td><td>${esc(x.banco||"")}${x.cartao4?`<span class="sub">cartão ${esc(x.cartao4)}</span>`:""}</td>
-     <td class="n num">${x.valor==null?'<span style="color:var(--warn)">sem valor</span>':esc(brl(x.valor))}</td><td>${esc(x.operador||"")}</td>
-     <td class="act">${sit==="aconf"?`<button class="pay" data-act="conf" ${canWrite?"":"disabled"}>Conferir</button>`:sit==="abaixar"?`<button class="pay" data-act="baixa" ${canWrite?"":"disabled"}>Baixar</button>`:""} <button data-act="edit">${canWrite?"Editar":"Ver"}</button></td></tr>`}
+     <td class="n num">${x.valor==null?'<span style="color:var(--warn)">sem valor</span>':esc(brl(x.valor))}${x.comprovanteId?`<span class="sub"><a href="${FIN.arqUrl(x.comprovanteId)}" target="_blank" rel="noopener">📎 comprovante</a></span>`:""}</td><td>${esc(x.operador||"")}</td>
+     <td class="act">${L?"":sit==="aconf"?`<button class="pay" data-act="conf" ${canWrite?"":"disabled"}>Conferir</button>`:sit==="abaixar"?`<button class="pay" data-act="baixa" ${canWrite?"":"disabled"}>Baixar</button>`:""} <button data-act="edit">${ed?"Editar":"Ver"}</button></td></tr>`}
   if(rows.length>lim)h+=`<tr><td colspan="10" class="note">Mostrando ${lim} de ${rows.length}. Use os filtros para refinar.</td></tr>`;
   $("rxBody").innerHTML=h||'<tr><td colspan="10" class="empty">Nenhum recebimento com esses filtros.</td></tr>';
   for(const id of [...RX_SEL])if(!rows.some(x=>x.id===id))RX_SEL.delete(id);rxSelUp();
-  $("rxNota").textContent="Situação: A conferir = pagamento ainda não conferido pelo financeiro · A baixar = conferido mas sem baixa no sistema de cobrança · Com problema = não localizado, não recebido ou em aberto."}
+  $("rxNota").textContent=L?"Você vê somente os recebimentos que lançou. Enquanto o financeiro não conferir, você pode corrigir o lançamento. Depois de conferido, fica bloqueado. Anexe o comprovante sempre que tiver.":"Situação: A conferir = pagamento ainda não conferido pelo financeiro · A baixar = conferido mas sem baixa no sistema de cobrança · Com problema = não localizado, não recebido ou em aberto."}
 function rxSelUp(){const n=RX_SEL.size;$("rxConfSel").hidden=$("rxBaixSel").hidden=!n||!canWrite;$("rxConfSel").textContent=`Conferir selecionados (${n})`;$("rxBaixSel").textContent=`Baixar selecionados (${n})`}
 ["rxMes","rxTipo","rxEmp","rxBanco","rxOp","rxSt","rxQ"].forEach(id=>$(id).addEventListener("input",renderRx));
 $("rxAll").onchange=()=>{const r=rxFiltered(false).slice(0,600).filter(x=>rxSit(x)!=="ok");if($("rxAll").checked)r.forEach(x=>RX_SEL.add(x.id));else r.forEach(x=>RX_SEL.delete(x.id));renderRx()};
@@ -1538,11 +1555,16 @@ function rxAbrir(x){rxEdit=x||null;$("rxT").textContent=x?"Recebimento · "+(x.t
   for(const [id,k] of Object.entries(F))$(id).value=x?.[k]||"";if(!x){$("rxfTipo").value=$("rxTipo").value||"pix";$("rxfEmp").value="CGPS";$("rxfData").value=isoToday();$("rxfOp").value=LOGIN?.nome||""}
   $("rxfValor").value=x?.valor!=null?String(x.valor).replace(".",","):"";$("rxfDel").hidden=!x||!pode("admin");
   $("rxfInfo").textContent=x?[x.aba&&"Origem: aba "+x.aba,x.confPor&&"Conferido por "+x.confPor,x.baixaPor&&"Baixado por "+x.baixaPor,x._porNome&&"Último registro: "+x._porNome].filter(Boolean).join(" · "):"";
-  [...$("frmRx").elements].forEach(e=>{if(e.id!=="rxfCancel")e.disabled=!canWrite});$("rxfCancel").disabled=false;$("dlgRx").showModal()}
+  const L=LANC();const ed=L?(!x||(!x.stPag&&!x.stBaixa&&x._criadoPor===LOGIN?.email)):canWrite;
+  [...$("frmRx").elements].forEach(e=>{if(e.id!=="rxfCancel")e.disabled=!ed});$("rxfCancel").disabled=false;
+  ["rxfStP","rxfStB"].forEach(id=>{$(id).closest("label").hidden=L});if(L){$("rxfOp").value=x?.operador||LOGIN?.nome||"";$("rxfOp").readOnly=true}else $("rxfOp").readOnly=false;
+  $("rxfComp2").value="";$("rxfCompInfo").innerHTML=x?.comprovanteId?`<a href="${FIN.arqUrl(x.comprovanteId)}" target="_blank" rel="noopener">${esc(x.comprovanteNome||"ver comprovante")}</a>`:"";
+  if(L&&x&&!ed)$("rxfInfo").textContent="Já conferido pelo financeiro — somente consulta. "+$("rxfInfo").textContent;
+  $("rxT").textContent=x?(ed?"Editar recebimento":"Recebimento")+" · "+(x.titular||""):(L?"Lançar recebimento para conferência":"Novo recebimento");$("dlgRx").showModal()}
 $("rxNovo").onclick=()=>rxAbrir(null);$("rxfCancel").onclick=()=>$("dlgRx").close();
 $("frmRx").onsubmit=async ev=>{ev.preventDefault();const v=parseFloat($("rxfValor").value.replace(/\./g,"").replace(",","."));if(isNaN(v)){toast("Valor inválido");return}
-  const d=$("rxfData").value;const data={tipo:$("rxfTipo").value,empresa:$("rxfEmp").value,data:d,mes:d.slice(0,7),cod:$("rxfCod").value.trim(),titular:$("rxfTit").value.trim().toUpperCase(),pagador:$("rxfPag").value.trim(),cpf:$("rxfCpf").value.trim(),comp:$("rxfComp").value.trim(),banco:$("rxfBanco").value.trim().toUpperCase(),valor:Math.round(v*100)/100,cartao4:$("rxfC4").value.trim(),operador:$("rxfOp").value.trim(),stPag:$("rxfStP").value.trim().toUpperCase(),stBaixa:$("rxfStB").value.trim().toUpperCase(),forma:$("rxfForma").value.trim(),obs:$("rxfObs").value.trim(),...stamp()};
-  const ok=await write(()=>rxEdit?db.doc("recebimentos/"+rxEdit.id).update(data):db.collection("recebimentos").add(data),rxEdit?"Recebimento atualizado":"Recebimento lançado");if(ok)$("dlgRx").close()};
+  const d=$("rxfData").value;const L=LANC();const f=$("rxfComp2").files[0];const data={tipo:$("rxfTipo").value,empresa:$("rxfEmp").value,data:d,mes:d.slice(0,7),cod:$("rxfCod").value.trim(),titular:$("rxfTit").value.trim().toUpperCase(),pagador:$("rxfPag").value.trim(),cpf:$("rxfCpf").value.trim(),comp:$("rxfComp").value.trim(),banco:$("rxfBanco").value.trim().toUpperCase(),valor:Math.round(v*100)/100,cartao4:$("rxfC4").value.trim(),operador:$("rxfOp").value.trim(),...(L?{}:{stPag:$("rxfStP").value.trim().toUpperCase(),stBaixa:$("rxfStB").value.trim().toUpperCase()}),forma:$("rxfForma").value.trim(),obs:$("rxfObs").value.trim(),...stamp()};
+  const ok=await write(async()=>{if(f&&assets){const up=await assets.upload(f);data.comprovanteId=up.id;data.comprovanteNome=f.name.slice(0,80)}return rxEdit?db.doc("recebimentos/"+rxEdit.id).update(data):db.collection("recebimentos").add(data)},rxEdit?"Recebimento atualizado":(L?"Recebimento enviado para conferência":"Recebimento lançado"));if(ok)$("dlgRx").close()};
 $("rxfDel").onclick=async()=>{if(!rxEdit||!pode("admin")||!await ask("Excluir este recebimento?"))return;if(await write(()=>db.doc("recebimentos/"+rxEdit.id).delete(),"Recebimento excluído"))$("dlgRx").close()};
 $("rxCsv").onclick=()=>{const cell=v=>'"'+String(v??"").replace(/"/g,'""')+'"';const rows=rxFiltered(false);const H=["data","mes","tipo","empresa","codigo","titular","pagador","cpf","competencia","banco","valor","cartao4","operador","status_pagamento","status_baixa","situacao","obs"];
   const csv=[H.join(";")].concat(rows.map(x=>[x.data,x.mes,x.tipo,x.empresa,x.cod,x.titular,x.pagador,x.cpf,x.comp,x.banco,x.valor==null?"":String(x.valor).replace(".",","),x.cartao4,x.operador,x.stPag,x.stBaixa,RX_SIT[rxSit(x)][0],x.obs].map(cell).join(";"))).join("\n");
@@ -1808,8 +1830,8 @@ function renderAcesso(fromLoad){
   const linhas=(usersCache||[]).slice().sort((a,b)=>(b.ultimo_acesso||"").localeCompare(a.ultimo_acesso||"")||(a.nome||a.email).localeCompare(b.nome||b.email));
   $("acTiles").innerHTML=`<div class="tile acc"><div class="l">Você</div><div class="v" style="font-size:16px">${esc(LOGIN?(LOGIN.nome||LOGIN.email):"—")}</div><div class="s">${esc(PAPEIS[papel])}</div></div><div class="tile ok"><div class="l">Usuários cadastrados</div><div class="v num">${usersCache===null?"…":linhas.length}</div></div><div class="tile ${linhas.some(l=>!l.tem_senha)?"warn":"ok"}"><div class="l">Sem senha definida</div><div class="v num">${linhas.filter(l=>!l.tem_senha).length}</div><div class="s">não conseguem entrar</div></div>`;
   $("acTb").innerHTML=`<tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Senha</th><th>Último acesso</th><th></th></tr>`+(linhas.map(l=>`<tr data-e="${esc(l.email)}"><td>${esc(l.nome||"—")}</td><td>${esc(l.email)}</td><td>${l.fixo?'<span class="pill pago">Administrador fixo</span>':`<select data-papel ${canWrite?"":"disabled"}>${Object.entries(PAPEIS).filter(([k])=>k!=="pendente").map(([k,v])=>`<option value="${k}"${k===l.papel?" selected":""}>${v}</option>`).join("")}</select>`}</td><td>${l.tem_senha?'<span class="pill pago">definida</span>':'<span class="pill atraso">não definida</span>'}${canWrite?` <button class="btn" data-senha style="min-height:28px;padding:2px 8px;font-size:12px">${l.tem_senha?"Redefinir":"Definir"} senha</button>`:""}</td><td class="num">${l.ultimo_acesso?esc(fmtD(String(l.ultimo_acesso).slice(0,10)))+" "+esc(String(l.ultimo_acesso).slice(11,16)):"—"}</td><td class="act">${l.fixo||!canWrite?"":`<button class="btn" data-rm>Remover</button>`}</td></tr>`).join("")||(usersCache===null?'<tr><td colspan="6" class="empty">Carregando…</td></tr>':'<tr><td colspan="6" class="empty">Nenhum usuário.</td></tr>'));
-  $("acNota").textContent=canWrite?"Cadastre nome, e-mail, senha inicial e perfil. Trocar o perfil na lista salva na hora. Horário do último acesso em UTC.":"Somente administradores alteram usuários.";
-  const areas=[["pagar","Contas a pagar (lançar, pagar, cadastro)"],["cofre","Cofre"],["fundo","Fundos de caixa"],["fech","Fechamento contábil e mensal"],["nomes","Cadastro de nomes"],["admin","Usuários, perfis e senhas"]];
+  $("acNota").textContent=canWrite?"Cadastre nome, e-mail, senha inicial e perfil. Trocar o perfil na lista salva na hora. Horário do último acesso em UTC. O perfil Lançador de recebimentos é para membros de outros setores: vê só a tela de lançamentos de PIX e cartões, só os próprios lançamentos, e não confere, não baixa nem exclui.":"Somente administradores alteram usuários.";
+  const areas=[["pagar","Contas a pagar (lançar, pagar, cadastro)"],["receb","Recebimentos PIX e cartões (conferir, baixar)"],["lanc","Somente lançar recebimentos para conferência"],["cofre","Cofre"],["fundo","Fundos de caixa"],["fech","Fechamento contábil e mensal"],["nomes","Cadastro de nomes"],["admin","Usuários, perfis e senhas"]];
   $("acMatriz").innerHTML=`<tr><th>Área</th>${Object.keys(PERM).map(k=>`<th>${PAPEIS[k]}</th>`).join("")}</tr>`+areas.map(([a,l])=>`<tr><td>${l}</td>${Object.keys(PERM).map(k=>`<td style="text-align:center">${PERM[k][a]?"✔ edita":"consulta"}</td>`).join("")}</tr>`).join("");
   ["acNome","acEmail","acSenha","acPapel","acAdd"].forEach(id=>$(id).disabled=!canWrite);
 }
