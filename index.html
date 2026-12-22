@@ -290,6 +290,7 @@ main{width:100%;max-width:1400px;margin:0 auto;padding:16px 20px 40px}
     <select id="fCat" aria-label="Categoria"><option value="">Todas as categorias</option></select>
     <select id="fResp" aria-label="Responsável"><option value="">Todos os responsáveis</option></select>
     <select id="fBanco" aria-label="Banco"><option value="">Todos os bancos</option></select>
+    <select id="fFlag" aria-label="Auditoria e rateio"><option value="">Auditoria e rateio</option><option value="aud">Precisam de auditoria</option><option value="rat">Com rateio</option><option value="audrat">Auditoria e rateio</option></select>
     <select id="fSt" aria-label="Status"><option value="">Todos os status</option><option value="pendente">Pendentes</option><option value="atraso">Em atraso</option><option value="pago">Pagos</option><option value="semvalor">Sem valor</option></select>
     <input id="fQ" type="search" placeholder="Buscar despesa, observação, PIX…" aria-label="Buscar">
     <select id="fSave" aria-label="Filtros salvos" title="Filtros salvos neste aparelho"><option value="">★ Filtros salvos</option></select><button class="btn" id="btnSalvarFiltro" title="Salvar a combinação de filtros atual">Salvar filtro</button><button class="btn" id="btnApagarFiltro" title="Apagar o filtro salvo selecionado" hidden>✕</button>
@@ -809,6 +810,11 @@ dialog form{padding:18px}dialog h2{font-size:18px;margin-bottom:12px}
     <label id="lStatus">Status<select id="eSt"><option value="pendente">Pendente</option><option value="pago">Pago</option></select></label>
     <label id="lFreq">Frequência<select id="eFreq"><option value="mensal">Mensal</option><option value="quinzenal">Quinzenal (dia e dia+15)</option><option value="semanal">Semanal (terças)</option></select></label>
     <label id="lAtiva">Ativa<select id="eAtiva"><option value="1">Sim</option><option value="0">Não</option></select></label>
+    <div class="w eflags">
+      <label class="eflag"><input type="checkbox" id="eAud"><span><b>Precisa ser auditada</b><small>passa pela auditoria antes do pagamento</small></span></label>
+      <label class="eflag"><input type="checkbox" id="eRat"><span><b>Tem rateio</b><small>valor dividido entre empresas ou setores</small></span></label>
+      <label class="w" id="eRatBox" hidden>Como é o rateio<input id="eRatDet" maxlength="200" placeholder="ex.: 50% CearaGPS · 30% Resolve · 20% GRX"></label>
+    </div>
     <label class="w">Conta do plano de contas<input id="ePC" list="pcList" placeholder="digite código ou nome (ex.: 43 ou energia)" autocomplete="off"><small id="ePCInfo" style="color:var(--muted)"></small></label>
     <label class="w">Serviço / produto<input id="eServ" maxlength="200"></label>
     <label class="w">Observação / como pagar<textarea id="eObs" maxlength="400"></textarea></label>
@@ -968,6 +974,14 @@ button.alert{cursor:pointer}button.alert:hover{filter:brightness(.97)}
 @media (max-width:1100px){.hm-grid{grid-template-columns:1fr}}
 @media (max-width:640px){.hm-hero{padding:16px}.hm-hi h2{font-size:20px}.hm-it{grid-template-columns:1fr auto}.hm-tag{grid-column:1/-1;justify-self:start}.hm-v{grid-column:1}.hm-agenda{grid-template-columns:repeat(4,1fr)}}
 body.so-lanc #gsearch,body.so-lanc #health,body.so-lanc .mesbox,body.so-lanc #ctlPagar{display:none!important}
+dialog,dialog *{box-sizing:border-box}dialog{overflow-x:hidden}dialog .fg>*{min-width:0}dialog :is(input,select,textarea){max-width:100%!important;min-width:0!important}
+.eflags{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;grid-column:1/-1;min-width:0}.eflag span{min-width:0}.eflags>label.w{grid-column:1/-1}
+.eflag{display:flex!important;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);cursor:pointer;flex-direction:row!important}
+.eflag input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--brand);flex:0 0 auto}.eflag b{display:block;font-size:13.5px;color:var(--ink)}.eflag small{display:block;font-size:11.5px;color:var(--muted);font-weight:400}
+.eflag:has(input:checked){border-color:var(--brand);background:var(--info-bg)}
+.flagchip{display:inline-block;font-size:10.5px;font-weight:700;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:middle;letter-spacing:.02em}.flagchip.aud{background:#fff1d6;color:#8a5a00}.flagchip.rat{background:#ece6fb;color:#5b3fb0}
+:root[data-theme="dark"] .flagchip.aud{background:#3a2d12;color:#f0c46b}:root[data-theme="dark"] .flagchip.rat{background:#2d2546;color:#c3b2ff}
+@media (max-width:640px){.eflags{grid-template-columns:1fr}}
 .bar .trk i{border-radius:999px}.bar .trk .b{background:#5aa9e6}.bar .trk i+i{margin-left:1px}
 .bar .v{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:500}.bar .v small{color:var(--muted);font-weight:400}
 .legend{margin-bottom:10px}.legend i{border-radius:3px;width:11px;height:11px}
@@ -1192,6 +1206,7 @@ function filtered(){
     if(fProx&&!(st!=="pago"&&l.dia>=dNow&&l.dia<=dNow+7))return false;
     if(fHoje&&!(st!=="pago"&&l.dia===dNow))return false;
     if(fPC&&l.pc!==fPC)return false;
+    {const ff=$("fFlag").value;if(ff==="aud"&&!l.auditar)return false;if(ff==="rat"&&!l.rateio)return false;if(ff==="audrat"&&!(l.auditar&&l.rateio))return false}
     if(q&&!(l.despesa+" "+(l.obs||"")+" "+(l.servico||"")+" "+(l.empresa||"")+" "+(l.pix||"")+" "+(l.responsavel||"")).toLowerCase().includes(q))return false;
     return true;
   }).sort((a,b)=>(a.dia||99)-(b.dia||99)||a.despesa.localeCompare(b.despesa));
@@ -1212,7 +1227,7 @@ function renderTable(){
     h+=`<tr class="${st==="pago"?"pago":""} ${due}" data-id="${esc(l.id)}">
       <td>${st!=="pago"?`<label class="selc"><input type="checkbox" data-sel ${SEL.has(l.id)?"checked":""} ${canWrite?"":"disabled"}></label>`:""}<span class="pill ${st}">${st==="pago"?"Pago":st==="atraso"?"Em atraso":"Pendente"}</span>${due?`<span class="due ${due}">${due==="hoje"?"vence hoje":"vence amanhã"}</span>`:""}${l.dataPagamento?`<span class="sub num">${esc(l.dataPagamento.slice(8,10)+"/"+l.dataPagamento.slice(5,7))}${l.comprovanteId?` · <a href="${esc(FIN.arqUrl(l.comprovanteId))}" target="_blank" rel="noopener" title="${esc(l.comprovanteNome||"comprovante")}">📎 comprovante</a>`:""}</span>`:""}</td>
       <td class="num">${d}${l.parcela?`<span class="sub">${esc(l.parcela)}</span>`:""}</td>
-      <td>${l.pc?`<span class="pcchip" title="${esc((pcGet(l.pc)?.grupo||"")+" · "+(pcGet(l.pc)?.sint||""))}">${esc(l.pc)} · ${esc(pcGet(l.pc)?.conta||"conta removida")}</span><br>`:""}<span class="desp">${esc(l.despesa)}</span>${l.servico?`<span class="sub">${esc(l.servico)}</span>`:""}${l.obs?`<span class="sub">${esc(l.obs)}</span>`:""}</td>
+      <td>${l.pc?`<span class="pcchip" title="${esc((pcGet(l.pc)?.grupo||"")+" · "+(pcGet(l.pc)?.sint||""))}">${esc(l.pc)} · ${esc(pcGet(l.pc)?.conta||"conta removida")}</span><br>`:""}<span class="desp">${esc(l.despesa)}</span>${l.auditar?'<span class="flagchip aud" title="Precisa ser auditada">Auditoria</span>':""}${l.rateio?`<span class="flagchip rat" title="${esc(l.rateioDet||"Tem rateio")}">Rateio</span>`:""}${l.servico?`<span class="sub">${esc(l.servico)}</span>`:""}${l.obs?`<span class="sub">${esc(l.obs)}</span>`:""}</td>
       <td>${l.empresa?`<span class="chip">${esc(l.empresa)}</span>`:""}${l.responsavel?`<span class="chip" title="Responsável">👤 ${esc(l.responsavel)}</span>`:""}${l.banco?`<span class="chip" title="Banco pagador">🏦 ${esc(l.banco)}</span>`:""}<span class="sub">${esc(l.categoria||"")}</span></td>
       <td>${pixHtml(l.pix)}</td>
       <td class="val num"><button class="valbtn ${l.valor==null?"empty":""}" data-act="val" ${canWrite?"":"disabled"}>${l.valor==null?"informar":esc(brl(l.valor))}</button>${uv?`<span class="hint">último: ${esc(brl(uv.valor))} (${esc(ymLabel(uv.mes))}) <button data-act="usar" ${canWrite?"":"disabled"}>usar</button></span>`:""}${st==="pago"&&l.valorPago!=null&&l.valorPago!==l.valor?`<span class="hint">pago: ${esc(brl(l.valorPago))}</span>`:""}</td>
@@ -1256,7 +1271,7 @@ $("tb").addEventListener("click",async ev=>{
   if(b.dataset.act==="pay")return openPay(l);
   if(b.dataset.act==="undo")await write(()=>db.doc("lancamentos/"+l.id).update({status:"pendente",dataPagamento:null,valorPago:null,...stamp()}),"Baixa desfeita");
 });
-let fHoje=false,fPC=null;["fEmp","fCat","fSt","fQ","fResp","fBanco"].forEach(id=>$(id).addEventListener("input",()=>{if(id!=="fQ"){fProx=false;fHoje=false;fPC=null}renderTable()}));
+let fHoje=false,fPC=null;["fEmp","fCat","fSt","fQ","fResp","fBanco","fFlag"].forEach(id=>$(id).addEventListener("input",()=>{if(id!=="fQ"){fProx=false;fHoje=false;fPC=null}renderTable()}));
 $("btnPagarTodos").onclick=async()=>{
   const rows=filtered().filter(l=>l.status!=="pago");if(!rows.length)return;
   if(!await ask(`Marcar ${rows.length} contas como pagas hoje (${isoToday().split("-").reverse().join("/")})?`))return;
@@ -1429,6 +1444,7 @@ function pcParse(v){v=String(v||"").trim();if(!v)return null;const m=v.match(/^(
 function pcFillList(){const el=$("pcList");if(el.dataset.n==String(PC.length)&&el.dataset.v===(cfgPC?._em||""))return;el.innerHTML=PC.map(c=>`<option value="${esc(pcLabel(c.cod))}">${esc(c.grupo)}</option>`).join("");el.dataset.n=String(PC.length);el.dataset.v=cfgPC?._em||""}
 function pcInfo(){const c=pcGet(pcParse($("ePC").value));$("ePCInfo").textContent=c?`${c.tipo==="R"?"Receita":"Despesa"} · ${c.grupo} · ${c.cs} ${c.sint}${c.an?"":" · não soma na análise"}`:($("ePC").value.trim()?"Escolha uma opção da lista":"")}
 $("ePC").addEventListener("input",pcInfo);
+$("eRat").addEventListener("change",()=>{$("eRatBox").hidden=!$("eRat").checked;if($("eRat").checked)$("eRatDet").focus()});
 function pcRowsMes(){return lanc.filter(l=>l.mes===mesSel)}
 function renderPC(){
   const mesRows=pcRowsMes();const uso={};for(const l of mesRows){if(!l.pc)continue;const u=uso[l.pc]=uso[l.pc]||{n:0,t:0};u.n++;u.t+=l.valor||0}
@@ -1772,7 +1788,7 @@ function renderCad(){
   $("cCnt").textContent=rows.length+" contas · "+cad.filter(c=>c.ativa).length+" ativas";
   $("tbCad").innerHTML=rows.map(c=>`<tr class="${c.ativa?"":"inativa"}" data-id="${esc(c.id)}">
     <td>${c.ativa?'<span class="pill pago">ativa</span>':'<span class="pill atraso">inativa</span>'}</td><td class="num">${c.dia||"—"}<span class="sub">${esc(c.frequencia||"mensal")}</span></td>
-    <td>${c.pc?`<span class="pcchip">${esc(c.pc)} · ${esc(pcGet(c.pc)?.conta||"conta removida")}</span><br>`:""}<span class="desp">${esc(c.despesa)}</span>${c.servico?`<span class="sub">${esc(c.servico)}</span>`:""}${c.obs?`<span class="sub">${esc(c.obs)}</span>`:""}</td>
+    <td>${c.pc?`<span class="pcchip">${esc(c.pc)} · ${esc(pcGet(c.pc)?.conta||"conta removida")}</span><br>`:""}<span class="desp">${esc(c.despesa)}</span>${c.auditar?'<span class="flagchip aud">Auditoria</span>':""}${c.rateio?`<span class="flagchip rat" title="${esc(c.rateioDet||"Tem rateio")}">Rateio</span>`:""}${c.servico?`<span class="sub">${esc(c.servico)}</span>`:""}${c.obs?`<span class="sub">${esc(c.obs)}</span>`:""}</td>
     <td>${c.empresa?`<span class="chip">${esc(c.empresa)}</span>`:""}${c.responsavel?`<span class="chip">👤 ${esc(c.responsavel)}</span>`:""}${c.banco?`<span class="chip">🏦 ${esc(c.banco)}</span>`:""}<span class="sub">${esc(c.categoria||"")}</span></td>
     <td>${pixHtml(c.pix)}</td>
     <td class="val num">${c.valorPadrao==null?'<span class="sub">variável</span>':esc(brl(c.valorPadrao))}</td>
@@ -1813,6 +1829,7 @@ function openDlg(mode,obj){
   $("eSt").value=obj?.status||"pendente";$("eAtiva").value=obj?(obj.ativa?"1":"0"):"1";$("eFreq").value=obj?.frequencia||"mensal";
   $("eServ").value=obj?.servico||"";$("eObs").value=obj?.obs||"";
   pcFillList();$("ePC").value=obj?.pc?pcLabel(obj.pc):"";pcInfo();
+  $("eAud").checked=!!obj?.auditar;$("eRat").checked=!!obj?.rateio;$("eRatDet").value=obj?.rateioDet||"";$("eRatBox").hidden=!$("eRat").checked;
   $("lStatus").style.display=mode==="lanc"?"":"none";$("lAtiva").style.display=mode==="conta"?"":"none";$("lFreq").style.display=mode==="conta"?"":"none";
   $("eDel").style.display=obj&&canWrite?"":"none";$("eSave").disabled=!canWrite;
   $("dlg").showModal();
@@ -1822,7 +1839,7 @@ $("frm").onsubmit=async ev=>{
   ev.preventDefault();
   const v=$("eVal").value===""?null:Math.round(parseFloat($("eVal").value)*100)/100;
   const pcv=pcParse($("ePC").value);if($("ePC").value.trim()&&!pcv){toast("Escolha uma conta da lista do plano de contas");$("ePC").focus();return}
-  const base={pc:pcv,despesa:$("eDesp").value.trim(),empresa:$("eEmp").value,categoria:$("eCat").value,dia:$("eDia").value===""?null:+$("eDia").value,servico:$("eServ").value.trim(),obs:$("eObs").value.trim(),responsavel:$("eResp").value.trim(),banco:$("eBanco").value,pix:$("ePix").value.trim()};
+  const base={auditar:$("eAud").checked,rateio:$("eRat").checked,rateioDet:$("eRat").checked?$("eRatDet").value.trim():"",pc:pcv,despesa:$("eDesp").value.trim(),empresa:$("eEmp").value,categoria:$("eCat").value,dia:$("eDia").value===""?null:+$("eDia").value,servico:$("eServ").value.trim(),obs:$("eObs").value.trim(),responsavel:$("eResp").value.trim(),banco:$("eBanco").value,pix:$("ePix").value.trim()};
   if(!base.despesa)return;
   if(dlgMode==="lanc"){
     const st=$("eSt").value;
@@ -1845,7 +1862,7 @@ function ask(msg){return new Promise(res=>{const d=document.createElement("dialo
 // ---------- gerar mês ----------
 function planejar(ym){
   const have=new Set(lanc.filter(l=>l.mes===ym).map(l=>l.id));const out=[];
-  const mk=(c,id,dia,parcela)=>{if(have.has(id))return;out.push({id,data:{contaId:c.id,mes:ym,despesa:c.despesa,empresa:c.empresa||"",categoria:c.categoria||"OUTROS",dia:dia??null,valor:c.valorPadrao??null,status:"pendente",dataPagamento:null,servico:c.servico||"",obs:c.obs||"",responsavel:c.responsavel||"",banco:c.banco||"",pix:c.pix||"",parcela:parcela||null,pc:c.pc||null}})};
+  const mk=(c,id,dia,parcela)=>{if(have.has(id))return;out.push({id,data:{contaId:c.id,mes:ym,despesa:c.despesa,empresa:c.empresa||"",categoria:c.categoria||"OUTROS",dia:dia??null,valor:c.valorPadrao??null,status:"pendente",dataPagamento:null,servico:c.servico||"",obs:c.obs||"",responsavel:c.responsavel||"",banco:c.banco||"",pix:c.pix||"",parcela:parcela||null,pc:c.pc||null,auditar:!!c.auditar,rateio:!!c.rateio,rateioDet:c.rateioDet||""}})};
   for(const c of cad.filter(c=>c.ativa)){
     const f=c.frequencia||"mensal",ld=lastDay(ym);
     if(f==="quinzenal"){const d1=c.dia||5;const d2=Math.min(d1+15,ld);mk(c,ym+"-"+c.id,d1,"1ª quinzena");mk(c,ym+"-"+c.id+"-p2",d2,"2ª quinzena")}
@@ -1864,10 +1881,10 @@ $("btnGerar").onclick=async()=>{
 // ---------- header ----------
 $("btnNovo").onclick=()=>openDlg("lanc",null);
 $("btnCsv").onclick=async()=>{
-  const rows=tab==="cad"?[]:filtered();const head=["mes","status","dia","parcela","despesa","empresa","categoria","plano_cod","plano_conta","plano_grupo","responsavel","banco","pix","valor","valor_pago","data_pagamento","comprovante","servico","observacao"];
+  const rows=tab==="cad"?[]:filtered();const head=["mes","status","dia","parcela","despesa","empresa","categoria","auditar","rateio","rateio_detalhe","plano_cod","plano_conta","plano_grupo","responsavel","banco","pix","valor","valor_pago","data_pagamento","comprovante","servico","observacao"];
   const cell=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
   const num=v=>v==null?"":String(v).replace(".",",");
-  const csv=[head.join(";")].concat(rows.map(l=>[l.mes,stOf(l,mesSel),l.dia,l.parcela,l.despesa,l.empresa,l.categoria,l.pc||"",pcGet(l.pc)?.conta||"",pcGet(l.pc)?.grupo||"",l.responsavel,l.banco,l.pix,num(l.valor),num(l.valorPago),l.dataPagamento,l.comprovanteId?location.origin+FIN.arqUrl(l.comprovanteId):"",l.servico,l.obs].map(cell).join(";"))).join("\n");
+  const csv=[head.join(";")].concat(rows.map(l=>[l.mes,stOf(l,mesSel),l.dia,l.parcela,l.despesa,l.empresa,l.categoria,l.auditar?"sim":"não",l.rateio?"sim":"não",l.rateioDet||"",l.pc||"",pcGet(l.pc)?.conta||"",pcGet(l.pc)?.grupo||"",l.responsavel,l.banco,l.pix,num(l.valor),num(l.valorPago),l.dataPagamento,l.comprovanteId?location.origin+FIN.arqUrl(l.comprovanteId):"",l.servico,l.obs].map(cell).join(";"))).join("\n");
   try{await navigator.clipboard.writeText(csv);toast(rows.length+" linhas copiadas (CSV, separador ;)")}catch(e){const d=document.createElement("dialog");d.innerHTML=`<form method="dialog" style="padding:18px"><p>Copie o texto abaixo:</p><textarea style="width:100%;height:220px">${esc(csv)}</textarea><div class="fa"><button class="btn primary">Fechar</button></div></form>`;document.body.appendChild(d);d.onclose=()=>d.remove();d.showModal()}
 };
 let mod="inicio";
