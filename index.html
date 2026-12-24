@@ -29,7 +29,7 @@ button{cursor:pointer}:focus-visible{outline:2px solid var(--accent);outline-off
 .pm-prio{font-size:11px;font-weight:600}.pm-prio.Alta{color:#b42318}.pm-prio.Média{color:#9a5b00}.pm-prio.Baixa{color:var(--muted)}
 .pm-head-r{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
 .pm-modo{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--bg)}.pm-modo button{border:0;background:transparent;border-radius:999px;padding:6px 14px;font:600 13px inherit;color:var(--muted);cursor:pointer}.pm-modo button.on{background:var(--accent);color:#fff}
-.pm-kan{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(240px,1fr));gap:12px;overflow-x:auto;align-items:start}
+.pm-kan{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(210px,1fr));gap:12px;overflow-x:auto;align-items:start}
 .pm-col{background:var(--bg);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;min-height:200px;max-height:calc(100vh - 230px)}
 .pm-col h3{margin:0;padding:10px 12px;font:600 13px/1.3 var(--display);display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);border-top:4px solid var(--c,#004a84);border-radius:12px 12px 0 0}
 .pm-col h3 .n{margin-left:auto;background:var(--panel);border:1px solid var(--line);border-radius:999px;font-size:12px;padding:0 8px;color:var(--muted)}
@@ -42,6 +42,13 @@ button{cursor:pointer}:focus-visible{outline:2px solid var(--accent);outline-off
 .pm-cd .mv{display:none;margin-top:6px;width:100%}
 @media (max-width:760px){.pm-head{flex-direction:column;align-items:flex-start!important}.pm-head-r{justify-content:flex-start}.pm-modo button{white-space:nowrap}}@media (hover:none),(max-width:760px){.pm-cd .mv{display:block}.pm-kan{grid-template-columns:repeat(var(--cols,4),minmax(260px,82vw))}}
 .pm-cd.fim{opacity:.6}.pm-cd .x{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.35}.pm-cd .x b{color:var(--text)}.pm-kan.grid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}.pm-kan.grid .pm-cd{cursor:default}
+.kb-modo{flex:0 0 auto}.kb-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+.pm-cd .kv{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.pm-cd .kv .v{font-weight:700;white-space:nowrap}
+.pm-cd .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.pm-cd .acts button{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:3px 9px;font-size:12px;cursor:pointer}.pm-cd .acts .pay{background:var(--ok);border-color:var(--ok);color:#fff}
+.pm-col .tot{display:block;font:500 11px/1.2 inherit;color:var(--muted);margin-top:2px}.pm-col h3 .hx{display:flex;flex-direction:column}
+.pm-cd .chk{border:1px solid var(--line);background:var(--panel);border-radius:6px;width:22px;height:22px;line-height:18px;text-align:center;cursor:pointer;flex:0 0 auto;font-size:13px}.pm-cd.fim .chk{background:var(--ok);border-color:var(--ok);color:#fff}
+.pm-cd .prog2{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:6px 0 4px}.pm-cd .prog2 i{display:block;height:100%;background:var(--ok)}
+.kb-more{font-size:12px;color:var(--muted);padding:4px 6px}
 #pmTb td{vertical-align:top}#pmTb td.act{width:96px}#pmTb td.act button{display:block;width:100%;margin:0 0 4px}#pmTb td:nth-child(8){min-width:90px}#pmTb .dem{min-width:260px;max-width:420px;white-space:normal}
 .pm-bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;display:flex;min-width:120px}.pm-bar i{display:block;height:100%}
 :root[data-theme="dark"] .pm-sit.atr{background:#4a1d1d;color:#ffb4ab}:root[data-theme="dark"] .pm-sit.v7{background:#4a3410;color:#ffd08a}:root[data-theme="dark"] .pm-sit.np{background:#12324f;color:#9fcaf5}:root[data-theme="dark"] .pm-sit.ok{background:#173d26;color:#93e0ad}
@@ -200,11 +207,13 @@ main{width:100%;max-width:1400px;margin:0 auto;padding:16px 20px 40px}
     <select id="rxOp" aria-label="Operador"></select>
     <select id="rxSt" aria-label="Situação"><option value="">Todas as situações</option><option value="aconf">A conferir</option><option value="abaixar">Conferido, a baixar</option><option value="ok">Conferido e baixado</option><option value="prob">Com problema</option><option value="semvalor">Sem valor</option></select>
     <input id="rxQ" type="search" placeholder="Buscar titular, pagador, CPF, código…" aria-label="Buscar" style="flex:1 1 200px">
+    <div class="pm-modo kb-modo" data-kb="rx" role="group" aria-label="Modo de visualização"><button data-m="lista" class="on">☰ Lista</button><button data-m="quadro">▦ Quadro</button></div>
     <span class="cnt" id="rxCnt"></span>
     <button class="btn primary" id="rxConfSel" hidden>Conferir selecionados</button><button class="btn primary" id="rxBaixSel" hidden>Baixar selecionados</button>
     <button class="btn" id="rxCsv">Copiar CSV</button><button class="btn" id="rxPdf">PDF</button><button class="btn primary" id="rxNovo">+ Recebimento</button>
   </div>
   <div class="wrap"><table id="rxTbl" style="min-width:1080px"><thead><tr><th><label class="selc"><input type="checkbox" id="rxAll"></label>Situação</th><th>Data</th><th>Tipo</th><th>Titular do contrato</th><th>Pagador / conta PIX</th><th>Competência</th><th>Banco</th><th class="n">Valor</th><th>Operador</th><th></th></tr></thead><tbody id="rxBody"></tbody></table></div>
+  <div class="pm-kan" id="kb-rx" hidden></div>
   <p class="note" style="margin-top:8px" id="rxNota"></p>
 </section>
 <section class="view" id="view-rxrel" role="tabpanel">
@@ -219,8 +228,9 @@ main{width:100%;max-width:1400px;margin:0 auto;padding:16px 20px 40px}
 </section>
 <section class="view" id="view-rxcb" role="tabpanel">
   <div class="tiles" id="cbTiles"></div>
-  <div class="filters"><input id="cbQ" type="search" placeholder="Buscar titular, código, cartão…" style="flex:1 1 220px"><select id="cbSt"><option value="">Todos</option><option value="aberto">Em tratativa</option><option value="ok">Resolvido</option></select><span class="cnt" id="cbCnt"></span><button class="btn" id="cbCsv">Copiar CSV</button><button class="btn primary" id="cbNovo">+ Chargeback</button></div>
+  <div class="filters"><div class="pm-modo kb-modo" data-kb="rxcb" role="group" aria-label="Modo de visualização"><button data-m="lista" class="on">☰ Lista</button><button data-m="quadro">▦ Quadro</button></div><input id="cbQ" type="search" placeholder="Buscar titular, código, cartão…" style="flex:1 1 220px"><select id="cbSt"><option value="">Todos</option><option value="aberto">Em tratativa</option><option value="ok">Resolvido</option></select><span class="cnt" id="cbCnt"></span><button class="btn" id="cbCsv">Copiar CSV</button><button class="btn primary" id="cbNovo">+ Chargeback</button></div>
   <div class="wrap"><table style="min-width:980px"><thead><tr><th>Cód.</th><th>Titular do contrato</th><th>Transação</th><th>Chargeback</th><th>Cartão</th><th class="n">Valor</th><th>Tratativa</th><th>Status</th><th></th></tr></thead><tbody id="cbBody"></tbody></table></div>
+  <div class="pm-kan" id="kb-rxcb" hidden></div>
 </section>
 <dialog id="dlgRx" style="width:min(760px,96vw)"><form id="frmRx" method="dialog">
   <h2 id="rxT">Recebimento</h2>
@@ -271,9 +281,11 @@ main{width:100%;max-width:1400px;margin:0 auto;padding:16px 20px 40px}
     <select id="eqPer" aria-label="Período"><option value="d">Hoje</option><option value="s">Esta semana</option><option value="m">Este mês</option></select>
     <select id="eqFreq" aria-label="Frequência"><option value="">Todas as frequências</option><option value="d">Diárias</option><option value="s">Semanais</option><option value="m">Mensais</option><option value="e">Eventuais</option></select>
     <select id="eqPrio" aria-label="Prioridade"><option value="">Todas as prioridades</option><option value="alta">Alta</option><option value="media">Média</option><option value="baixa">Baixa</option></select>
+    <div class="pm-modo kb-modo" data-kb="equipe" role="group" aria-label="Modo de visualização"><button data-m="lista" class="on">☰ Lista</button><button data-m="quadro">▦ Quadro</button></div>
     <span class="note" id="eqPerLbl" style="margin:0"></span>
     <span style="flex:1"></span><button class="btn" id="eqPdf">PDF das funções</button><button class="btn primary" id="eqNovo" hidden>+ Colaborador</button></div>
   <div class="eqgrid" id="eqGrid"></div>
+  <div class="pm-kan" id="kb-equipe" hidden></div>
   <p class="note" style="margin-top:10px">Cada colaborador marca as demandas concluídas: diárias valem para o dia, semanais para a semana, mensais e eventuais para o mês. A marcação fica registrada com nome e horário. Só administradores editam funções e demandas.</p>
 </section>
 <dialog id="dlgEq" style="width:min(1040px,96vw)"><form id="frmEq" method="dialog">
@@ -319,6 +331,7 @@ main{width:100%;max-width:1400px;margin:0 auto;padding:16px 20px 40px}
     <select id="fSt" aria-label="Status"><option value="">Todos os status</option><option value="pendente">Pendentes</option><option value="atraso">Em atraso</option><option value="pago">Pagos</option><option value="semvalor">Sem valor</option></select>
     <input id="fQ" type="search" placeholder="Buscar despesa, observação, PIX…" aria-label="Buscar">
     <select id="fSave" aria-label="Filtros salvos" title="Filtros salvos neste aparelho"><option value="">★ Filtros salvos</option></select><button class="btn" id="btnSalvarFiltro" title="Salvar a combinação de filtros atual">Salvar filtro</button><button class="btn" id="btnApagarFiltro" title="Apagar o filtro salvo selecionado" hidden>✕</button>
+    <div class="pm-modo kb-modo" data-kb="mes" role="group" aria-label="Modo de visualização"><button data-m="lista" class="on">☰ Lista</button><button data-m="quadro">▦ Quadro</button></div>
     <span class="cnt" id="cnt"></span>
     <button class="btn primary" id="btnPagarSel" hidden>Pagar selecionadas</button>
     <button class="btn" id="btnUltimo" title="Preenche as contas filtradas sem valor com o último valor pago em meses anteriores">Usar último valor</button>
@@ -352,6 +365,7 @@ td.val{text-align:right;white-space:nowrap}
 .empty{padding:40px;text-align:center;color:var(--muted)}
 </style>
   <div class="wrap"><table id="tbl"><thead><tr><th><label class="selc" title="Selecionar todas as pendentes filtradas"><input type="checkbox" id="selAll"></label>Status</th><th>Dia</th><th>Despesa</th><th>Empresa · Resp. · Banco</th><th>PIX</th><th style="text-align:right">Valor (R$)</th><th></th></tr></thead><tbody id="tb"><tr><td colspan="7" class="empty">Carregando…</td></tr></tbody></table></div>
+  <div class="pm-kan" id="kb-mes" hidden></div>
 </section>
 
 <style>
@@ -645,13 +659,15 @@ td.val{text-align:right;white-space:nowrap}
       <select id="psAno"></select>
       <select id="psEmp"><option value="">Todas as empresas</option><option>CEARAGPS</option><option>RESOLVE</option><option>RASTREIO BRASIL</option></select>
       <select id="psSit"><option value="">Todas as situações</option><option value="pago">Pagos</option><option value="aberto">Em aberto</option><option value="doc">Documentação pendente</option></select>
+      <div class="pm-modo kb-modo" data-kb="plus" role="group" aria-label="Modo de visualização"><button data-m="lista" class="on">☰ Lista</button><button data-m="quadro">▦ Quadro</button></div>
       <span class="cnt" id="psCnt"></span>
       <button class="btn" id="psCampos">Campos personalizados</button>
       <button class="btn" id="psCsv">Copiar CSV</button>
       <button class="btn" id="psPdf">Gerar PDF</button>
       <button class="btn primary" id="psNovo">+ Novo sinistro</button>
     </div>
-    <div style="overflow-x:auto"><table class="mini mov" id="psTb"></table></div>
+    <div style="overflow-x:auto" id="psTbWrap"><table class="mini mov" id="psTb"></table></div>
+    <div class="pm-kan" id="kb-plus" hidden></div>
     <p class="note" id="psNotas"></p>
   </div>
 </section>
@@ -807,6 +823,8 @@ td.val{text-align:right;white-space:nowrap}
 
 <section class="view" id="view-fcont" role="tabpanel">
   <div class="tiles" id="fcTiles"></div>
+  <div class="kb-bar"><div class="pm-modo kb-modo" data-kb="fcont" role="group" aria-label="Modo de visualização"><button data-m="lista" class="on">☰ Lista</button><button data-m="quadro">▦ Quadro</button></div><span class="note" style="margin:0">Quadro: cada empresa é um cartão, na coluna da etapa em que está o fechamento do mês.</span></div>
+  <div class="pm-kan" id="kb-fcont" hidden></div>
   <div class="grid2">
     <div class="card"><h2>Empresas<small id="fcMesLbl"></small></h2><div id="fcEmpresas" class="chk"></div><div class="fa"><button class="btn" id="fcNovaEmp">+ Empresa</button><button class="btn" id="fcPadrao" title="Editar os pontos padrão aplicados às empresas sem checklist próprio">Pontos padrão</button></div></div>
     <div class="card" style="grid-column:span 1"><h2 id="fcTitulo">Selecione uma empresa</h2><p class="note" id="fcSub"></p><div id="fcItens" class="chk"></div>
@@ -1285,6 +1303,7 @@ function renderTable(){
   $("cnt").textContent=rows.length+" de "+lanc.filter(l=>l.mes===mesSel).length+" · "+brl(rows.reduce((a,l)=>a+(l.valor||0),0));
   $("btnPagarTodos").disabled=!canWrite||!rows.some(l=>l.status!=="pago");
   $("btnUltimo").disabled=!canWrite||!rows.some(l=>l.valor==null&&ultimoValor(l));
+  if(kbIs("mes")){kbMes(rows);return}else kbHide("mes");
   if(!rows.length){tb.innerHTML='<tr><td colspan="7" class="empty">Nenhuma conta com esses filtros.</td></tr>';return}
   let h="",lastDayLbl=null;
   for(const l of rows){
@@ -1611,6 +1630,7 @@ function renderEquipe(){
   $("eqTiles").innerHTML=`<div class="tile acc"><div class="l">Colaboradores</div><div class="v num">${P.length}</div><div class="s">${P.reduce((a,p)=>a+p.dem.length,0)} demandas cadastradas</div></div>
    <div class="tile ${tot&&feito===tot?"ok":"warn"}"><div class="l">Concluídas · ${per==="d"?"hoje":per==="s"?"semana":"mês"}</div><div class="v num">${feito} de ${tot}</div><div class="s">${tot?Math.round(feito/tot*100):0}% da equipe</div></div>`+
    prog.map(x=>`<div class="tile ${x.n&&x.f===x.n?"ok":x.f?"warn":"bad"}"><div class="l">${esc(x.p.nome)}</div><div class="v num">${x.n?Math.round(x.f/x.n*100):0}%</div><div class="s">${x.f} de ${x.n} · ${esc(x.p.cargo)}</div></div>`).join("");
+  if(kbIs("equipe")){kbEquipe(P,fq,pr,adm,doPer);return}else kbHide("equipe");
   const item=(p,x)=>{const ok=eqDone(p.id,x);const tags=[x.prazo&&`<span class="eqtag">⏱ ${esc(x.prazo)}</span>`,x.prio&&x.prio!=="media"&&`<span class="eqtag ${x.prio}">${PRIO[x.prio]}</span>`,x.tempo&&`<span class="eqtag">≈ ${esc(x.tempo)}</span>`].filter(Boolean).join("");
     return`<div class="eqit ${ok?"ok":""}"><input type="checkbox" data-p="${esc(p.id)}" data-d="${esc(x.id)}" data-f="${x.freq}" ${ok?"checked":""} ${canWrite?"":"disabled"} aria-label="Concluída"><div><span class="t">${esc(x.t)}</span>${tags?`<div class="eqtags">${tags}</div>`:""}${ok&&ok!=="✓"?`<small class="by">✓ ${esc(ok)}</small>`:""}${x.como?`<details><summary>Como fazer</summary>${esc(x.como)}</details>`:""}</div>${x.tab&&EQ_TAB[x.tab]?`<button type="button" class="eqgo" data-tab="${x.tab}">${esc(EQ_TAB[x.tab])} ›</button>`:"<span></span>"}</div>`};
   const blk=(p,f)=>{const it=p.dem.filter(x=>x.freq===f&&(!pr||x.prio===pr));if(!it.length)return"";const n=it.filter(x=>eqDone(p.id,x)).length;
@@ -1708,6 +1728,7 @@ function renderRx(){rxFillSel();const L=LANC();const base=rxFiltered(true),rows=
   $("rxTiles").querySelectorAll("[data-st]").forEach(t=>t.onclick=()=>{$("rxSt").value=t.dataset.st;renderRx()});
   const sv=base.filter(x=>x.valor==null).length;$("rxAlerts").innerHTML=sv?`<button class="alert warn" data-f="semvalor"><b>${sv}</b> lançamentos sem valor — ver</button>`:"";$("rxAlerts").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("rxSt").value="semvalor";renderRx()});
   $("rxCnt").textContent=rows.length+" lançamentos · "+brl0(sum(rows));
+  if(kbIs("rx")){kbRx(rows,L);return}else kbHide("rx");
   const lim=600;let h="",lastD=null;const adm=pode("admin");
   for(const x of rows.slice(0,lim)){if(x.data!==lastD){lastD=x.data;const dd=rows.filter(y=>y.data===x.data);h+=`<tr class="day"><td colspan="7">${x.data?fmtD(x.data):"Sem data"} · ${dd.length} lançamentos</td><td class="n num" style="text-transform:none">${esc(brl0(sum(dd)))}</td><td colspan="2"></td></tr>`}
     const sit=rxSit(x);const [lb,cl]=RX_SIT[sit];
@@ -1783,6 +1804,7 @@ function renderRxCb(){const sum=a=>a.reduce((t,x)=>t+(x.valor||0),0);const q=gNo
   const band={};cbs.forEach(x=>band[x.bandeira||"—"]=(band[x.bandeira||"—"]||0)+1);
   $("cbTiles").innerHTML=`<div class="tile bad"><div class="l">Valor em chargeback</div><div class="v num">${esc(brl(sum(cbs)))}</div><div class="s">${cbs.length} ocorrências</div></div><div class="tile ${cbs.filter(x=>!cbOk(x)).length?"warn":"ok"}"><div class="l">Sem status de resolvido</div><div class="v num">${cbs.filter(x=>!cbOk(x)).length}</div><div class="s">${esc(brl0(sum(cbs.filter(x=>!cbOk(x)))))}</div></div><div class="tile acc"><div class="l">Por bandeira</div><div class="v num" style="font-size:16px">${Object.entries(band).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>esc(k)+" "+v).join(" · ")}</div><div class="s">quantidade</div></div>`;
   $("cbCnt").textContent=rows.length+" chargebacks";
+  if(kbIs("rxcb")){kbCb(rows);return}else kbHide("rxcb");
   $("cbBody").innerHTML=rows.map(x=>`<tr data-id="${esc(x.id)}"><td class="num">${esc(x.cod||"")}</td><td><b>${esc(x.titular||"")}</b></td><td class="num">${x.dtTrans?fmtD(x.dtTrans):"—"}</td><td class="num">${x.dtCb?fmtD(x.dtCb):"—"}</td><td>${esc(x.cartao||"")}<span class="sub">${esc([x.bandeira,x.autorizacao&&"aut. "+x.autorizacao].filter(Boolean).join(" · "))}</span></td><td class="n num">${x.valor==null?"—":esc(brl(x.valor))}</td><td style="max-width:360px;font-size:12.5px">${esc(x.tratativa||"")}</td><td>${x.status?`<span class="pill ${cbOk(x)?"pago":"pendente"}">${esc(x.status)}</span>`:'<span class="pill pendente">Em tratativa</span>'}</td><td class="act"><button data-act="edit">${canWrite?"Editar":"Ver"}</button></td></tr>`).join("")||'<tr><td colspan="9" class="empty">Nenhum chargeback.</td></tr>'}
 ["cbQ","cbSt"].forEach(id=>$(id).addEventListener("input",renderRxCb));
 let cbEdit=null;
@@ -2286,6 +2308,7 @@ function renderFcont(){
   const concl=ativas.filter(e=>progresso(ym,e).concluido).length;const atr=ativas.reduce((a,e)=>a+progresso(ym,e).atrasados,0);
   const pctG=ativas.length?Math.round(ativas.reduce((a,e)=>a+progresso(ym,e).pct,0)/ativas.length):0;
   $("fcTiles").innerHTML=`<div class="tile acc"><div class="l">Fechamento · ${esc(ymLabel(ym))}</div><div class="v num">${pctG}%</div><div class="s">média das ${ativas.length} empresas</div></div><div class="tile ok"><div class="l">Empresas concluídas</div><div class="v num">${concl}/${ativas.length}</div></div><div class="tile bad"><div class="l">Pontos fora do prazo</div><div class="v num">${atr}</div><div class="s">pendentes após o dia limite</div></div>`;
+  if(kbIs("fcont")){kbFcont(ativas,ym);return}else kbHide("fcont");
   $("fcEmpresas").innerHTML=ativas.map(e=>{const p=progresso(ym,e);return`<div class="it empcard ${p.concluido?"ok":""} ${fcEmpSel===e.id?"sel":""}" data-id="${esc(e.id)}"><span>${p.concluido?"✔":""}</span><div><b>${esc(e.apelido||e.nome)}</b><span class="meta" style="display:block">${esc(e.nome)}</span><div class="prog" style="margin-top:6px"><i style="width:${p.pct}%"></i></div><span class="meta">${p.feitos}/${p.total} pontos${p.atrasados?` · <span style="color:var(--bad)">${p.atrasados} fora do prazo</span>`:""}</span></div><span class="num" style="font-weight:600">${p.pct}%</span></div>`}).join("")||'<p class="note">Nenhuma empresa ativa.</p>';
   const e=empresas.find(x=>x.id===fcEmpSel);
   $("fcRodape").hidden=!e;$("fcAcoes").hidden=!e;
@@ -2655,6 +2678,7 @@ function renderPlus(){
   const pagos=rows.filter(psPago),abertos=rows.filter(e=>!psPago(e));const soma=l=>l.reduce((a,e)=>a+(Number(e.valorReceber)||0),0);
   $("psTiles").innerHTML=`<div class="tile acc"><div class="l">Sinistros${$("psAno").value?" · "+esc($("psAno").value):""}</div><div class="v num">${rows.length}</div><div class="s">${all.length} no total</div></div><div class="tile ok"><div class="l">Pagos</div><div class="v num">${pagos.length}</div><div class="s">${esc(brl0(soma(pagos)))} indenizados</div></div><div class="tile ${abertos.length?"warn":"ok"}"><div class="l">Em aberto</div><div class="v num">${abertos.length}</div><div class="s">${esc(brl0(soma(abertos)))} a pagar</div></div><div class="tile ${rows.filter(psDocPend).length?"bad":"ok"}"><div class="l">Documentação pendente</div><div class="v num">${rows.filter(psDocPend).length}</div><div class="s">aguardando / pendente</div></div>`;
   $("psCnt").textContent=rows.length+" de "+all.length;
+  if(kbIs("plus")){kbPlus(rows);return}else kbHide("plus");
   $("psTb").innerHTML=`<tr><th>Ano</th><th>Cliente</th><th>Placa</th><th>Sinistro</th><th>Sindicância</th><th>Documentação</th><th>Veículo</th><th>Plano</th><th class="n">FIPE</th><th class="n">Cobertura</th><th class="n">A receber</th><th>Pagamento</th><th>Situação</th>${cp.map(c=>`<th>${esc(c.label)}</th>`).join("")}<th></th></tr>`+
     (rows.map(e=>{const open=psAberto===e.id;const pg=psPago(e);return`<tr data-id="${esc(e.id)}"${open?' style="background:var(--info-bg)"':""}><td class="num">${esc(e.ano||"")}</td><td><b>${esc(e.cliente)}</b>${e.empresa?`<br><span class="chip">${esc(e.empresa)}</span>`:""}</td><td class="num">${esc(e.placa||"")}</td><td class="num">${esc(fmtD(e.dataSinistro)||"")}</td><td>${esc(e.sindicancia||"")}</td><td><span class="${psDocPend(e)?"out":""}">${esc(e.documentacao||"")}</span></td><td>${esc(e.statusVeiculo||"")}</td><td>${esc(e.plano||"")}</td><td class="n num">${e.fipe!=null?esc(brl(e.fipe)):""}</td><td class="n num">${e.cobertura!=null?esc(brl(e.cobertura)):""}</td><td class="n num"><b>${e.valorReceber!=null?esc(brl(e.valorReceber)):""}</b></td><td class="num">${e.dataPagamento?fmtD(e.dataPagamento):e.previsaoPagamento?"prev. "+fmtD(e.previsaoPagamento):""}</td><td><span class="${pg?"in":"out"}">${esc(e.situacao||(pg?"PAGO":"—"))}</span></td>${cp.map(c=>`<td>${esc(psExtraVal(e,c))}</td>`).join("")}<td class="act"><button data-act="ver">${open?"Fechar":"Detalhes"}</button> <button data-act="edit">Editar</button></td></tr>`+
     (open?`<tr><td colspan="${14+cp.length}" style="padding:10px 14px;background:var(--info-bg)"><div class="fg" style="font-size:13px"><div><b>RENAVAM/chassi:</b> ${esc(e.renavam||"—")} · <b>Empresa:</b> ${esc(e.empresa||"—")}</div><div><b>Chave reserva:</b> ${esc(e.chaveReserva||"—")}${e.chaveEntregue?" · "+esc(e.chaveEntregue):""}</div><div><b>Data de contato:</b> ${esc(fmtD(e.dataContato)||"—")}</div><div><b>Histórico financeiro:</b> ${esc(e.historicoFinanceiro||"—")}</div><div class="w"><b>Cálculo:</b> cobertura ${esc(brl(e.cobertura||0))} − taxa part. ${esc(brl(e.taxaParticipacao||0))} − parcelas ${esc(brl(e.parcelasAbertas||0))} − rastreador ${esc(brl(e.rastreador||0))} − multas ${esc(brl(e.multas||0))} − IPVA ${esc(brl(e.ipva||0))} − boleto financ. ${esc(brl(e.boletoFinanciamento||0))} = <b>${esc(brl((e.cobertura||0)-psDed(e)))}</b>${Math.abs(((e.cobertura||0)-psDed(e))-(Number(e.valorReceber)||0))>0.05?` <span class="chip" style="color:var(--bad)">registrado: ${esc(brl(e.valorReceber||0))}</span>`:""}</div>${PS_CAMPOS().filter(c=>!c.naTabela).map(c=>`<div><b>${esc(c.label)}:</b> ${esc(psExtraVal(e,c)||"—")}</div>`).join("")}<div class="w"><b>Observações:</b> ${esc(e.obs||"—")}</div><div class="w"><b>Anexos (${(e.anexos||[]).length}):</b><div class="chips" style="margin-top:4px">${(e.anexos||[]).map((a,i)=>`<span class="chip"><a href="${esc(FIN.arqUrl(a.id))}" target="_blank" rel="noopener" title="${esc((a.por||"")+(a.em?" · "+fmtD(a.em.slice(0,10)):""))}">📎 ${esc(a.nome)}</a> <button type="button" data-act="anexo-rm" data-i="${i}" title="Remover anexo" style="border:0;background:none;cursor:pointer;color:var(--bad)">×</button></span>`).join("")}<label class="btn" style="cursor:pointer;font-size:12px;padding:3px 10px">+ Anexar arquivos<input type="file" multiple hidden data-act="anexo-add"></label><button type="button" class="btn" data-act="ficha" style="font-size:12px;padding:3px 10px">Ficha em PDF</button></div></div><div class="w" style="color:var(--muted);font-size:12px">Última alteração: ${esc(e._porNome||e._por||"—")}${e._em?" em "+fmtD(e._em.slice(0,10)):""}</div></div></td></tr>`:"")}).join("")||`<tr><td colspan="${14+cp.length}" class="empty">Nenhum sinistro encontrado.</td></tr>`);
@@ -2708,6 +2732,86 @@ $("psPdf").onclick=async()=>{if(!window.jspdf)return;const rows=psFiltra();if(!r
   P.H("Clientes Plano Plus · sinistros"+($("psAno").value?" · "+$("psAno").value:""),15);P.doc.text(`${rows.length} sinistro(s) · ${pagos.length} pagos (${R$(soma(pagos))}) · ${abertos.length} em aberto (${R$(soma(abertos))})${$("psEmp").value?" · empresa "+$("psEmp").value:""}`,14,P.st.y);P.st.y+=10;
   P.tbl(["Ano","Cliente","Placa","Sinistro","Sindic.","Docum.","Veículo","Plano","FIPE","Cobertura","Deduções","A receber","Pagamento","Situação",...cp.map(c=>c.label)],rows.map(e=>[String(e.ano||""),e.cliente,e.placa||"",fmtD(e.dataSinistro)||"",e.sindicancia||"",e.documentacao||"",e.statusVeiculo||"",e.plano||"",R$(e.fipe),R$(e.cobertura),R$(psDed(e)),R$(e.valorReceber),e.dataPagamento?fmtD(e.dataPagamento):e.previsaoPagamento?"prev. "+fmtD(e.previsaoPagamento):"",e.situacao||"",...cp.map(c=>psExtraVal(e,c))]).concat([["TOTAL","","","","","","","","","",R$(rows.reduce((a,e)=>a+psDed(e),0)),R$(soma(rows)),"",""]]),{styles:{fontSize:6.8,cellPadding:1.1},columnStyles:{8:{halign:"right"},9:{halign:"right"},10:{halign:"right"},11:{halign:"right"}},didParseCell:d=>{if(d.section==="body"&&d.row.index===rows.length)d.cell.styles.fontStyle="bold"}});
   P.fim("Plano Plus · relatório de sinistros");try{await downloads.save({filename:`Sinistros Plano Plus ${isoToday()}.pdf`,data:P.doc.output("blob")});toast("PDF salvo")}catch(err){toast("Não foi possível salvar o PDF")}};
+
+// ===== Quadro (canvas) genérico para as telas =====
+const KB={};
+const kbIs=k=>{try{return localStorage.getItem("kb_"+k)==="quadro"}catch(e){return false}};
+const KB_LIST={mes:()=>$("tbl").closest(".wrap"),rx:()=>$("rxBody").closest(".wrap"),rxcb:()=>$("cbBody").closest(".wrap"),plus:()=>$("psTbWrap"),equipe:()=>$("eqGrid"),fcont:()=>$("fcEmpresas").closest(".grid2")};
+function kbSync(k){document.querySelectorAll(`.kb-modo[data-kb="${k}"] button`).forEach(b=>b.classList.toggle("on",(b.dataset.m==="quadro")===kbIs(k)))}
+function kbHide(k){kbSync(k);const e=$("kb-"+k);if(e)e.hidden=true;const l=KB_LIST[k]&&KB_LIST[k]();if(l)l.hidden=false}
+document.addEventListener("click",ev=>{const b=ev.target.closest(".kb-modo button[data-m]");if(!b)return;const k=b.closest(".kb-modo").dataset.kb;try{localStorage.setItem("kb_"+k,b.dataset.m)}catch(e){}kbSync(k);render()});
+function kbDraw(k,cols,h){kbSync(k);const el=$("kb-"+k),l=KB_LIST[k]&&KB_LIST[k]();if(l)l.hidden=true;el.hidden=false;el.classList.remove("grid");el.style.setProperty("--cols",cols.length);KB[k]=h;const LIM=h.lim||150;
+  el.innerHTML=cols.map((c,i)=>`<div class="pm-col" data-st="${esc(c.k)}" style="--c:${c.cor||PM_PAL[i%PM_PAL.length]}"><h3><span class="hx">${esc(c.label)}${c.tot?`<span class="tot">${esc(c.tot)}</span>`:""}</span><span class="n">${c.cards.length}</span></h3><div class="lst">${c.cards.slice(0,LIM).map(cd=>`<div class="pm-cd${cd.fim?" fim":""}"${h.move&&cd.drag!==false?' draggable="true"':""} data-id="${esc(cd.id)}" style="--b:${cd.b||"#c9d6e6"}"${h.click?' title="Clique para abrir'+(h.move?' · arraste para mudar de coluna':'')+'"':""}>${cd.html}${h.move&&cd.drag!==false?`<select class="pm-st mv" data-kbmv aria-label="Mover para">${cols.map(o=>`<option value="${esc(o.k)}"${o.k===c.k?" selected":""}>${esc(o.label)}</option>`).join("")}</select>`:""}</div>`).join("")}${c.cards.length>LIM?`<div class="kb-more">+ ${c.cards.length-LIM} — use os filtros para ver os demais</div>`:""}${c.cards.length?"":'<div class="kb-more">Nada aqui</div>'}</div></div>`).join("");
+  if(el.dataset.kbOn)return;el.dataset.kbOn="1";let drag=null,from=null;
+  el.addEventListener("dragstart",ev=>{const c=ev.target.closest(".pm-cd[draggable=true]");if(!c)return;drag=c.dataset.id;from=c.closest(".pm-col").dataset.st;c.classList.add("drag");ev.dataTransfer.effectAllowed="move";try{ev.dataTransfer.setData("text/plain",drag)}catch(e){}});
+  el.addEventListener("dragend",ev=>{ev.target.closest(".pm-cd")?.classList.remove("drag");el.querySelectorAll(".pm-col.over").forEach(x=>x.classList.remove("over"))});
+  el.addEventListener("dragover",ev=>{const col=ev.target.closest(".pm-col");if(!col||!drag)return;ev.preventDefault();el.querySelectorAll(".pm-col.over").forEach(x=>x!==col&&x.classList.remove("over"));col.classList.add("over")});
+  el.addEventListener("drop",ev=>{const col=ev.target.closest(".pm-col");if(!col||!drag)return;ev.preventDefault();col.classList.remove("over");const id=drag,f=from;drag=null;if(col.dataset.st!==f&&KB[k].move)KB[k].move(id,col.dataset.st,f)});
+  el.addEventListener("change",ev=>{const s=ev.target.closest("select[data-kbmv]");if(!s)return;const c=s.closest(".pm-cd");const f=s.closest(".pm-col").dataset.st;if(s.value!==f&&KB[k].move)KB[k].move(c.dataset.id,s.value,f)});
+  el.addEventListener("click",ev=>{const a=ev.target.closest("[data-kbact]");const c=ev.target.closest(".pm-cd");if(!c)return;if(a){ev.preventDefault();ev.stopPropagation();return KB[k].act&&KB[k].act(c.dataset.id,a.dataset.kbact)}if(ev.target.closest("select,a,input,button,summary"))return;KB[k].click&&KB[k].click(c.dataset.id)})}
+const kbSum=(l,f)=>brl0(l.reduce((a,x)=>a+(Number(f(x))||0),0));
+// --- Contas do mês
+function kbMes(rows){const cur=mesSel===ymNow;
+  const col=l=>{const st=stOf(l,mesSel);if(st==="pago")return"pago";if(st==="atraso")return"atraso";if(cur&&l.dia===dNow)return"hoje";if(cur&&l.dia&&l.dia<=dNow+7)return"sem7";return"depois"};
+  const C=[["atraso","Em atraso","#b42318"],...(cur?[["hoje","Vence hoje","#d9480f"],["sem7","Próximos 7 dias","#d08a00"]]:[]),["depois",cur?"A vencer":"Pendentes","#004a84"],["pago","Pagas","#1b7a3d"]];
+  const card=l=>{const st=stOf(l,mesSel);return{id:l.id,fim:st==="pago",b:{pago:"#1b7a3d",atraso:"#b42318",hoje:"#d9480f",sem7:"#d08a00",depois:"#004a84"}[col(l)],html:`<div class="kv"><b>Dia ${esc(l.dia||"—")}</b><span class="v">${l.valor==null?'<span style="color:var(--warn)">sem valor</span>':esc(brl(l.valor))}</span></div><div class="d">${esc(l.despesa||"")}${l.auditar?'<span class="flagchip aud">Auditoria</span>':""}${l.rateio?'<span class="flagchip rat">Rateio</span>':""}</div><div class="m">${l.empresa?`<span class="chip">${esc(l.empresa)}</span>`:""}${l.responsavel?`<span>👤 ${esc(l.responsavel)}</span>`:""}${l.banco?`<span>🏦 ${esc(l.banco)}</span>`:""}</div>${st==="pago"?`<div class="m" style="margin-top:4px"><span>✓ pago${l.dataPagamento?" em "+esc(fmtD(l.dataPagamento)):""}</span>${l.comprovanteId?`<a href="${esc(FIN.arqUrl(l.comprovanteId))}" target="_blank" rel="noopener">📎 comprovante</a>`:""}</div>`:(canWrite?`<div class="acts"><button class="pay" data-kbact="pay">Pagar</button></div>`:"")}`}};
+  kbDraw("mes",C.map(([k,lb,cor])=>{const l=rows.filter(x=>col(x)===k).sort((a,b)=>(a.dia||99)-(b.dia||99));return{k,label:lb,cor,tot:kbSum(l,x=>x.status==="pago"?(x.valorPago??x.valor):x.valor),cards:l.map(card)}}),{
+    click:id=>{const l=lanc.find(x=>x.id===id);if(l)openDlg("lanc",l)},
+    act:(id,a)=>{const l=lanc.find(x=>x.id===id);if(l&&a==="pay")openPay(l)},
+    move:canWrite?async(id,to,from)=>{const l=lanc.find(x=>x.id===id);if(!l)return;
+      if(to==="pago")return openPay(l);
+      if(from==="pago"){if(!await ask(`Desfazer o pagamento de "${l.despesa}"?`))return renderTable();return write(()=>db.doc("lancamentos/"+l.id).update({status:"pendente",dataPagamento:null,valorPago:null,...stamp()}),"Baixa desfeita")}
+      toast("A coluna segue o vencimento. Para mudar, edite o dia da conta.");renderTable()}:null})}
+// --- Recebimentos
+function kbRx(rows,L){const sum=a=>a.reduce((t,x)=>t+(x.valor||0),0);const COR={aconf:"#d08a00",abaixar:"#004a84",ok:"#1b7a3d",prob:"#b42318"};
+  kbDraw("rx",["aconf","abaixar","ok","prob"].map(k=>{const l=rows.filter(x=>rxSit(x)===k);return{k,label:RX_SIT[k][0],cor:COR[k],tot:brl0(sum(l)),cards:l.map(x=>({id:x.id,b:COR[k],fim:k==="ok",html:`<div class="kv"><b>${x.data?esc(fmtD(x.data).slice(0,5)):"—"} · ${x.tipo==="cartao"?"Cartão":"PIX"}${x.empresa==="RBR"?" · RBR":""}</b><span class="v">${x.valor==null?"—":esc(brl(x.valor))}</span></div><div class="d"><b>${esc(x.titular||"—")}</b>${x.cod?` <small class="muted">cód. ${esc(x.cod)}</small>`:""}</div><div class="m">${x.pagador?`<span>${esc(x.pagador)}</span>`:""}${x.banco?`<span>🏦 ${esc(x.banco)}</span>`:""}${x.comp?`<span>${esc(x.comp)}</span>`:""}</div>${(x.stPag||x.stBaixa)?`<div class="x" style="font-size:11px">${esc([x.stPag,x.stBaixa].filter(Boolean).join(" · "))}</div>`:""}`}))}}),{lim:120,
+    click:id=>{const x=recs.find(y=>y.id===id);if(x)rxAbrir(x)},
+    move:(canWrite&&!L)?async(id,to,from)=>{const x=recs.find(y=>y.id===id);if(!x)return;const q=rxQuem();let pt;
+      if(to==="abaixar")pt={stPag:"CONFERIDO",confPor:q,stBaixa:from==="ok"?"":x.stBaixa||""};
+      else if(to==="ok")pt={stPag:"CONFERIDO",stBaixa:"BAIXADO",...(x.confPor?{}:{confPor:q}),baixaPor:q};
+      else if(to==="prob")pt={stPag:"NAO LOCALIZADO",confPor:q};
+      else{if(!await ask(`Voltar "${x.titular||"recebimento"}" para A conferir? A conferência e a baixa registradas serão apagadas.`))return renderRx();pt={stPag:"",stBaixa:""}}
+      await write(()=>db.doc("recebimentos/"+id).update(pt),"Recebimento → "+RX_SIT[to][0])}:null})}
+// --- Chargebacks
+const CB_ET=[["Aberto","#d08a00"],["Em contestação","#004a84"],["Recuperado","#1b7a3d"],["Perdido","#b42318"]];
+const cbEtapa=x=>x.etapa||(cbOk(x)?"Recuperado":"Aberto");
+function kbCb(rows){const sum=a=>a.reduce((t,x)=>t+(x.valor||0),0);
+  kbDraw("rxcb",CB_ET.map(([k,cor])=>{const l=rows.filter(x=>cbEtapa(x)===k);return{k,label:k,cor,tot:brl0(sum(l)),cards:l.map(x=>({id:x.id,b:cor,fim:k==="Recuperado",html:`<div class="kv"><b>${esc(x.titular||"—")}</b><span class="v">${x.valor==null?"—":esc(brl(x.valor))}</span></div><div class="m">${x.cod?`<span>cód. ${esc(x.cod)}</span>`:""}${x.dtCb?`<span>📅 ${esc(fmtD(x.dtCb))}</span>`:""}${x.bandeira?`<span class="chip">${esc(x.bandeira)}</span>`:""}</div>${x.tratativa?`<div class="x">${esc(String(x.tratativa).slice(0,140))}${String(x.tratativa).length>140?"…":""}</div>`:""}`}))}}),{
+    click:id=>{const x=cbs.find(y=>y.id===id);if(x)cbAbrir(x)},
+    move:canWrite?async(id,to)=>{const x=cbs.find(y=>y.id===id);if(!x)return;const st=to==="Recuperado"?"RESOLVIDO - RECUPERADO":to==="Perdido"?"ENCERRADO - PERDIDO":(cbOk(x)?"":(x.status||""));
+      await write(()=>db.doc("chargebacks/"+id).update({etapa:to,status:st,...stamp()}),"Chargeback → "+to)}:null})}
+// --- Plano Plus · sinistros
+const PS_ET=[["doc","Documentação pendente","#d08a00"],["fin","Pendência financeira","#9a5b00"],["analise","Em análise / a pagar","#004a84"],["jur","Justiça / suspeita","#b42318"],["pago","Pago","#1b7a3d"]];
+function psEtapa(e){if(psPago(e))return"pago";if(e.etapa&&e.etapa!=="pago")return e.etapa;const t=rxNorm(e.situacao||"");if(/JUSTI|FRAUDE/.test(t))return"jur";if(/FINANCIAMENTO|INADIMPL|PARCELA|PROTESTO|GRAVAME/.test(t))return"fin";if(psDocPend(e)||/AGUARD|DOCUMENT/.test(t))return"doc";return"analise"}
+function kbPlus(rows){const sum=a=>a.reduce((t,e)=>t+(Number(e.valorReceber)||0),0);
+  kbDraw("plus",PS_ET.map(([k,lb,cor])=>{const l=rows.filter(e=>psEtapa(e)===k).sort((a,b)=>String(b.dataSinistro||"").localeCompare(String(a.dataSinistro||"")));return{k,label:lb,cor,tot:brl0(sum(l))+(k==="pago"?" indenizados":" a pagar"),cards:l.map(e=>({id:e.id,b:cor,fim:k==="pago",html:`<div class="kv"><b>${esc(e.placa||"—")}</b><span class="v">${e.valorReceber!=null?esc(brl(e.valorReceber)):"—"}</span></div><div class="d">${esc(e.cliente||"")}</div><div class="m">${e.empresa?`<span class="chip">${esc(e.empresa)}</span>`:""}${e.dataSinistro?`<span>📅 ${esc(fmtD(e.dataSinistro))}</span>`:""}${e.documentacao?`<span>doc: ${esc(e.documentacao)}</span>`:""}</div>${e.situacao?`<div class="x">${esc(String(e.situacao).slice(0,110))}</div>`:""}`}))}}),{lim:120,
+    click:id=>{const e=admPlus.find(x=>x.id===id);if(e)psAbrir(e)},
+    move:canWrite?async(id,to,from)=>{const e=admPlus.find(x=>x.id===id);if(!e)return;
+      if(to==="pago"){toast("Informe a data do pagamento e a situação PAGO para concluir");return psAbrir(e)}
+      if(from==="pago"){toast("Este sinistro está como pago. Ajuste a situação e a data do pagamento.");return psAbrir(e)}
+      await write(()=>db.doc("adm_sinistros/"+id).update({etapa:to,...stamp()}),"Sinistro → "+PS_ET.find(x=>x[0]===to)[1])}:null})}
+// --- Equipe e funções
+async function eqToggle(pid,did,f,on){const id=eqDocId(pid,f);const cur=eqChecks.find(x=>x.id===id)||{};const itens={...(cur.itens||{})},por={...(cur.por||{})};
+  if(on){itens[did]=true;por[did]=(LOGIN?.nome||LOGIN?.email||"")+" "+new Date().toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}else{delete itens[did];delete por[did]}
+  return write(()=>db.doc("equipe_check/"+id).set({pessoa:pid,freq:f,chave:eqPerKey(f),itens,por,...stamp()}))}
+function kbEquipe(P,fq,pr,adm,doPer){const meu=(LOGIN?.email||"").toLowerCase();
+  const its=p=>(fq?p.dem.filter(x=>x.freq===fq):doPer(p)).filter(x=>!pr||x.prio===pr);
+  kbDraw("equipe",P.map((p,i)=>{const l=its(p).map(x=>({x,ok:eqDone(p.id,x)})).sort((a,b)=>(!!a.ok)-(!!b.ok));const n=l.filter(z=>z.ok).length;
+    return{k:p.id,label:p.nome+((p.email||"").toLowerCase()===meu&&meu?" (você)":""),cor:PM_PAL[i%PM_PAL.length],tot:`${p.cargo||""} · ${n}/${l.length} feitas`,cards:l.map(({x,ok})=>({id:p.id+"|"+x.id,fim:!!ok,b:x.prio==="alta"?"#b42318":x.prio==="baixa"?"#8a94a6":"#004a84",drag:adm,html:`<div class="t" style="align-items:flex-start"><button type="button" class="chk" data-kbact="chk" ${canWrite?"":"disabled"} aria-label="Concluída">${ok?"✓":""}</button><span>${esc(x.t)}</span></div><div class="m" style="margin-top:6px"><span class="chip">${esc(FREQ_PL[x.freq]||x.freq)}</span>${x.prazo?`<span>⏱ ${esc(x.prazo)}</span>`:""}${x.prio&&x.prio!=="media"?`<span class="pm-prio ${x.prio==="alta"?"Alta":"Baixa"}">${esc(PRIO[x.prio]||x.prio)}</span>`:""}${x.tempo?`<span>≈ ${esc(x.tempo)}</span>`:""}</div>${ok&&ok!=="✓"?`<div class="x" style="font-size:11px">✓ ${esc(ok)}</div>`:""}`}))}}),{
+    act:async(id,a)=>{if(a!=="chk"||!canWrite)return;const [pid,did]=id.split("|");const p=P.find(z=>z.id===pid);const x=p&&p.dem.find(z=>z.id===did);if(x)await eqToggle(pid,did,x.freq,!eqDone(pid,x))},
+    click:id=>{const [pid,did]=id.split("|");const p=P.find(z=>z.id===pid);const x=p&&p.dem.find(z=>z.id===did);if(x&&x.como)toast(x.como);else if(x&&x.tab&&EQ_TAB[x.tab])goToTab(x.tab)},
+    move:adm?async(id,to,from)=>{const [pid,did]=id.split("|");const list=EQ().map(p=>({...p,dem:[...p.dem]}));const a=list.find(p=>p.id===pid),b=list.find(p=>p.id===to);if(!a||!b)return;const ix=a.dem.findIndex(z=>z.id===did);if(ix<0)return;
+      if(!await ask(`Passar a demanda "${a.dem[ix].t}" de ${a.nome} para ${b.nome}?`))return renderEquipe();const [d]=a.dem.splice(ix,1);b.dem.push(d);await eqSalvar(list,"Demanda passada para "+b.nome)}:null})}
+// --- Fechamento contábil
+function kbFcont(ativas,ym){const ET=[["nao","Não iniciado","#8a94a6"],["and","Em andamento","#004a84"],["atr","Com atraso","#b42318"],["pronto","Pronto para concluir","#d08a00"],["ok","Concluído","#1b7a3d"]];
+  const col=e=>{const p=progresso(ym,e);if(p.concluido)return"ok";if(p.total&&p.feitos>=p.total)return"pronto";if(p.atrasados)return"atr";if(!p.feitos)return"nao";return"and"};
+  kbDraw("fcont",ET.map(([k,lb,cor])=>{const l=ativas.filter(e=>col(e)===k);return{k,label:lb,cor,cards:l.map(e=>{const p=progresso(ym,e),f=fechDe(ym,e),pend=pontosDe(e).filter(x=>!["feito","na"].includes(f.itens?.[x.id]?.status));return{id:e.id,b:cor,fim:k==="ok",html:`<div class="kv"><b>${esc(e.apelido||e.nome)}</b><span class="v">${p.pct}%</span></div><div class="x">${esc(e.nome)}</div><div class="prog2"><i style="width:${p.pct}%"></i></div><div class="m"><span>${p.feitos}/${p.total} pontos</span>${p.atrasados?`<span style="color:var(--bad)">${p.atrasados} fora do prazo</span>`:""}${f.responsavel?`<span>👤 ${esc(f.responsavel)}</span>`:""}</div>${pend.length&&!p.concluido?`<div class="x"><b>Próximo:</b> ${esc(pend[0].titulo)}${pend[0].prazoDia?" · até dia "+esc(pend[0].prazoDia):""}</div>`:""}${p.concluido&&f.concluidoEm?`<div class="x">✓ concluído em ${esc(fmtD(f.concluidoEm))}</div>`:""}`}})}}),{
+    click:id=>{fcEmpSel=id;try{localStorage.setItem("kb_fcont","lista")}catch(e){}render()},
+    move:canWrite?async(id,to,from)=>{const e=empresas.find(x=>x.id===id);if(!e)return;const f=fechDe(ym,e);const data={...f};delete data.id;
+      if(to==="ok"){const p=progresso(ym,e);if(p.feitos<p.total&&!await ask(`${e.apelido||e.nome}: ainda há ${p.total-p.feitos} ponto(s) pendente(s). Concluir mesmo assim?`))return renderFcont();const r=await prompt2("Responsável pelo fechamento",f.responsavel||LOGIN?.nome||"");if(r===null||!String(r).trim())return renderFcont();
+        return write(()=>db.doc("fechamentos/"+ym+"-"+e.id).set({...data,itens:f.itens||{},concluido:true,concluidoEm:isoToday(),responsavel:String(r).trim()}),"Fechamento concluído")}
+      if(from==="ok"){if(!await ask(`Reabrir o fechamento de ${e.apelido||e.nome}?`))return renderFcont();return write(()=>db.doc("fechamentos/"+ym+"-"+e.id).set({...data,itens:f.itens||{},concluido:false,concluidoEm:null}),"Fechamento reaberto")}
+      toast("Essa coluna segue os pontos marcados. Clique no cartão para marcar os pontos.");renderFcont()}:null})}
 
 // ===== Plano de ação · Marpe (somente administradores, coleção adm_plano) =====
 let pmView="acoes",pmAberto=null,pmEditId=null,pmModo="lista";try{pmModo=localStorage.getItem("pm_modo")||"lista"}catch(e){}
