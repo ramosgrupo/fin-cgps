@@ -21,6 +21,15 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .num{font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.pm-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px!important}.pm-head b{font:600 16px/1.3 var(--display);color:var(--accent)}.pm-head small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.pm-seg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.pm-seg button{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:999px;padding:6px 14px;font:500 13px var(--font,inherit);cursor:pointer}.pm-seg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.pm-st{font-size:12px;padding:3px 6px;border-radius:6px;border:1px solid var(--line);background:var(--bg);max-width:150px}
+.pm-sit{display:inline-block;font-size:11px;font-weight:600;border-radius:999px;padding:2px 8px;white-space:nowrap}.pm-sit.atr{background:#fde8e8;color:#b42318}.pm-sit.v7{background:#fff4e0;color:#9a5b00}.pm-sit.np{background:#e8f1fb;color:#004a84}.pm-sit.ok{background:#e6f6ec;color:#1b7a3d}
+.pm-sug{font-size:10px;color:#9a5b00;border:1px dashed #d9a441;border-radius:4px;padding:0 4px;margin-left:4px;white-space:nowrap}
+.pm-prio{font-size:11px;font-weight:600}.pm-prio.Alta{color:#b42318}.pm-prio.Média{color:#9a5b00}.pm-prio.Baixa{color:var(--muted)}
+#pmTb td{vertical-align:top}#pmTb td.act{width:96px}#pmTb td.act button{display:block;width:100%;margin:0 0 4px}#pmTb td:nth-child(8){min-width:90px}#pmTb .dem{min-width:260px;max-width:420px;white-space:normal}
+.pm-bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;display:flex;min-width:120px}.pm-bar i{display:block;height:100%}
+:root[data-theme="dark"] .pm-sit.atr{background:#4a1d1d;color:#ffb4ab}:root[data-theme="dark"] .pm-sit.v7{background:#4a3410;color:#ffd08a}:root[data-theme="dark"] .pm-sit.np{background:#12324f;color:#9fcaf5}:root[data-theme="dark"] .pm-sit.ok{background:#173d26;color:#93e0ad}
 </style>
 </head>
 <body>
@@ -120,6 +129,7 @@ button{cursor:pointer}:focus-visible{outline:2px solid var(--accent);outline-off
         <button role="tab" aria-selected="false" data-tab="nomes">Cadastro de nomes</button>
         <button role="tab" aria-selected="false" data-tab="emp">Empresas do grupo</button>
         <button role="tab" aria-selected="false" data-tab="plus">Plano Plus · sinistros</button>
+        <button role="tab" aria-selected="false" data-tab="pmar">Plano de ação · Marpe</button>
       </nav>
     </div>
   </nav>
@@ -630,6 +640,24 @@ td.val{text-align:right;white-space:nowrap}
     <p class="note" id="psNotas"></p>
   </div>
 </section>
+<section class="view" id="view-pmar" role="tabpanel">
+  <div class="pm-head card"><div><b id="pmTit">Plano de ação Grupo Ramos e Marpe</b><small id="pmSubt"></small></div><span class="chip pm-lock">🔒 somente administradores</span></div>
+  <div class="tiles" id="pmTiles"></div>
+  <div class="pm-seg" id="pmSeg" role="tablist">
+    <button data-v="acoes" class="on">Ações</button><button data-v="resp">Por responsável</button><button data-v="emp">Por empresa</button><button data-v="pauta">Pauta</button><button data-v="dec">Decisores</button><button data-v="comp">Marpe × Plaud</button>
+  </div>
+  <div class="card" id="pmCard">
+    <div class="toolbar" id="pmBar">
+      <input type="search" id="pmBusca" placeholder="Buscar demanda, observação…" style="min-width:220px">
+      <select id="pmResp"></select><select id="pmEmp"></select><select id="pmFrente"></select>
+      <select id="pmSit"><option value="">Todas as situações</option><option value="aberto">Em aberto</option><option>Atrasado</option><option>Vence em 7 dias</option><option>No prazo</option><option>Concluído</option><option value="sug">Responsável ou prazo só sugerido</option></select>
+      <span class="cnt" id="pmCnt"></span>
+      <button class="btn" id="pmCsv">Copiar CSV</button><button class="btn" id="pmPdf">Gerar PDF</button><button class="btn primary" id="pmNovo">+ Nova ação</button>
+    </div>
+    <div style="overflow-x:auto"><table class="mini mov" id="pmTb"></table></div>
+    <p class="muted" style="font-size:12px;margin:10px 2px 0">Situação calculada pelo prazo: <b>Atrasado</b> (prazo vencido), <b>Vence em 7 dias</b>, <b>No prazo</b>. Mude o status direto na lista. “Cobrar” registra a data da última cobrança.</p>
+  </div>
+</section>
 <dialog id="dlgPS" style="width:min(960px,96vw)"><form id="frmPS" method="dialog">
   <h2 id="psT">Sinistro</h2>
   <div class="fg">
@@ -664,6 +692,30 @@ td.val{text-align:right;white-space:nowrap}
     <div class="w" id="psExtra" style="display:contents"></div>
   </div>
   <div class="fa"><button type="button" class="btn del" id="psDel">Excluir</button><button type="button" class="btn" id="psCancel">Cancelar</button><button class="btn primary">Salvar</button></div>
+</form></dialog>
+<dialog id="dlgPM" style="width:min(900px,96vw)"><form id="frmPM" method="dialog">
+  <h2 id="pmT">Ação</h2>
+  <div class="fg">
+    <label>Nº<input id="pmN" type="number" min="1" max="999"></label>
+    <label>Empresa<input id="pmEmpresa" list="pmLEmp" maxlength="60"><datalist id="pmLEmp"></datalist></label>
+    <label>Frente<input id="pmFrenteF" list="pmLFr" maxlength="60"><datalist id="pmLFr"></datalist></label>
+    <label class="w">Demanda<textarea id="pmDem" required maxlength="400" style="min-height:52px"></textarea></label>
+    <label>Responsável<input id="pmRespF" list="pmLResp" maxlength="60" required><datalist id="pmLResp"></datalist></label>
+    <label>Responsável é<select id="pmRespT"><option>Definido</option><option>Sugerido</option></select></label>
+    <label>Apoio<input id="pmApoio" maxlength="120"></label>
+    <label>Prazo<input id="pmPrazo" type="date" required></label>
+    <label>Prazo é<select id="pmPrazoT"><option>Combinado</option><option>Sugerido</option></select></label>
+    <label>Status<select id="pmStatus"><option>Pendente</option><option>Em andamento</option><option>Aguardando terceiro</option><option>Concluído</option></select></label>
+    <label>Prioridade<select id="pmPrio"><option>Alta</option><option>Média</option><option>Baixa</option></select></label>
+    <label>Quem decide<input id="pmDecide" maxlength="60" list="pmLDec"><datalist id="pmLDec"><option>Ricardo</option><option>Euram</option><option>Euram e Ricardo</option><option>Resolve</option></datalist></label>
+    <label>Depende do nº<input id="pmDep" maxlength="40" placeholder="ex.: 1, 5"></label>
+    <label class="w">Prazo dito na fonte<input id="pmPrazoFonte" maxlength="200"></label>
+    <label>Onde aparece<select id="pmOnde"><option></option><option>Nos dois</option><option>Só Marpe</option><option>Só Plaud</option><option>Só transcrição</option></select></label>
+    <label>Última cobrança<input id="pmCob" type="date"></label>
+    <label class="w">Retorno<input id="pmRet" maxlength="300" placeholder="o que o responsável respondeu"></label>
+    <label class="w">Observação<textarea id="pmObs" style="min-height:56px"></textarea></label>
+  </div>
+  <div class="fa"><button type="button" class="btn del" id="pmDel">Excluir</button><button type="button" class="btn" id="pmCancel">Cancelar</button><button class="btn primary">Salvar</button></div>
 </form></dialog>
 <section class="view" id="view-acesso" role="tabpanel">
   <div class="tiles" id="acTiles"></div>
@@ -1139,7 +1191,7 @@ let db=null,assets=null,canWrite=true,lanc=[],cad=[],favs=[],mesSel=ymNow,tab="i
 let busy=false,fProx=false,userNs=null,UID=null,ME=null,papel="pendente",baseWrite=true,cfgAcesso={usuarios:[]},acessos=[];
 const ADMINS=["concoxbrasil@gmail.com","ger.financeiro@ramosgrupo.com.br"];
 const PAPEIS={admin:"Administrador",financeiro:"Financeiro",recepcao:"Recepção",leitura:"Somente leitura",lancador:"Lançador de recebimentos",pendente:"Pendente (sem perfil)"};
-const AREAS={inicio:"pagar",rx:"receb",rxrel:"receb",rxcb:"receb",equipe:"pagar",pc:"pagar",mes:"pagar",caixa:"pagar",rel:"pagar",cad:"pagar",fav:"pagar",mail:"pagar",cxd:"caixa",cofre:"cofre",fundo:"fundo",fcont:"fech",fmes:"fech",acesso:"admin",nomes:"nomes",emp:"admin",plus:"admin",videos:"admin"};
+const AREAS={inicio:"pagar",rx:"receb",rxrel:"receb",rxcb:"receb",equipe:"pagar",pc:"pagar",mes:"pagar",caixa:"pagar",rel:"pagar",cad:"pagar",fav:"pagar",mail:"pagar",cxd:"caixa",cofre:"cofre",fundo:"fundo",fcont:"fech",fmes:"fech",acesso:"admin",nomes:"nomes",emp:"admin",plus:"admin",pmar:"admin",videos:"admin"};
 const PERM={admin:{pagar:1,receb:1,caixa:1,cofre:1,fundo:1,fech:1,nomes:1,admin:1},financeiro:{pagar:1,receb:1,caixa:1,cofre:1,fundo:1,fech:1,nomes:1},recepcao:{pagar:1,receb:1,caixa:1,cofre:1,fundo:1,fech:1,nomes:1},leitura:{},lancador:{lanc:1},pendente:{}};
 const pode=area=>!!(PERM[papel]||{})[area];
 let souDono=false,LOGIN=null,acessoCarregado=false,connOk=false;const LS_KEY="gr_login";
@@ -1148,7 +1200,7 @@ const hashSenha=(e,s)=>sha("gramos|"+String(e).toLowerCase().trim()+"|"+String(s
 const userDe=e=>{e=(e||"").toLowerCase().trim();return e?(cfgAcesso.usuarios||[]).find(u=>(u.email||"").toLowerCase()===e):null};
 function upsertUser(e,patch){e=e.toLowerCase().trim();const us=cfgAcesso.usuarios||[];const old=us.find(u=>(u.email||"").toLowerCase()===e)||{};return[...us.filter(u=>(u.email||"").toLowerCase()!==e),{...old,email:e,...patch}]}
 function papelDe(email,id){const e=(email||"").toLowerCase();if(e&&ADMINS.includes(e))return"admin";const us=cfgAcesso.usuarios||[];const u=us.find(x=>id&&x.id===id)||us.find(x=>e&&(x.email||"").toLowerCase()===e);return u?u.papel:"pendente"}
-function aplicaPapel(){papel=!LOGIN?"pendente":(ADMINS.includes((LOGIN.email||"").toLowerCase())?"admin":LOGIN.papel||"pendente");canWrite=baseWrite&&(pode(AREAS[tab]||"pagar")||(papel==="lancador"&&tab==="rx"));soLanc();$("btnSair").hidden=!LOGIN;$("btnSenha").hidden=!LOGIN;$("modAdm").hidden=!(pode("admin")||pode("nomes"));document.querySelector('.tabs.sub button[data-tab="acesso"]').hidden=!pode("admin");document.querySelector('.tabs.sub button[data-tab="emp"]').hidden=!pode("admin");document.querySelector('.tabs.sub button[data-tab="plus"]').hidden=!pode("admin");if((tab==="acesso"||tab==="emp"||tab==="plus")&&!pode("admin")&&(pode("nomes"))){showTab("nomes");return}if(!(pode("admin")||pode("nomes"))&&mod==="adm"){document.querySelector('button[data-mod="pagar"]').click()}}const nomeCache={};let nomesPend=new Set(),nomesTimer=null;
+function aplicaPapel(){papel=!LOGIN?"pendente":(ADMINS.includes((LOGIN.email||"").toLowerCase())?"admin":LOGIN.papel||"pendente");canWrite=baseWrite&&(pode(AREAS[tab]||"pagar")||(papel==="lancador"&&tab==="rx"));soLanc();$("btnSair").hidden=!LOGIN;$("btnSenha").hidden=!LOGIN;$("modAdm").hidden=!(pode("admin")||pode("nomes"));document.querySelector('.tabs.sub button[data-tab="acesso"]').hidden=!pode("admin");document.querySelector('.tabs.sub button[data-tab="emp"]').hidden=!pode("admin");document.querySelector('.tabs.sub button[data-tab="plus"]').hidden=!pode("admin");document.querySelector('.tabs.sub button[data-tab="pmar"]').hidden=!pode("admin");if((tab==="acesso"||tab==="emp"||tab==="plus"||tab==="pmar")&&!pode("admin")&&(pode("nomes"))){showTab("nomes");return}if(!(pode("admin")||pode("nomes"))&&mod==="adm"){document.querySelector('button[data-mod="pagar"]').click()}}const nomeCache={};let nomesPend=new Set(),nomesTimer=null;
 const stamp=()=>({_porId:UID||null,_por:LOGIN?LOGIN.email||null:null,_porNome:LOGIN?(LOGIN.nome||null):null,_em:new Date().toISOString()});
 function nomeDe(id){if(!id)return"";if(nomeCache[id]!==undefined)return nomeCache[id];nomesPend.add(id);clearTimeout(nomesTimer);nomesTimer=setTimeout(async()=>{const ids=[...nomesPend];nomesPend=new Set();if(!userNs||!userNs.profiles){ids.forEach(i=>nomeCache[i]="");return}try{const ps=await userNs.profiles(ids);ids.forEach(i=>nomeCache[i]=(ps&&ps[i]&&ps[i].name)||"")}catch(e){ids.forEach(i=>nomeCache[i]="")}render()},50);return""}
 const quem=(o,pfx)=>{if(!o)return"";const n=o._porNome||o._por||(o._porId?nomeDe(o._porId):"");return n?` · ${pfx||"por"} ${n}`:""};
@@ -1899,7 +1951,7 @@ $("mes").addEventListener("change",()=>{const go=()=>{mesSel=$("mes").value;fPro
 function render(){
   aplicaPapel();
   fillSel($("mes"),monthsAvail().map(m=>`<option value="${m}">${ymLabel(m)}${m===ymNow?" (atual)":""}</option>`).join(""),mesSel);
-  const R={inicio:renderInicio,rx:renderRx,rxrel:renderRxRel,rxcb:renderRxCb,equipe:renderEquipe,pc:renderPC,mes:renderMes,caixa:renderCaixa,rel:renderRel,cad:renderCad,fav:renderFav,mail:renderMail,cxd:renderCxd,cofre:renderCofre,fundo:renderFundo,fcont:renderFcont,fmes:renderFmes,acesso:renderAcesso,nomes:renderPessoas,emp:renderEmp,plus:renderPlus,videos:renderVideos};
+  const R={inicio:renderInicio,rx:renderRx,rxrel:renderRxRel,rxcb:renderRxCb,equipe:renderEquipe,pc:renderPC,mes:renderMes,caixa:renderCaixa,rel:renderRel,cad:renderCad,fav:renderFav,mail:renderMail,cxd:renderCxd,cofre:renderCofre,fundo:renderFundo,fcont:renderFcont,fmes:renderFmes,acesso:renderAcesso,nomes:renderPessoas,emp:renderEmp,plus:renderPlus,pmar:renderPmar,videos:renderVideos};
   $("semPerm").hidden=canWrite||!baseWrite||!db;$("semPerm").textContent=canWrite?"":"Seu perfil ("+PAPEIS[papel]+") só pode consultar esta área."+(papel==="pendente"?" Peça ao administrador para liberar seu acesso.":"");
   healthUpdate();
   (R[tab]||renderMes)();
@@ -1911,7 +1963,7 @@ function render(){
 // MÓDULO CAIXA & FECHAMENTO
 // =====================================================================
 let videosCfg={lista:[]};
-let admEmp=[],admCfg={prazoDias:30,campos:[],notas:""},admPlus=[],psCfg={campos:[],notas:""};
+let admEmp=[],admCfg={prazoDias:30,campos:[],notas:""},admPlus=[],psCfg={campos:[],notas:""},pmAcoes=[],pmRef={decisores:[],pauta:[],comparativo:[]};
 let mcp=null,mailItems=[],mailImp=[],empresas=[],fechs=[],cxDias=[],cofre=[],fundo=[],fmes=[],cfgFech={pontosPadrao:[]},cfgPessoas={pessoas:[]},cfgFundo={fundos:[{id:"matriz",nome:"Recepção Matriz CearaGPS",valorFixo:0},{id:"messejana",nome:"Recepção Filial Messejana",valorFixo:0}]},downloads=null,fdSel="matriz";
 const FUNDOS_PADRAO=[{id:"matriz",nome:"Recepção Matriz CearaGPS",valorFixo:0},{id:"messejana",nome:"Recepção Filial Messejana",valorFixo:0},{id:"financeiro",nome:"Fundo fixo Financeiro",valorFixo:0}];
 const FUNDOS=()=>{const st=cfgFundo.fundos||[];return FUNDOS_PADRAO.map(d=>st.find(f=>f.id===d.id)||d).concat(st.filter(f=>!FUNDOS_PADRAO.some(d=>d.id===f.id)))};
@@ -2470,7 +2522,7 @@ async function init(){
   db.collection("cadastro").onSnapshot(s=>{cad=s.docs.map(d=>({id:d.id,...d.data()}));if(!s.metadata.fromCache)got|=2;ready();render()},onErr);
   db.collection("favorecidos").onSnapshot(s=>{favs=s.docs.map(d=>({id:d.id,...d.data()}));if(!s.metadata.fromCache)got|=4;ready();render()},onErr);
   const sub=(col,fn)=>db.collection(col).onSnapshot(s=>{fn(s.docs.map(d=>({id:d.id,...d.data()})));render()},e=>console.error(col,e));
-  sub("emails_importados",x=>mailImp=x);sub("empresas",x=>empresas=x);sub("fechamentos",x=>fechs=x);sub("caixa_diario",x=>cxDias=x);sub("cofre",x=>cofre=x.map(m=>({...m,valor:n2(m.valor)})));sub("fundo_caixa",x=>fundo=x.map(m=>({...m,valor:n2(m.valor)})));sub("fechamento_mensal",x=>fmes=x);sub("adm_empresas",x=>admEmp=x);sub("adm_sinistros",x=>admPlus=x);db.doc("config/videos").onSnapshot(s=>{if(s.exists)videosCfg={lista:[],...s.data()};render()},e=>console.error(e));db.doc("adm_config/sinistros").onSnapshot(s=>{if(s.exists)psCfg={campos:[],notas:"",...s.data()};render()},e=>console.error(e));db.doc("adm_config/empresas").onSnapshot(s=>{if(s.exists)admCfg={prazoDias:30,campos:[],notas:"",...s.data()};render()},e=>console.error(e));
+  sub("emails_importados",x=>mailImp=x);sub("empresas",x=>empresas=x);sub("fechamentos",x=>fechs=x);sub("caixa_diario",x=>cxDias=x);sub("cofre",x=>cofre=x.map(m=>({...m,valor:n2(m.valor)})));sub("fundo_caixa",x=>fundo=x.map(m=>({...m,valor:n2(m.valor)})));sub("fechamento_mensal",x=>fmes=x);sub("adm_empresas",x=>admEmp=x);sub("adm_sinistros",x=>admPlus=x);sub("adm_plano",x=>pmAcoes=x);db.doc("adm_config/plano_marpe").onSnapshot(s=>{if(s.exists)pmRef={decisores:[],pauta:[],comparativo:[],...s.data()};render()},e=>console.error(e));db.doc("config/videos").onSnapshot(s=>{if(s.exists)videosCfg={lista:[],...s.data()};render()},e=>console.error(e));db.doc("adm_config/sinistros").onSnapshot(s=>{if(s.exists)psCfg={campos:[],notas:"",...s.data()};render()},e=>console.error(e));db.doc("adm_config/empresas").onSnapshot(s=>{if(s.exists)admCfg={prazoDias:30,campos:[],notas:"",...s.data()};render()},e=>console.error(e));
   db.doc("config/fechamento").onSnapshot(s=>{if(s.exists)cfgFech=s.data();render()},e=>console.error(e));
   db.doc("config/fundo").onSnapshot(s=>{if(s.exists)cfgFundo=s.data();render()},e=>console.error(e));
   db.doc("config/pessoas").onSnapshot(s=>{if(s.exists)cfgPessoas=s.data();render()},e=>console.error(e));
@@ -2640,6 +2692,76 @@ $("psPdf").onclick=async()=>{if(!window.jspdf)return;const rows=psFiltra();if(!r
   P.H("Clientes Plano Plus · sinistros"+($("psAno").value?" · "+$("psAno").value:""),15);P.doc.text(`${rows.length} sinistro(s) · ${pagos.length} pagos (${R$(soma(pagos))}) · ${abertos.length} em aberto (${R$(soma(abertos))})${$("psEmp").value?" · empresa "+$("psEmp").value:""}`,14,P.st.y);P.st.y+=10;
   P.tbl(["Ano","Cliente","Placa","Sinistro","Sindic.","Docum.","Veículo","Plano","FIPE","Cobertura","Deduções","A receber","Pagamento","Situação",...cp.map(c=>c.label)],rows.map(e=>[String(e.ano||""),e.cliente,e.placa||"",fmtD(e.dataSinistro)||"",e.sindicancia||"",e.documentacao||"",e.statusVeiculo||"",e.plano||"",R$(e.fipe),R$(e.cobertura),R$(psDed(e)),R$(e.valorReceber),e.dataPagamento?fmtD(e.dataPagamento):e.previsaoPagamento?"prev. "+fmtD(e.previsaoPagamento):"",e.situacao||"",...cp.map(c=>psExtraVal(e,c))]).concat([["TOTAL","","","","","","","","","",R$(rows.reduce((a,e)=>a+psDed(e),0)),R$(soma(rows)),"",""]]),{styles:{fontSize:6.8,cellPadding:1.1},columnStyles:{8:{halign:"right"},9:{halign:"right"},10:{halign:"right"},11:{halign:"right"}},didParseCell:d=>{if(d.section==="body"&&d.row.index===rows.length)d.cell.styles.fontStyle="bold"}});
   P.fim("Plano Plus · relatório de sinistros");try{await downloads.save({filename:`Sinistros Plano Plus ${isoToday()}.pdf`,data:P.doc.output("blob")});toast("PDF salvo")}catch(err){toast("Não foi possível salvar o PDF")}};
+
+// ===== Plano de ação · Marpe (somente administradores, coleção adm_plano) =====
+let pmView="acoes",pmAberto=null,pmEditId=null;
+const pmHoje=()=>isoToday();
+const pmAdd=(iso,d)=>{const t=new Date(iso+"T12:00:00");t.setDate(t.getDate()+d);return t.toISOString().slice(0,10)};
+function pmSit(a){if(a.status==="Concluído")return"Concluído";if(!a.prazo)return"Sem prazo";const h=pmHoje();if(a.prazo<h)return"Atrasado";if(a.prazo<=pmAdd(h,7))return"Vence em 7 dias";return"No prazo"}
+const PM_SITC={"Atrasado":"atr","Vence em 7 dias":"v7","No prazo":"np","Concluído":"ok","Sem prazo":"np"};
+const pmSitH=a=>{const t=pmSit(a);return`<span class="pm-sit ${PM_SITC[t]}">${esc(t)}</span>`};
+const pmList=()=>[...pmAcoes].sort((a,b)=>(a.prazo||"9999").localeCompare(b.prazo||"9999")||(+a.n||0)-(+b.n||0));
+function pmFiltra(){const q=($("pmBusca").value||"").toLowerCase().trim(),r=$("pmResp").value,e=$("pmEmp").value,f=$("pmFrente").value,st=$("pmSit").value;
+  return pmList().filter(a=>(!r||a.resp===r)&&(!e||a.empresa===e)&&(!f||a.frente===f)&&(!st||(st==="aberto"?a.status!=="Concluído":st==="sug"?(a.respTipo==="Sugerido"||a.prazoTipo==="Sugerido"):pmSit(a)===st))&&(!q||[a.n,a.demanda,a.obs,a.apoio,a.resp,a.empresa,a.frente,a.retorno].join(" ").toLowerCase().includes(q)))}
+function pmSel(id,lab,vals){const el=$(id);if(document.activeElement===el)return;const cur=el.value;el.innerHTML=`<option value="">${lab}</option>`+vals.map(v=>`<option${v===cur?" selected":""}>${esc(v)}</option>`).join("")}
+const pmUniq=k=>[...new Set(pmAcoes.map(a=>a[k]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"pt-BR"));
+function pmAgg(key){const m=new Map();for(const a of pmAcoes){const k=a[key]||"—";if(!m.has(k))m.set(k,[]);m.get(k).push(a)}
+  return[...m.entries()].map(([k,l])=>{const ab=l.filter(a=>a.status!=="Concluído");return{k,tot:l.length,ab:ab.length,ok:l.length-ab.length,atr:l.filter(a=>pmSit(a)==="Atrasado").length,v7:l.filter(a=>pmSit(a)==="Vence em 7 dias").length,prox:ab.map(a=>a.prazo).filter(Boolean).sort()[0]||""}}).sort((a,b)=>b.ab-a.ab||b.tot-a.tot)}
+function renderPmar(){
+  const all=pmAcoes,ab=all.filter(a=>a.status!=="Concluído"),cnt=t=>all.filter(a=>pmSit(a)===t).length;
+  $("pmTit").textContent=pmRef.titulo||"Plano de ação Grupo Ramos e Marpe";$("pmSubt").textContent=(pmRef.reuniao?"Reunião de "+fmtD(pmRef.reuniao)+" · ":"")+"revisão mensal todo dia 25";
+  const ok=all.length-ab.length,pct=all.length?Math.round(ok/all.length*100):0;
+  $("pmTiles").innerHTML=`<div class="tile acc"><div class="l">Total de ações</div><div class="v num">${all.length}</div><div class="s">${ab.length} em aberto</div></div><div class="tile ok"><div class="l">Concluídas</div><div class="v num">${ok}</div><div class="s">${pct}% do plano</div></div><div class="tile ${cnt("Atrasado")?"bad":"ok"}"><div class="l">Atrasadas</div><div class="v num">${cnt("Atrasado")}</div><div class="s">prazo vencido</div></div><div class="tile ${cnt("Vence em 7 dias")?"warn":"ok"}"><div class="l">Vencem em 7 dias</div><div class="v num">${cnt("Vence em 7 dias")}</div><div class="s">até ${esc(fmtD(pmAdd(pmHoje(),7)))}</div></div><div class="tile warn"><div class="l">Só sugerido</div><div class="v num">${ab.filter(a=>a.respTipo==="Sugerido").length} · ${ab.filter(a=>a.prazoTipo==="Sugerido").length}</div><div class="s">responsável · prazo a confirmar</div></div>`;
+  document.querySelectorAll("#pmSeg button").forEach(b=>b.classList.toggle("on",b.dataset.v===pmView));
+  $("pmBar").hidden=pmView!=="acoes";
+  const tb=$("pmTb"),foot=$("pmCard").querySelector("p.muted");foot.hidden=pmView!=="acoes";
+  if(pmView==="acoes"){
+    pmSel("pmResp","Todos os responsáveis",pmUniq("resp"));pmSel("pmEmp","Todas as empresas",pmUniq("empresa"));pmSel("pmFrente","Todas as frentes",pmUniq("frente"));
+    const rows=pmFiltra();$("pmCnt").textContent=rows.length+" de "+all.length;$("pmPdf").disabled=!window.jspdf||!rows.length;
+    tb.innerHTML=`<tr><th>Nº</th><th>Demanda</th><th>Responsável</th><th>Prazo</th><th>Situação</th><th>Status</th><th>Prior.</th><th>Quem decide</th><th></th></tr>`+(rows.map(a=>{const op=pmAberto===a.id;return`<tr data-id="${esc(a.id)}"${op?' style="background:var(--info-bg)"':""}><td class="num"><b>${esc(a.n??"")}</b></td><td class="dem">${esc(a.demanda||"")}<br>${a.empresa?`<span class="chip">${esc(a.empresa)}</span>`:""}${a.frente?`<span class="chip">${esc(a.frente)}</span>`:""}${a.depende?`<span class="chip" title="Depende das ações">↳ nº ${esc(a.depende)}</span>`:""}</td><td>${esc(a.resp||"")}${a.respTipo==="Sugerido"?'<span class="pm-sug">sugerido</span>':""}${a.apoio?`<br><small class="muted">apoio: ${esc(a.apoio)}</small>`:""}</td><td class="num">${esc(fmtD(a.prazo)||"")}${a.prazoTipo==="Sugerido"?'<span class="pm-sug">sugerido</span>':""}</td><td>${pmSitH(a)}</td><td><select class="pm-st" data-act="st">${["Pendente","Em andamento","Aguardando terceiro","Concluído"].map(o=>`<option${o===a.status?" selected":""}>${o}</option>`).join("")}</select>${a.ultCobranca?`<br><small class="muted">cobrado ${esc(fmtD(a.ultCobranca))}</small>`:""}</td><td><span class="pm-prio ${esc(a.prio||"")}">${esc(a.prio||"")}</span></td><td>${esc(a.decide||"")}</td><td class="act"><button data-act="ver">${op?"Fechar":"Detalhes"}</button> <button data-act="cob" title="Registrar cobrança hoje">Cobrar</button> <button data-act="edit">Editar</button></td></tr>`+
+      (op?`<tr><td colspan="9" style="padding:10px 14px;background:var(--info-bg)"><div class="fg" style="font-size:13px"><div><b>Prazo dito na fonte:</b> ${esc(a.prazoFonte||"—")}</div><div><b>Onde aparece:</b> ${esc(a.onde||"—")}</div><div><b>Última cobrança:</b> ${esc(fmtD(a.ultCobranca)||"—")}</div><div><b>Retorno:</b> ${esc(a.retorno||"—")}</div><div class="w"><b>Observação:</b> ${esc(a.obs||"—")}</div>${a._por&&a._por!=="importacao"?`<div class="w muted" style="font-size:12px">Atualizado por ${esc(a._por)}${a._em?" em "+esc(fmtD(String(a._em).slice(0,10))):""}</div>`:""}</div></td></tr>`:"")}).join("")||`<tr><td colspan="9" class="muted" style="padding:16px">Nenhuma ação com esses filtros.</td></tr>`);
+  }else if(pmView==="resp"||pmView==="emp"){
+    const g=pmAgg(pmView==="resp"?"resp":"empresa");
+    tb.innerHTML=`<tr><th>${pmView==="resp"?"Responsável":"Empresa"}</th><th class="n">Total</th><th class="n">Em aberto</th><th class="n">Atrasadas</th><th class="n">Vencem em 7 dias</th><th>Próximo prazo</th><th>Andamento</th><th></th></tr>`+g.map(r=>`<tr><td><b>${esc(r.k)}</b></td><td class="n num">${r.tot}</td><td class="n num">${r.ab}</td><td class="n num">${r.atr?`<span class="pm-sit atr">${r.atr}</span>`:"0"}</td><td class="n num">${r.v7?`<span class="pm-sit v7">${r.v7}</span>`:"0"}</td><td class="num">${esc(fmtD(r.prox)||"—")}</td><td><div class="pm-bar" title="${r.ok} de ${r.tot} concluídas"><i style="width:${r.tot?r.ok/r.tot*100:0}%;background:var(--ok)"></i></div></td><td class="act"><button data-act="ir" data-k="${esc(r.k)}">Ver ações</button></td></tr>`).join("");
+  }else if(pmView==="pauta"){
+    tb.innerHTML=`<tr><th>Tema</th><th>Situação</th><th>O que ficou</th><th>O que falta</th><th>Quem decide</th><th>Ações nº</th></tr>`+(pmRef.pauta||[]).map(p=>`<tr><td><b>${esc(p.tema)}</b></td><td><span class="pm-sit ${/^Decidido$/.test(p.situacao)?"ok":/parte|Orienta/.test(p.situacao)?"np":"v7"}">${esc(p.situacao)}</span></td><td class="dem">${esc(p.ficou)}</td><td class="dem">${esc(p.falta)}</td><td>${esc(p.decide)}</td><td class="num">${esc(p.acoes)}</td></tr>`).join("");
+  }else if(pmView==="dec"){
+    const ab=n=>pmAcoes.filter(a=>a.status!=="Concluído"&&(a.resp===n||(n==="Carlos Átila (Marpe)"&&a.resp==="Marpe")||(n==="Gilberto"&&a.resp==="Gilberto (jurídico)"))).length;
+    tb.innerHTML=`<tr><th>Pessoa</th><th>Papel</th><th>Decide</th><th>Executa ou entrega</th><th class="n">Em aberto</th><th>Como aparece nas fontes</th></tr>`+(pmRef.decisores||[]).map(d=>`<tr><td><b>${esc(d.pessoa)}</b></td><td>${esc(d.papel)}</td><td class="dem">${esc(d.decide)}</td><td class="dem">${esc(d.executa)}</td><td class="n num">${ab(d.pessoa)||""}</td><td class="dem"><small>${esc(d.fontes)}</small></td></tr>`).join("");
+  }else{
+    tb.innerHTML=`<tr><th>Tipo</th><th>Assunto</th><th>Resumo da Marpe (PDF)</th><th>Plaud</th><th>O que fazer</th></tr>`+(pmRef.comparativo||[]).map(c=>`<tr><td><span class="chip">${esc(c.tipo)}</span></td><td><b>${esc(c.assunto)}</b></td><td class="dem">${esc(c.marpe)}</td><td class="dem">${esc(c.plaud)}</td><td class="dem">${esc(c.fazer)}</td></tr>`).join("");
+  }
+}
+$("pmSeg").addEventListener("click",ev=>{const b=ev.target.closest("button[data-v]");if(!b)return;pmView=b.dataset.v;renderPmar()});
+["pmBusca","pmResp","pmEmp","pmFrente","pmSit"].forEach(id=>$(id).addEventListener("input",renderPmar));
+$("pmTb").addEventListener("change",async ev=>{const s=ev.target.closest("select[data-act=st]");if(!s)return;const id=s.closest("tr").dataset.id;await write(()=>db.doc("adm_plano/"+id).update({status:s.value,...stamp()}),"Status atualizado")});
+$("pmTb").addEventListener("click",async ev=>{const b=ev.target.closest("button[data-act]");if(!b)return;
+  if(b.dataset.act==="ir"){pmView="acoes";$("pmResp").value="";$("pmEmp").value="";const g=document.querySelector("#pmSeg button.on");const k=b.dataset.k;pmSel("pmResp","Todos os responsáveis",pmUniq("resp"));pmSel("pmEmp","Todas as empresas",pmUniq("empresa"));if(pmAcoes.some(a=>a.resp===k))$("pmResp").value=k;else $("pmEmp").value=k;$("pmSit").value="aberto";renderPmar();return}
+  const id=b.closest("tr").dataset.id,a=pmAcoes.find(x=>x.id===id);if(!a)return;
+  if(b.dataset.act==="ver"){pmAberto=pmAberto===id?null:id;renderPmar()}
+  else if(b.dataset.act==="edit")pmAbrir(a);
+  else if(b.dataset.act==="cob")await write(()=>db.doc("adm_plano/"+id).update({ultCobranca:isoToday(),...stamp()}),"Cobrança registrada para a ação nº "+(a.n??""))});
+function pmLists(){const o=v=>v.map(x=>`<option>${esc(x)}</option>`).join("");$("pmLEmp").innerHTML=o(pmUniq("empresa"));$("pmLFr").innerHTML=o(pmUniq("frente"));$("pmLResp").innerHTML=o(pmUniq("resp"))}
+const PM_F=[["pmN","n"],["pmEmpresa","empresa"],["pmFrenteF","frente"],["pmDem","demanda"],["pmRespF","resp"],["pmRespT","respTipo"],["pmApoio","apoio"],["pmPrazo","prazo"],["pmPrazoT","prazoTipo"],["pmStatus","status"],["pmPrio","prio"],["pmDecide","decide"],["pmDep","depende"],["pmPrazoFonte","prazoFonte"],["pmOnde","onde"],["pmCob","ultCobranca"],["pmRet","retorno"],["pmObs","obs"]];
+function pmAbrir(a){pmEditId=a?a.id:null;pmLists();$("pmT").textContent=a?"Ação nº "+(a.n??""):"Nova ação";
+  const d=a||{n:Math.max(0,...pmAcoes.map(x=>+x.n||0))+1,status:"Pendente",prio:"Alta",respTipo:"Definido",prazoTipo:"Combinado"};
+  PM_F.forEach(([el,k])=>$(el).value=d[k]??"");$("pmDel").hidden=!a;$("dlgPM").showModal()}
+$("pmNovo").onclick=()=>pmAbrir(null);$("pmCancel").onclick=()=>$("dlgPM").close();
+$("frmPM").addEventListener("submit",async ev=>{ev.preventDefault();const d={};PM_F.forEach(([el,k])=>{let v=$(el).value;v=typeof v==="string"?v.trim():v;d[k]=k==="n"?(v===""?null:+v):v});
+  const ok=pmEditId?await write(()=>db.doc("adm_plano/"+pmEditId).update({...d,...stamp()}),"Ação atualizada"):await write(()=>db.collection("adm_plano").add({...d,...stamp()}),"Ação incluída");
+  if(ok!==false)$("dlgPM").close()});
+$("pmDel").onclick=async()=>{if(!pmEditId)return;const a=pmAcoes.find(x=>x.id===pmEditId);if(!await ask(`Excluir a ação nº ${a?a.n:""} ("${a?String(a.demanda).slice(0,60):""}")? Esta ação não pode ser desfeita.`))return;const ok=await write(()=>db.doc("adm_plano/"+pmEditId).delete(),"Ação excluída");if(ok!==false)$("dlgPM").close()};
+const PM_COLS=[["Nº",a=>a.n],["Empresa",a=>a.empresa],["Demanda",a=>a.demanda],["Responsável",a=>a.resp],["Prazo",a=>a.prazo],["Status",a=>a.status],["Situação",pmSit],["Prioridade",a=>a.prio],["Quem decide",a=>a.decide],["Apoio",a=>a.apoio],["Frente",a=>a.frente],["Responsável é",a=>a.respTipo],["Prazo é",a=>a.prazoTipo],["Prazo dito na fonte",a=>a.prazoFonte],["Onde aparece",a=>a.onde],["Depende do nº",a=>a.depende],["Observação",a=>a.obs],["Última cobrança",a=>a.ultCobranca],["Retorno",a=>a.retorno]];
+$("pmCsv").onclick=()=>csvCopy(PM_COLS.map(c=>c[0]),pmFiltra().map(a=>PM_COLS.map(c=>c[1](a)??"")),"Plano de ação Marpe");
+$("pmPdf").onclick=async()=>{if(!window.jspdf)return;const rows=pmFiltra();if(!rows.length)return toast("Nenhuma ação na lista");
+  const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:"mm",format:"a4",orientation:"landscape"});const W=doc.internal.pageSize.getWidth();
+  doc.setFillColor(0,74,132);doc.rect(0,0,W,14,"F");doc.setTextColor(255);doc.setFont("helvetica","bold");doc.setFontSize(12);doc.text("GRUPO RAMOS · PLANO DE AÇÃO · MARPE",14,9);doc.setTextColor(0);
+  doc.setFontSize(10);doc.setFont("helvetica","normal");const c=t=>rows.filter(a=>pmSit(a)===t).length;
+  doc.text(`${rows.length} ação(ões) · ${c("Atrasado")} atrasada(s) · ${c("Vence em 7 dias")} vencem em 7 dias · ${c("Concluído")} concluída(s) · emitido em ${fmtD(isoToday())}`,14,22);
+  doc.autoTable({startY:27,head:[["Nº","Empresa","Demanda","Responsável","Prazo","Situação","Status","Prior.","Quem decide","Observação"]],body:rows.map(a=>[String(a.n??""),a.empresa||"",a.demanda||"",(a.resp||"")+(a.respTipo==="Sugerido"?" (sug.)":""),(fmtD(a.prazo)||"")+(a.prazoTipo==="Sugerido"?" (sug.)":""),pmSit(a),a.status||"",a.prio||"",a.decide||"",a.obs||""]),styles:{fontSize:7,cellPadding:1.2,valign:"top"},headStyles:{fillColor:[0,74,132]},columnStyles:{0:{cellWidth:8},2:{cellWidth:70},9:{cellWidth:62}},margin:{left:10,right:10},
+    didParseCell:d=>{if(d.section==="body"&&d.column.index===5){const v=d.cell.raw;if(v==="Atrasado")d.cell.styles.textColor=[180,35,24];else if(v==="Vence em 7 dias")d.cell.styles.textColor=[154,91,0];else if(v==="Concluído")d.cell.styles.textColor=[27,122,61]}}});
+  const n=doc.internal.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(120);doc.text(`Plano de ação Grupo Ramos e Marpe · restrito a administradores · página ${i}/${n}`,10,doc.internal.pageSize.getHeight()-6)}
+  try{await downloads.save({filename:`Plano de acao Marpe ${isoToday()}.pdf`,data:doc.output("blob")});toast("PDF salvo")}catch(err){toast("Não foi possível salvar o PDF")}};
 // --- ficha individual em PDF
 async function ceFichaPdf(e){if(!window.jspdf)return;const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:"mm",format:"a4"});const W=doc.internal.pageSize.getWidth(),Hh=doc.internal.pageSize.getHeight();let y=0;
   const H=(t,sz)=>{if(y>Hh-30){doc.addPage();y=20}doc.setFont("helvetica","bold");doc.setFontSize(sz||12);doc.text(t,14,y);doc.setFont("helvetica","normal");doc.setFontSize(10);y+=6};
